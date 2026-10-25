@@ -10,7 +10,7 @@ typedef double Real;
 #define TAU (Real)(0.0005)
 
 #define pi (Real)(3.14159265358979323846)
-#define nElems (N + 1)
+#define NItems (N + 1)
 #define h (L / N)
 #define tau2 (TAU * TAU)
 #define T (TAU * K)

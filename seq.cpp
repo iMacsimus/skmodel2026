@@ -7,7 +7,7 @@
 namespace seq {
 
 static inline int idx_map(int k, int j) {
-  return k * nElems * nElems + j * nElems;
+  return k * NItems * NItems + j * NItems;
 }
 
 Real a_t(Real t) {
@@ -44,13 +44,16 @@ static inline Real laplacian(Real u_x_prev, Real u_center,
 static inline Real laplacian_bound(const Real *u_cur,
                                    int j, int k,
                                    int i) {
-  int j_prev = (j == 0) ? N : j - 1;
-  int j_next = (j == N) ? 0 : j + 1;
-  int k_prev = (k == 0) ? N : k - 1;
-  int k_next = (k == N) ? 0 : k + 1;
+  j = (j == N) ? 0 : j;
+  k = (k == N) ? 0 : k;
 
-  int i_prev = (i == 0) ? N : i - 1;
-  int i_next = (i == N) ? 0 : i + 1;
+  int j_prev = (j == 0) ? N-1 : j - 1;
+  int j_next = j + 1;
+  int k_prev = (k == 0) ? N-1 : k - 1;
+  int k_next = k + 1;
+
+  int i_prev = i - 1;
+  int i_next = i + 1;
 
   Real u_x_prev = u_cur[idx_map(k, j) + i_prev];
   Real u_center = u_cur[idx_map(k, j) + i];

@@ -1,7 +1,7 @@
 #include "define.h"
 
 inline uniform int idx_map(uniform int k, uniform int j) {
-  return k * nElems * nElems + j * nElems;
+  return k * NItems * NItems + j * NItems;
 }
 
 Real a_t(Real t) {
@@ -38,13 +38,16 @@ inline varying Real laplacian(varying Real u_x_prev, varying Real u_center,
 inline varying Real laplacian_bound(const uniform Real *uniform u_cur,
                                     uniform int j, uniform int k,
                                     varying int i) {
-  uniform int j_prev = (j == 0) ? N : j - 1;
-  uniform int j_next = (j == N) ? 0 : j + 1;
-  uniform int k_prev = (k == 0) ? N : k - 1;
-  uniform int k_next = (k == N) ? 0 : k + 1;
+  j = (j == N) ? 0 : j;
+  k = (k == N) ? 0 : k;
 
-  varying int i_prev = (i == 0) ? N : i - 1;
-  varying int i_next = (i == N) ? 0 : i + 1;
+  uniform int j_prev = (j == 0) ? N-1 : j - 1;
+  uniform int j_next = j + 1;
+  uniform int k_prev = (k == 0) ? N-1 : k - 1;
+  uniform int k_next = k + 1;
+
+  varying int i_prev = i - 1;
+  varying int i_next = i + 1;
 
   varying Real u_x_prev = u_cur[idx_map(k, j) + i_prev];
   varying Real u_center = u_cur[idx_map(k, j) + i];

@@ -11,9 +11,9 @@
 
 #include "define.h"
 
-alignas(128) Real grid[3][nElems][nElems][nElems];
+alignas(128) Real grid[3][NItems][NItems][NItems];
 Real* layers[] = { (Real*)grid[0], (Real*)grid[1], (Real*)grid[2] };
-using layer_t = Real[nElems][nElems][nElems];
+using layer_t = Real[NItems][NItems][NItems];
 
 void compute_block_internal(int j, int k, int ibase, int iter) {
 #ifdef vectorized
@@ -35,10 +35,10 @@ Real compute_error(int iter) {
   Real t = TAU * iter;
   layer_t &u_next = grid[iter % 3];
   Real mxError = (Real)(0.0);
-  for (int flat = 0; flat < nElems*nElems*nElems; ++flat) {
-    int k = flat / (nElems * nElems);
-    int j = (flat % (nElems * nElems)) / nElems;
-    int i = flat % nElems;
+  for (int flat = 0; flat < NItems*NItems*NItems; ++flat) {
+    int k = flat / (NItems * NItems);
+    int j = (flat % (NItems * NItems)) / NItems;
+    int i = flat % NItems;
 
     Real curError = std::abs(u_next[k][j][i] -
                              seq::u_analytical(i*h, j*h, k*h, t));
