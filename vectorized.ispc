@@ -17,6 +17,26 @@ Real phi(Real x, Real y, Real z) {
   return u_analytical(x, y, z, (Real)(0.0));
 }
 
+export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3],
+                                                   uniform int j, uniform int k,
+                                                   uniform int ibase,
+                                                   uniform int iter) {
+  uniform Real *uniform u_new = grid[iter % 3];
+  uniform Real t = TAU * iter;
+  uniform int center = idx_map(k, j);
+  uniform int iend = min(ibase + BLOCK_SIZE, N + 1);
+
+  varying Real cur_max = 0;
+  foreach (i = ibase ... iend) {
+      cur_max = max(cur_max, abs(u_new[center + i] -
+                                u_analytical(i * h, j * h, k * h, t)));
+  }
+  uniform Real max_error = reduce_max(cur_max);
+
+
+  return max_error;
+}
+
 inline void map_slots(uniform int iter,
                                uniform int &slot_new,
                                uniform int &slot_cur,

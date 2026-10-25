@@ -2,6 +2,8 @@
 #include <cmath>
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
+#include <vector>
 
 #include "seq.h"
 
@@ -11,9 +13,7 @@
 
 #include "define.h"
 
-alignas(128) Real grid[3][NItems][NItems][NItems];
-Real* layers[] = { (Real*)grid[0], (Real*)grid[1], (Real*)grid[2] };
-using layer_t = Real[NItems][NItems][NItems];
+Real* layers[3] = {nullptr, nullptr, nullptr};
 
 void compute_block_internal(int j, int k, int ibase, int iter) {
 #ifdef vectorized
@@ -31,28 +31,36 @@ void compute_block_bound(int j, int k, int ibase, int iter) {
 #endif
 }
 
-Real compute_error(int iter) {
-  Real t = TAU * iter;
-  layer_t &u_next = grid[iter % 3];
-  Real mxError = (Real)(0.0);
-  for (int flat = 0; flat < NItems*NItems*NItems; ++flat) {
-    int k = flat / (NItems * NItems);
-    int j = (flat % (NItems * NItems)) / NItems;
-    int i = flat % NItems;
-
-    Real curError = std::abs(u_next[k][j][i] -
-                             seq::u_analytical(i*h, j*h, k*h, t));
-    if (curError > mxError) {
-      mxError = curError;
-    }
-  }
-
-  return mxError;
+Real compute_block_error(int j, int k, int ibase, int iter) {
+#ifdef vectorized
+  return ispc::compute_error_block_vectorized(layers, j, k, ibase, iter);
+#else
+  return seq::compute_error_block(layers, j, k, ibase, iter);
+#endif
 }
 
 #define PRINT_ERROR
 
+void init_layers(Real *buf1, Real* buf2, Real *buf3) {
+  size_t align = 128;
+  layers[0] = buf1;
+  layers[1] = buf2;
+  layers[2] = buf3;
+#ifdef vectorized
+  for (int i = 0; i < 3; ++i) {
+    uint8_t *ptr = (uint8_t*)layers[i];
+    uint64_t mod = (uint64_t)ptr % align;
+    if (mod != 0) ptr += align - mod;
+    layers[i] = (Real*)ptr;
+  }
+#endif
+}
+
 int main() {
+  uint32_t bufSz = NItems * NItems * NItems;
+  std::vector<Real> buf1(bufSz*3 + 16);
+  init_layers(buf1.data(), buf1.data()+bufSz, buf1.data()+bufSz);
+
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
@@ -66,16 +74,14 @@ int main() {
       } else {
         compute_block_internal(j, k, ibase, iter);
       }
-    }
 #ifdef PRINT_ERROR
-    maxError = std::max(maxError, compute_error(iter));
+      maxError = std::max(maxError, compute_block_error(j, k, ibase, iter));
 #endif
+    }
   }
   auto end = std::chrono::high_resolution_clock::now();
   double duration = std::chrono::duration<double>(end - start).count();
-#ifdef PRINT_ERROR
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
-#endif
   std::cout << "Total time: " << std::defaultfloat << duration << "s" << std::endl;
 }

@@ -23,6 +23,25 @@ Real phi(Real x, Real y, Real z) {
   return u_analytical(x, y, z, (Real)(0.0));
 }
 
+Real compute_error_block(Real* grid[3], int j, int k,
+                         int ibase, int iter) {
+  const Real *u_new = grid[iter % 3];
+  const Real t = TAU * iter;
+  const int center = idx_map(k, j);
+  const int iend = std::min(ibase + BLOCK_SIZE, NItems);
+
+  Real max_error = (Real)(0.0);
+  for (int i = ibase; i < iend; ++i) {
+    Real cur_error = std::abs(u_new[center + i] -
+                              u_analytical(i * h, j * h, k * h, t));
+    if (cur_error > max_error) {
+      max_error = cur_error;
+    }
+  }
+
+  return max_error;
+}
+
 static inline void map_slots(int iter,
                              int &slot_new,
                              int &slot_cur,
