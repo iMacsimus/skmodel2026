@@ -24,7 +24,8 @@ const float tau = 0.9f * std::min({ hx, hy, hz}) / std::sqrt(3);
 const float tau2 = tau * tau;
 const float T = tau * K;
 
-float grid[3][nElems][nElems][nElems];
+alignas(16*4) float grid[3][nElems][nElems][nElems];
+float* layers[] = { (float*)grid[0], (float*)grid[1], (float*)grid[2] };
 using layer_t = float[nElems][nElems][nElems];
 
 float a_t(float t) {
@@ -140,13 +141,17 @@ Stats compute_error(int iter) {
 int main() {
   std::vector<Stats> layerErrors;
   auto start = std::chrono::high_resolution_clock::now();
+  #pragma omp parallel for schedule(static)
   for (int iter = 0; iter <= K; ++iter) {
     for (int k = 0; k <= N; ++k) 
     for (int j = 0; j <= N; ++j) 
     for (int ibase = 0; ibase <= N; ibase+=16)
     {
-      float* layers[] = { (float*)grid[0], (float*)grid[1], (float*)grid[2] };
-      ispc::compute_layer_vectorized(layers, j, k, ibase, iter);
+      if (std::min({ibase, j, k}) == 0 || std::max({ibase+15, j, k}) == N) {
+        ispc::compute_vectorized16_bound(layers, j, k, ibase, iter);
+      } else {
+        ispc::compute_vectorized16_internal(layers, j, k, ibase, iter);
+      }
     }
 #ifdef PRINT_ERROR
     layerErrors.push_back(compute_error(iter));
