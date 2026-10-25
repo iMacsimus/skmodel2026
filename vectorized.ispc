@@ -4,13 +4,11 @@ inline uniform int idx_map(uniform int k, uniform int j) {
   return k * NItems * NItems + j * NItems;
 }
 
-Real a_t(Real t) {
-  return pi * sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
-}
+static const uniform Real a_t = pi * 4.1231056256176605498 / L;
 
 Real u_analytical(Real x, Real y, Real z, Real t) {
   return sin(3 * pi / L * x) * sin(2 * pi / L * y) *
-         sin(2 * pi / L * z) * cos(a_t(t) * t + 4 * pi);
+         sin(2 * pi / L * z) * cos(a_t * t + 4 * pi);
 }
 
 Real phi(Real x, Real y, Real z) {
@@ -26,15 +24,17 @@ export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3]
   uniform int center = idx_map(k, j);
   uniform int iend = min(ibase + BLOCK_SIZE, N + 1);
 
+  uniform Real sin_y = sin(2 * pi / L * (j * h));
+  uniform Real sin_z = sin(2 * pi / L * (k * h));
+  uniform Real cos_t = cos(a_t * t + 4 * pi);
+  uniform Real coef  = sin_y * sin_z * cos_t;
+
   varying Real cur_max = 0;
   foreach (i = ibase ... iend) {
-      cur_max = max(cur_max, abs(u_new[center + i] -
-                                u_analytical(i * h, j * h, k * h, t)));
+    varying Real analytical = sin(3 * pi / L * (i * h)) * coef;
+    cur_max = max(cur_max, abs(u_new[center + i] - analytical));
   }
-  uniform Real max_error = reduce_max(cur_max);
-
-
-  return max_error;
+  return reduce_max(cur_max);
 }
 
 inline void map_slots(uniform int iter,

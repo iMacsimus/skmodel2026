@@ -10,13 +10,12 @@ static inline int idx_map(int k, int j) {
   return k * NItems * NItems + j * NItems;
 }
 
-Real a_t(Real t) {
-  return pi * std::sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
-}
+static const Real a_t =
+    pi * std::sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
 
 Real u_analytical(Real x, Real y, Real z, Real t) {
   return std::sin(3 * pi / L * x) * std::sin(2 * pi / L * y) *
-         std::sin(2 * pi / L * z) * std::cos(a_t(t) * t + 4 * pi);
+         std::sin(2 * pi / L * z) * std::cos(a_t * t + 4 * pi);
 }
 
 Real phi(Real x, Real y, Real z) {

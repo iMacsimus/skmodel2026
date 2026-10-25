@@ -1,7 +1,7 @@
 #ifndef DEFINE_H
 #define DEFINE_H
 
-typedef float Real;
+typedef double Real;
 
 #define NItems 256
 #define N (NItems-1)
