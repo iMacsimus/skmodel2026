@@ -88,6 +88,13 @@ int main() {
   }
   auto end = std::chrono::high_resolution_clock::now();
   double duration = std::chrono::duration<double>(end - start).count();
+  std::cout << "Nitems: " << NItems << std::endl;
+  std::cout << "Precision: " << (std::is_same_v<Real, double> ? "Double" : "Single") << std::endl;
+  #ifdef vectorized
+  std::cout << "Vectorized: True" << std::endl;
+  #else
+  std::cout << "Vectorized: False" << std::endl;
+  #endif
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
   std::cout << "Total time: " << std::defaultfloat << duration << "s" << std::endl;

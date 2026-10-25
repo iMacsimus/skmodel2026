@@ -37,10 +37,9 @@ Real compute_error_block(Real* grid[3], int j, int k,
                          int ibase, int iter, Real yzt_coeff) {
   const Real *u_new = grid[iter % 3];
   const int center = idx_map(k, j);
-  const int iend = std::min(ibase + BLOCK_SIZE, NItems);
 
   Real max_error = (Real)(0.0);
-  for (int i = ibase; i < iend; ++i) {
+  for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
     Real cur_error = std::abs(u_new[center + i] -
                               u_analytical(i * h, yzt_coeff));
     if (cur_error > max_error) {

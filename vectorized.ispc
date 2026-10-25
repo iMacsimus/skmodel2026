@@ -4,9 +4,8 @@ inline uniform int idx_map(uniform int k, uniform int j) {
   return k * NItems * NItems + j * NItems;
 }
 
-static const uniform Real a_t = pi * 4.1231056256176605498 / L;
-
 Real u_analytical(Real x, Real y, Real z, Real t) {
+  const Real a_t = pi * sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
   return sin(3 * pi / L * x) * sin(2 * pi / L * y) *
          sin(2 * pi / L * z) * cos(a_t * t + 4 * pi);
 }
