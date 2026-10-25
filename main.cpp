@@ -11,9 +11,9 @@
 
 #include "define.h"
 
-alignas(128) float grid[3][nElems][nElems][nElems];
-float* layers[] = { (float*)grid[0], (float*)grid[1], (float*)grid[2] };
-using layer_t = float[nElems][nElems][nElems];
+alignas(128) Real grid[3][nElems][nElems][nElems];
+Real* layers[] = { (Real*)grid[0], (Real*)grid[1], (Real*)grid[2] };
+using layer_t = Real[nElems][nElems][nElems];
 
 void compute_block_internal(int j, int k, int ibase, int iter) {
 #ifdef vectorized
@@ -31,17 +31,17 @@ void compute_block_bound(int j, int k, int ibase, int iter) {
 #endif
 }
 
-float compute_error(int iter) {
-  float t = TAU * iter;
+Real compute_error(int iter) {
+  Real t = TAU * iter;
   layer_t &u_next = grid[iter % 3];
-  float mxError = 0.0f;
+  Real mxError = (Real)(0.0);
   for (int flat = 0; flat < nElems*nElems*nElems; ++flat) {
     int k = flat / (nElems * nElems);
     int j = (flat % (nElems * nElems)) / nElems;
     int i = flat % nElems;
 
-    float curError = std::abs(u_next[k][j][i] -
-                              seq::u_analytical(i*h, j*h, k*h, t));
+    Real curError = std::abs(u_next[k][j][i] -
+                             seq::u_analytical(i*h, j*h, k*h, t));
     if (curError > mxError) {
       mxError = curError;
     }
@@ -53,7 +53,7 @@ float compute_error(int iter) {
 #define PRINT_ERROR
 
 int main() {
-  float maxError = 0.0f;
+  Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
     for (int k = 0; k <= N; ++k) 
@@ -72,7 +72,7 @@ int main() {
 #endif
   }
   auto end = std::chrono::high_resolution_clock::now();
-  double duration = (end-start).count() / (1e9);
+  double duration = std::chrono::duration<double>(end - start).count();
 #ifdef PRINT_ERROR
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";

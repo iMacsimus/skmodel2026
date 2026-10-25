@@ -1,14 +1,16 @@
 #ifndef SEQ_H
 #define SEQ_H
 
+#include "define.h"
+
 namespace seq {
 
-void compute_block_internal(float* grid[3], int j, int k, int ibase, int iter);
-void compute_block_bound(float* grid[3], int j, int k, int ibase, int iter);
+void compute_block_internal(Real* grid[3], int j, int k, int ibase, int iter);
+void compute_block_bound(Real* grid[3], int j, int k, int ibase, int iter);
 
-float a_t(float t);
-float u_analytical(float x, float y, float z, float t);
-float phi(float x, float y, float z);
+Real a_t(Real t);
+Real u_analytical(Real x, Real y, Real z, Real t);
+Real phi(Real x, Real y, Real z);
 
 }  // namespace seq
 

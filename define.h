@@ -1,13 +1,15 @@
 #ifndef DEFINE_H
 #define DEFINE_H
 
-#define N 127
+typedef double Real;
+
+#define N 255
 #define K 20
 #define BLOCK_SIZE 16
-#define L 1.0f
-#define TAU 0.00203770683f
+#define L (Real)(1.0)
+#define TAU (Real)(0.0005)
 
-#define pi 3.14159265358979323846f
+#define pi (Real)(3.14159265358979323846)
 #define nElems (N + 1)
 #define h (L / N)
 #define tau2 (TAU * TAU)
