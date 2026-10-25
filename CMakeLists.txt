@@ -13,7 +13,7 @@ endif()
 if (FAST_MATH)
   add_compile_options($<$<COMPILE_LANGUAGE:CXX>:$<$<CONFIG:Release>:-ffast-math>>)
 endif()
-
+add_compile_options($<$<COMPILE_LANGUAGE:CXX>:$<$<CONFIG:Release>:-march=native>>)
 add_library(ispc_lib STATIC vectorized.ispc)
 
 set_target_properties(ispc_lib PROPERTIES
