@@ -2,10 +2,12 @@
 #include <numbers>
 #include <cstdio>
 #include <chrono>
+#include <vector>
+#include <vectorized_ispc.h>
 
 constexpr float pi = 3.14159265358979323846f;
 
-constexpr size_t N = 128;
+constexpr size_t N = 255;
 constexpr size_t nElems = N+1;
 constexpr size_t K = 20;
 
@@ -22,8 +24,8 @@ const float tau = 0.9f * std::min({ hx, hy, hz}) / std::sqrt(3);
 const float tau2 = tau * tau;
 const float T = tau * K;
 
-float grid[3][nElems][nElems][nElems+1];
-using layer_t = float[nElems][nElems][nElems+1];
+float grid[3][nElems][nElems][nElems];
+using layer_t = float[nElems][nElems][nElems];
 
 float a_t(float t) {
   return pi * std::sqrt(9 / (Lx * Lx) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
@@ -135,20 +137,30 @@ Stats compute_error(int iter) {
   return {mxError, errSum / (nElems*nElems*nElems), iworst, jworst, kworst};
 }
 
-
 int main() {
+  std::vector<Stats> layerErrors;
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
-    compute_layer(iter);
-
+    for (int k = 0; k <= N; ++k) 
+    for (int j = 0; j <= N; ++j) 
+    for (int ibase = 0; ibase <= N; ibase+=16)
+    {
+      float* layers[] = { (float*)grid[0], (float*)grid[1], (float*)grid[2] };
+      ispc::compute_layer_vectorized(layers, j, k, ibase, iter);
+    }
 #ifdef PRINT_ERROR
-    Stats error = compute_error(iter);
-    printf("Iter #%d: mxError %f at (%d, %d, %d), meanError %f\n", iter,
-           error.maxError, error.iworst, error.jworst, error.kworst,
-           error.meanError);
+    layerErrors.push_back(compute_error(iter));
 #endif
   }
   auto end = std::chrono::high_resolution_clock::now();
   float duration = (end-start).count() / (1e9);
+#ifdef PRINT_ERROR
+  for (int iter = 0; iter <= K; ++iter) {
+    auto &error = layerErrors[iter];
+    printf("Iter #%d: mxError %f at (%d, %d, %d), meanError %f\n", iter,
+           error.maxError, error.iworst, error.jworst, error.kworst,
+           error.meanError);
+  }
+#endif
   std::cout << "Total time: " << duration << "s" << std::endl;
 }
