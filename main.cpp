@@ -5,30 +5,15 @@
 #include <chrono>
 #include <vector>
 
+#include "seq.h"
+
 #ifdef vectorized
 #include <vectorized_ispc.h>
-#else
-#include "seq.h"
 #endif
 
 #include "define.h"
 
-constexpr float pi = 3.14159265358979323846f;
-
-constexpr size_t nElems = N+1;
-
-constexpr float Ly = LX;
-constexpr float Lz = LX;
-
-constexpr float hx = LX / N;
-constexpr float hy = Ly / N;
-constexpr float hz = Lz / N;
-constexpr float h = hx;
-
-constexpr float tau2 = TAU * TAU;
-constexpr float T = TAU * K;
-
-alignas(16*4) float grid[3][nElems][nElems][nElems];
+alignas(128) float grid[3][nElems][nElems][nElems];
 float* layers[] = { (float*)grid[0], (float*)grid[1], (float*)grid[2] };
 using layer_t = float[nElems][nElems][nElems];
 
@@ -48,15 +33,6 @@ void compute_block_bound(int j, int k, int ibase, int iter) {
 #endif
 }
 
-float a_t(float t) {
-  return pi * std::sqrt(9 / (LX * LX) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
-}
-
-float u_analytical(float x, float y, float z, float t) {
-  return std::sin(3 * pi / LX * x) * std::sin(2 * pi / Ly * y) *
-         std::sin(2 * pi / Lz * z) * cos(a_t(t) * t + 4 * pi);
-}
-
 struct Stats {
   float maxError;
   float meanError;
@@ -74,7 +50,7 @@ Stats compute_error(int iter) {
     int j = (flat % (nElems * nElems)) / nElems;
     int i = flat % nElems;
 
-    float curError = std::abs(u_next[k][j][i] - u_analytical(i*hx, j*hy, k*hz, t));
+    float curError = std::abs(u_next[k][j][i] - u_analytical(i*h, j*h, k*h, t));
     if (curError > mxError) {
       iworst = i;
       jworst = j;

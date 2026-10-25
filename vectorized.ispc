@@ -1,30 +1,16 @@
 #include "define.h"
 
-const uniform float pi = 3.14159265358979323846f;
-
-const uniform int nElems = N + 1;
-
-const uniform float Ly = LX;
-const uniform float Lz = LX;
-
-const uniform float hx = LX / N;
-const uniform float hy = Ly / N;
-const uniform float hz = Lz / N;
-
-const uniform float tau2 = TAU * TAU;
-const uniform float T    = TAU * K;
-
 inline uniform int idx_map(uniform int k, uniform int j) {
   return k * nElems * nElems + j * nElems;
 }
 
 float a_t(float t) {
-  return pi * sqrt(9 / (LX * LX) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
+  return pi * sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
 }
 
 float u_analytical(float x, float y, float z, float t) {
-  return sin(3 * pi / LX * x) * sin(2 * pi / Ly * y) *
-         sin(2 * pi / Lz * z) * cos(a_t(t) * t + 4 * pi);
+  return sin(3 * pi / L * x) * sin(2 * pi / L * y) *
+         sin(2 * pi / L * z) * cos(a_t(t) * t + 4 * pi);
 }
 
 float phi(float x, float y, float z) {
@@ -44,9 +30,9 @@ inline varying float laplacian(varying float u_x_prev, varying float u_center,
                                varying float u_x_next, varying float u_y_prev,
                                varying float u_y_next, varying float u_z_prev,
                                varying float u_z_next) {
-  return (u_x_prev - 2.0f * u_center + u_x_next) / (hx * hx)
-       + (u_y_prev - 2.0f * u_center + u_y_next) / (hy * hy)
-       + (u_z_prev - 2.0f * u_center + u_z_next) / (hz * hz);
+  return (u_x_prev - 2.0f * u_center + u_x_next) / (h * h)
+       + (u_y_prev - 2.0f * u_center + u_y_next) / (h * h)
+       + (u_z_prev - 2.0f * u_center + u_z_next) / (h * h);
 }
 
 inline varying float laplacian_bound(const uniform float *uniform u_cur,
@@ -69,9 +55,9 @@ inline varying float laplacian_bound(const uniform float *uniform u_cur,
   varying float u_z_prev = u_cur[idx_map(k_prev, j) + i];
   varying float u_z_next = u_cur[idx_map(k_next, j) + i];
 
-  return (u_x_prev - 2.0f * u_center + u_x_next) / (hx * hx)
-       + (u_y_prev - 2.0f * u_center + u_y_next) / (hy * hy)
-       + (u_z_prev - 2.0f * u_center + u_z_next) / (hz * hz);
+  return (u_x_prev - 2.0f * u_center + u_x_next) / (h * h)
+       + (u_y_prev - 2.0f * u_center + u_y_next) / (h * h)
+       + (u_z_prev - 2.0f * u_center + u_z_next) / (h * h);
 }
 
 inline void update_u(uniform float *uniform u_new,
@@ -83,7 +69,7 @@ inline void update_u(uniform float *uniform u_new,
                      varying float u_center,
                      varying float laplacian_value) {
   if (iter == 0) {
-    u_new[center + i] = phi(i * hx, j * hy, k * hz);
+    u_new[center + i] = phi(i * h, j * h, k * h);
   } else if (iter == 1) {
     u_new[center + i] = u_center + tau2 / 2 * laplacian_value;
   } else {
@@ -141,7 +127,7 @@ export void compute_vectorized16_bound(uniform float *uniform grid[3],
 
   foreach (i = ibase ... ibase + 16) {
     if (iter == 0) {
-      u_new[center + i] = phi(i * hx, j * hy, k * hz);
+      u_new[center + i] = phi(i * h, j * h, k * h);
     } else if (i == 0 || i == N) {
       u_new[center + i] = 0.0f;
     } else {
