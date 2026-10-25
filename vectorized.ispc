@@ -15,23 +15,22 @@ Real phi(Real x, Real y, Real z) {
   return u_analytical(x, y, z, (Real)(0.0));
 }
 
+inline varying Real u_analytical(varying Real x, uniform Real yzt_coeff) {
+  return sin(3 * pi / L * x) * yzt_coeff;
+}
+
 export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3],
                                                    uniform int j, uniform int k,
                                                    uniform int ibase,
-                                                   uniform int iter) {
+                                                   uniform int iter,
+                                                   uniform Real yzt_coeff) {
   uniform Real *uniform u_new = grid[iter % 3];
-  uniform Real t = TAU * iter;
   uniform int center = idx_map(k, j);
   uniform int iend = min(ibase + BLOCK_SIZE, N + 1);
 
-  uniform Real sin_y = sin(2 * pi / L * (j * h));
-  uniform Real sin_z = sin(2 * pi / L * (k * h));
-  uniform Real cos_t = cos(a_t * t + 4 * pi);
-  uniform Real coef  = sin_y * sin_z * cos_t;
-
   varying Real cur_max = 0;
   foreach (i = ibase ... iend) {
-    varying Real analytical = sin(3 * pi / L * (i * h)) * coef;
+    varying Real analytical = sin(3 * pi / L * (i * h)) * yzt_coeff;
     cur_max = max(cur_max, abs(u_new[center + i] - analytical));
   }
   return reduce_max(cur_max);
@@ -86,12 +85,12 @@ inline void update_u(uniform Real *uniform u_new,
                      uniform Real *uniform u_old,
                      uniform int iter,
                      uniform int center,
-                     uniform int j, uniform int k,
                      varying int i,
                      varying Real u_center,
-                     varying Real laplacian_value) {
+                     varying Real laplacian_value,
+                     uniform Real yzt_coeff) {
   if (iter == 0) {
-    u_new[center + i] = phi(i * h, j * h, k * h);
+    u_new[center + i] = u_analytical(i * h, yzt_coeff);
   } else if (iter == 1) {
     u_new[center + i] = u_center + tau2 / (Real)(2) * laplacian_value;
   } else {
@@ -103,7 +102,8 @@ inline void update_u(uniform Real *uniform u_new,
 
 export void compute_block_vectorized_internal(uniform Real *uniform grid[3],
                                               uniform int j, uniform int k,
-                                              uniform int ibase, uniform int iter) {
+                                              uniform int ibase, uniform int iter,
+                                              uniform Real yzt_coeff) {
   uniform int slot_new, slot_cur, slot_old;
   map_slots(iter, slot_new, slot_cur, slot_old);
 
@@ -130,14 +130,15 @@ export void compute_block_vectorized_internal(uniform Real *uniform grid[3],
         laplacian(u_x_prev, u_center, u_x_next,
                   u_y_prev, u_y_next, u_z_prev, u_z_next);
 
-    update_u(u_new, u_old, iter, center, j, k, i,
-             u_center, laplacian_value);
+    update_u(u_new, u_old, iter, center, i,
+             u_center, laplacian_value, yzt_coeff);
   }
 }
 
 export void compute_block_vectorized_bound(uniform Real *uniform grid[3],
                                            uniform int j, uniform int k,
-                                           uniform int ibase, uniform int iter) {
+                                           uniform int ibase, uniform int iter,
+                                           uniform Real yzt_coeff) {
   uniform int slot_new, slot_cur, slot_old;
   map_slots(iter, slot_new, slot_cur, slot_old);
 
@@ -149,14 +150,14 @@ export void compute_block_vectorized_bound(uniform Real *uniform grid[3],
 
   foreach (i = ibase ... ibase + BLOCK_SIZE) {
     if (iter == 0) {
-      u_new[center + i] = phi(i * h, j * h, k * h);
+      u_new[center + i] = u_analytical(i * h, yzt_coeff);
     } else if (i == 0 || i == N) {
       u_new[center + i] = (Real)(0.0);
     } else {
       varying Real laplacian_value = laplacian_bound(u_cur, j, k, i);
       varying Real u_center = u_cur[center + i];
-      update_u(u_new, u_old, iter, center, j, k, i,
-               u_center, laplacian_value);
+      update_u(u_new, u_old, iter, center, i,
+               u_center, laplacian_value, yzt_coeff);
     }
   }
 }

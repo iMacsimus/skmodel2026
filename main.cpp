@@ -15,27 +15,30 @@
 
 Real* layers[3] = {nullptr, nullptr, nullptr};
 
-void compute_block_internal(int j, int k, int ibase, int iter) {
+void compute_block_internal(int j, int k, int ibase, int iter,
+                            Real yzt_coeff) {
 #ifdef vectorized
-  ispc::compute_block_vectorized_internal(layers, j, k, ibase, iter);
+  ispc::compute_block_vectorized_internal(layers, j, k, ibase, iter, yzt_coeff);
 #else
-  seq::compute_block_internal(layers, j, k, ibase, iter);
+  seq::compute_block_internal(layers, j, k, ibase, iter, yzt_coeff);
 #endif
 }
 
-void compute_block_bound(int j, int k, int ibase, int iter) {
+void compute_block_bound(int j, int k, int ibase, int iter,
+                         Real yzt_coeff) {
 #ifdef vectorized
-  ispc::compute_block_vectorized_bound(layers, j, k, ibase, iter);
+  ispc::compute_block_vectorized_bound(layers, j, k, ibase, iter, yzt_coeff);
 #else
-  seq::compute_block_bound(layers, j, k, ibase, iter);
+  seq::compute_block_bound(layers, j, k, ibase, iter, yzt_coeff);
 #endif
 }
 
-Real compute_block_error(int j, int k, int ibase, int iter) {
+Real compute_block_error(int j, int k, int ibase, int iter, Real yzt_coeff) {
 #ifdef vectorized
-  return ispc::compute_error_block_vectorized(layers, j, k, ibase, iter);
+  return ispc::compute_error_block_vectorized(layers, j, k, ibase, iter,
+                                              yzt_coeff);
 #else
-  return seq::compute_error_block(layers, j, k, ibase, iter);
+  return seq::compute_error_block(layers, j, k, ibase, iter, yzt_coeff);
 #endif
 }
 
@@ -64,19 +67,23 @@ int main() {
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
-    for (int k = 0; k <= N; ++k) 
-    for (int j = 0; j <= N; ++j) 
-    for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE)
+    for (int k = 0; k <= N; ++k)
+    for (int j = 0; j <= N; ++j)
     {
-      if (std::min({ibase, j, k}) == 0 ||
-          std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
-        compute_block_bound(j, k, ibase, iter);
-      } else {
-        compute_block_internal(j, k, ibase, iter);
-      }
+      Real yzt_coeff = seq::u_yzt_coeff(j, k, iter);
+      for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE)
+      {
+        if (std::min({ibase, j, k}) == 0 ||
+            std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
+          compute_block_bound(j, k, ibase, iter, yzt_coeff);
+        } else {
+          compute_block_internal(j, k, ibase, iter, yzt_coeff);
+        }
 #ifdef PRINT_ERROR
-      maxError = std::max(maxError, compute_block_error(j, k, ibase, iter));
+        maxError = std::max(maxError,
+                            compute_block_error(j, k, ibase, iter, yzt_coeff));
 #endif
+      }
     }
   }
   auto end = std::chrono::high_resolution_clock::now();

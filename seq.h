@@ -5,12 +5,16 @@
 
 namespace seq {
 
-void compute_block_internal(Real* grid[3], int j, int k, int ibase, int iter);
-void compute_block_bound(Real* grid[3], int j, int k, int ibase, int iter);
-Real compute_error_block(Real* grid[3], int j, int k, int ibase, int iter);
+void compute_block_internal(Real* grid[3], int j, int k, int ibase,
+                            int iter, Real yzt_coeff);
+void compute_block_bound(Real* grid[3], int j, int k, int ibase,
+                         int iter, Real yzt_coeff);
+Real compute_error_block(Real* grid[3], int j, int k, int ibase,
+                         int iter, Real yzt_coeff);
 
 Real u_analytical(Real x, Real y, Real z, Real t);
 Real phi(Real x, Real y, Real z);
+Real u_yzt_coeff(int j, int k, int iter);
 
 }  // namespace seq
 
