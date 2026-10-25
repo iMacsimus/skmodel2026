@@ -1,32 +1,29 @@
+#include "define.h"
+
 const uniform float pi = 3.14159265358979323846f;
 
-const uniform int N = 255;
 const uniform int nElems = N + 1;
-const uniform int K = 20;
 
-const uniform float Lx = 1.0f;
-const uniform float Ly = Lx;
-const uniform float Lz = Lx;
+const uniform float Ly = LX;
+const uniform float Lz = LX;
 
-const uniform float hx = Lx / N;
+const uniform float hx = LX / N;
 const uniform float hy = Ly / N;
 const uniform float hz = Lz / N;
-const uniform float h = hx;
 
-const uniform float tau  = 0.9f * h / 1.73205080757f;
-const uniform float tau2 = tau * tau;
-const uniform float T    = tau * K;
+const uniform float tau2 = TAU * TAU;
+const uniform float T    = TAU * K;
 
 inline uniform int idx_map(uniform int k, uniform int j) {
   return k * nElems * nElems + j * nElems;
 }
 
 float a_t(float t) {
-  return pi * sqrt(9 / (Lx * Lx) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
+  return pi * sqrt(9 / (LX * LX) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
 }
 
 float u_analytical(float x, float y, float z, float t) {
-  return sin(3 * pi / Lx * x) * sin(2 * pi / Ly * y) *
+  return sin(3 * pi / LX * x) * sin(2 * pi / Ly * y) *
          sin(2 * pi / Lz * z) * cos(a_t(t) * t + 4 * pi);
 }
 

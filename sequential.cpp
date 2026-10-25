@@ -1,39 +1,37 @@
 #include <iostream>
-#include <numbers>
+#include <cmath>
+#include <algorithm>
 #include <cstdio>
 #include <chrono>
 #include <vector>
 #include <vectorized_ispc.h>
+#include "define.h"
 
 constexpr float pi = 3.14159265358979323846f;
 
-constexpr size_t N = 255;
 constexpr size_t nElems = N+1;
-constexpr size_t K = 20;
 
-constexpr float Lx = 1.0f;
-constexpr float Ly = Lx;
-constexpr float Lz = Lx;
+constexpr float Ly = LX;
+constexpr float Lz = LX;
 
-constexpr float hx = Lx / N;
+constexpr float hx = LX / N;
 constexpr float hy = Ly / N;
 constexpr float hz = Lz / N;
 constexpr float h = hx;
 
-const float tau = 0.9f * std::min({ hx, hy, hz}) / std::sqrt(3);
-const float tau2 = tau * tau;
-const float T = tau * K;
+constexpr float tau2 = TAU * TAU;
+constexpr float T = TAU * K;
 
 alignas(16*4) float grid[3][nElems][nElems][nElems];
 float* layers[] = { (float*)grid[0], (float*)grid[1], (float*)grid[2] };
 using layer_t = float[nElems][nElems][nElems];
 
 float a_t(float t) {
-  return pi * std::sqrt(9 / (Lx * Lx) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
+  return pi * std::sqrt(9 / (LX * LX) + 4 / (Ly * Ly) + 4 / (Lz * Lz));
 }
 
 float u_analytical(float x, float y, float z, float t) {
-  return std::sin(3 * pi / Lx * x) * std::sin(2 * pi / Ly * y) *
+  return std::sin(3 * pi / LX * x) * std::sin(2 * pi / Ly * y) *
          std::sin(2 * pi / Lz * z) * cos(a_t(t) * t + 4 * pi);
 }
 
@@ -115,7 +113,7 @@ struct Stats {
 };
 
 Stats compute_error(int iter) {
-  float t = tau * iter;
+  float t = TAU * iter;
   layer_t &u_next = grid[iter % 3];
   float mxError = 0.0f;
   float errSum = 0.0f;
