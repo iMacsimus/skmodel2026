@@ -59,7 +59,7 @@ void init_layers(Real *buf1, Real* buf2, Real *buf3) {
 int main() {
   uint32_t bufSz = NItems * NItems * NItems;
   std::vector<Real> buf1(bufSz*3 + 16);
-  init_layers(buf1.data(), buf1.data()+bufSz, buf1.data()+bufSz);
+  init_layers(buf1.data(), buf1.data()+bufSz, buf1.data()+2*bufSz);
 
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
