@@ -1,9 +1,7 @@
 #include <iostream>
 #include <cmath>
 #include <algorithm>
-#include <cstdio>
 #include <chrono>
-#include <vector>
 
 #include "seq.h"
 
@@ -33,18 +31,10 @@ void compute_block_bound(int j, int k, int ibase, int iter) {
 #endif
 }
 
-struct Stats {
-  float maxError;
-  float meanError;
-  int iworst, jworst, kworst;
-};
-
-Stats compute_error(int iter) {
+float compute_error(int iter) {
   float t = TAU * iter;
   layer_t &u_next = grid[iter % 3];
   float mxError = 0.0f;
-  float errSum = 0.0f;
-  int iworst = 0, jworst = 0, kworst = 0;
   for (int flat = 0; flat < nElems*nElems*nElems; ++flat) {
     int k = flat / (nElems * nElems);
     int j = (flat % (nElems * nElems)) / nElems;
@@ -53,19 +43,17 @@ Stats compute_error(int iter) {
     float curError = std::abs(u_next[k][j][i] -
                               seq::u_analytical(i*h, j*h, k*h, t));
     if (curError > mxError) {
-      iworst = i;
-      jworst = j;
-      kworst = k;
       mxError = curError;
     }
-    errSum += curError;
   }
 
-  return {mxError, errSum / (nElems*nElems*nElems), iworst, jworst, kworst};
+  return mxError;
 }
 
+#define PRINT_ERROR
+
 int main() {
-  std::vector<Stats> layerErrors;
+  float maxError = 0.0f;
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
     for (int k = 0; k <= N; ++k) 
@@ -80,18 +68,14 @@ int main() {
       }
     }
 #ifdef PRINT_ERROR
-    layerErrors.push_back(compute_error(iter));
+    maxError = std::max(maxError, compute_error(iter));
 #endif
   }
   auto end = std::chrono::high_resolution_clock::now();
-  float duration = (end-start).count() / (1e9);
+  double duration = (end-start).count() / (1e9);
 #ifdef PRINT_ERROR
-  for (int iter = 0; iter <= K; ++iter) {
-    auto &error = layerErrors[iter];
-    printf("Iter #%d: mxError %f at (%d, %d, %d), meanError %f\n", iter,
-           error.maxError, error.iworst, error.jworst, error.kworst,
-           error.meanError);
-  }
+  std::cout << "Max error: "
+            << std::scientific << maxError << "\n";
 #endif
-  std::cout << "Total time: " << duration << "s" << std::endl;
+  std::cout << "Total time: " << std::defaultfloat << duration << "s" << std::endl;
 }

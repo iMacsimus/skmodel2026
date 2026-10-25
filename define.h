@@ -1,7 +1,7 @@
 #ifndef DEFINE_H
 #define DEFINE_H
 
-#define N 255
+#define N 127
 #define K 20
 #define BLOCK_SIZE 16
 #define L 1.0f
