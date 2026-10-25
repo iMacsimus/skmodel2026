@@ -36,7 +36,6 @@ inline varying float laplacian(varying float u_x_prev, varying float u_center,
 }
 
 inline varying float laplacian_bound(const uniform float *uniform u_cur,
-                                     uniform int center,
                                      uniform int j, uniform int k,
                                      varying int i) {
   uniform int j_prev = (j == 0) ? N : j - 1;
@@ -47,9 +46,9 @@ inline varying float laplacian_bound(const uniform float *uniform u_cur,
   varying int i_prev = (i == 0) ? N : i - 1;
   varying int i_next = (i == N) ? 0 : i + 1;
 
-  varying float u_x_prev = u_cur[center + i_prev];
-  varying float u_center = u_cur[center + i];
-  varying float u_x_next = u_cur[center + i_next];
+  varying float u_x_prev = u_cur[idx_map(k, j) + i_prev];
+  varying float u_center = u_cur[idx_map(k, j) + i];
+  varying float u_x_next = u_cur[idx_map(k, j) + i_next];
   varying float u_y_prev = u_cur[idx_map(k, j_prev) + i];
   varying float u_y_next = u_cur[idx_map(k, j_next) + i];
   varying float u_z_prev = u_cur[idx_map(k_prev, j) + i];
@@ -79,9 +78,9 @@ inline void update_u(uniform float *uniform u_new,
   }
 }
 
-export void compute_vectorized16_internal(uniform float *uniform grid[3],
-                                          uniform int j, uniform int k,
-                                          uniform int ibase, uniform int iter) {
+export void compute_block_vectorized_internal(uniform float *uniform grid[3],
+                                              uniform int j, uniform int k,
+                                              uniform int ibase, uniform int iter) {
   uniform int slot_new, slot_cur, slot_old;
   map_slots(iter, slot_new, slot_cur, slot_old);
 
@@ -95,7 +94,7 @@ export void compute_vectorized16_internal(uniform float *uniform grid[3],
   uniform float *uniform u_cur = grid[slot_cur];
   uniform float *uniform u_old = grid[slot_old];
 
-  foreach (i = ibase ... ibase + 16) {
+  foreach (i = ibase ... ibase + BLOCK_SIZE) {
     varying float u_x_prev = u_cur[center + i - 1];
     varying float u_center = u_cur[center + i];
     varying float u_x_next = u_cur[center + i + 1];
@@ -113,9 +112,9 @@ export void compute_vectorized16_internal(uniform float *uniform grid[3],
   }
 }
 
-export void compute_vectorized16_bound(uniform float *uniform grid[3],
-                                       uniform int j, uniform int k,
-                                       uniform int ibase, uniform int iter) {
+export void compute_block_vectorized_bound(uniform float *uniform grid[3],
+                                           uniform int j, uniform int k,
+                                           uniform int ibase, uniform int iter) {
   uniform int slot_new, slot_cur, slot_old;
   map_slots(iter, slot_new, slot_cur, slot_old);
 
@@ -125,13 +124,13 @@ export void compute_vectorized16_bound(uniform float *uniform grid[3],
   uniform float *uniform u_cur = grid[slot_cur];
   uniform float *uniform u_old = grid[slot_old];
 
-  foreach (i = ibase ... ibase + 16) {
+  foreach (i = ibase ... ibase + BLOCK_SIZE) {
     if (iter == 0) {
       u_new[center + i] = phi(i * h, j * h, k * h);
     } else if (i == 0 || i == N) {
       u_new[center + i] = 0.0f;
     } else {
-      varying float laplacian_value = laplacian_bound(u_cur, center, j, k, i);
+      varying float laplacian_value = laplacian_bound(u_cur, j, k, i);
       varying float u_center = u_cur[center + i];
       update_u(u_new, u_old, iter, center, j, k, i,
                u_center, laplacian_value);

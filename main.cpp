@@ -19,17 +19,17 @@ using layer_t = float[nElems][nElems][nElems];
 
 void compute_block_internal(int j, int k, int ibase, int iter) {
 #ifdef vectorized
-  ispc::compute_vectorized16_internal(layers, j, k, ibase, iter);
+  ispc::compute_block_vectorized_internal(layers, j, k, ibase, iter);
 #else
-  compute16_internal(layers, j, k, ibase, iter);
+  seq::compute_block_internal(layers, j, k, ibase, iter);
 #endif
 }
 
 void compute_block_bound(int j, int k, int ibase, int iter) {
 #ifdef vectorized
-  ispc::compute_vectorized16_bound(layers, j, k, ibase, iter);
+  ispc::compute_block_vectorized_bound(layers, j, k, ibase, iter);
 #else
-  compute16_bound(layers, j, k, ibase, iter);
+  seq::compute_block_bound(layers, j, k, ibase, iter);
 #endif
 }
 
@@ -50,7 +50,8 @@ Stats compute_error(int iter) {
     int j = (flat % (nElems * nElems)) / nElems;
     int i = flat % nElems;
 
-    float curError = std::abs(u_next[k][j][i] - u_analytical(i*h, j*h, k*h, t));
+    float curError = std::abs(u_next[k][j][i] -
+                              seq::u_analytical(i*h, j*h, k*h, t));
     if (curError > mxError) {
       iworst = i;
       jworst = j;
@@ -69,9 +70,10 @@ int main() {
   for (int iter = 0; iter <= K; ++iter) {
     for (int k = 0; k <= N; ++k) 
     for (int j = 0; j <= N; ++j) 
-    for (int ibase = 0; ibase <= N; ibase+=16)
+    for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE)
     {
-      if (std::min({ibase, j, k}) == 0 || std::max({ibase+15, j, k}) == N) {
+      if (std::min({ibase, j, k}) == 0 ||
+          std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
         compute_block_bound(j, k, ibase, iter);
       } else {
         compute_block_internal(j, k, ibase, iter);

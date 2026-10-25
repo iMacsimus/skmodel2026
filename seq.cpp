@@ -5,6 +5,8 @@
 
 #include "define.h"
 
+namespace seq {
+
 static inline int idx_map(int k, int j) {
   return k * nElems * nElems + j * nElems;
 }
@@ -137,16 +139,18 @@ static inline void compute_element_bound(float* grid[3], int j, int k,
   }
 }
 
-void compute16_internal(float* grid[3], int j, int k,
-                        int ibase, int iter) {
-  for (int i = ibase; i < ibase + 16; ++i) {
+void compute_block_internal(float* grid[3], int j, int k,
+                            int ibase, int iter) {
+  for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
     compute_element_internal(grid, j, k, i, iter);
   }
 }
 
-void compute16_bound(float* grid[3], int j, int k,
-                     int ibase, int iter) {
-  for (int i = ibase; i < ibase + 16; ++i) {
+void compute_block_bound(float* grid[3], int j, int k,
+                         int ibase, int iter) {
+  for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
     compute_element_bound(grid, j, k, i, iter);
   }
 }
+
+}  // namespace seq

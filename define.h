@@ -3,6 +3,7 @@
 
 #define N 255
 #define K 20
+#define BLOCK_SIZE 16
 #define L 1.0f
 #define TAU 0.00203770683f
 
