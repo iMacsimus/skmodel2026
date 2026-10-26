@@ -11,10 +11,6 @@
 
 #include "seq.h"
 
-#ifdef vectorized
-#include <vectorized_ispc.h>
-#endif
-
 #include "define.h"
 
 extern "C" {
@@ -27,32 +23,6 @@ Real* u_z_comp = nullptr;
 
 std::vector<Real> u_comp_x, u_comp_y, u_comp_z;
 Real u_comp_t;
-
-void compute_block_internal(int j, int k, int ibase, int iter,
-                            Real yzt_coeff) {
-#ifdef vectorized
-  ispc::compute_block_vectorized_internal(j, k, ibase, iter, yzt_coeff);
-#else
-  seq::compute_block_internal(j, k, ibase, iter, yzt_coeff);
-#endif
-}
-
-void compute_block_bound(int j, int k, int ibase, int iter,
-                         Real yzt_coeff) {
-#ifdef vectorized
-  ispc::compute_block_vectorized_bound(j, k, ibase, iter, yzt_coeff);
-#else
-  seq::compute_block_bound(j, k, ibase, iter, yzt_coeff);
-#endif
-}
-
-Real compute_block_error(int j, int k, int ibase, Real yzt_coeff) {
-#ifdef vectorized
-  return ispc::compute_error_block_vectorized(j, k, ibase, yzt_coeff);
-#else
-  return seq::compute_error_block(j, k, ibase, yzt_coeff);
-#endif
-}
 
 Real *align_ptr(Real *ptr_real, size_t align) {
   uint8_t *ptr = (uint8_t*)ptr_real;
@@ -93,12 +63,12 @@ Real compute_iter(int iter, int threads_count, bool compute_error) {
       for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE) {
         if (std::min({ibase, j, k}) == 0 ||
             std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
-          compute_block_bound(j, k, ibase, iter, yzt_coeff);
+          seq::compute_block_bound(j, k, ibase, iter, yzt_coeff);
         } else {
-          compute_block_internal(j, k, ibase, iter, yzt_coeff);
+          seq::compute_block_internal(j, k, ibase, iter, yzt_coeff);
         }
         if (compute_error) {
-          Real blockError = compute_block_error(j, k, ibase, yzt_coeff);
+          Real blockError = seq::compute_error_block(j, k, ibase, yzt_coeff);
           if (blockError > maxError) {
             maxError = blockError;
           }
@@ -155,11 +125,6 @@ int main(int argc, char *argv[]) {
             << std::endl;
   std::cout << "Threads: " << threads_count << std::endl;
   std::cout << "Precision: " << (std::is_same<Real, double>::value ? "Double" : "Single") << std::endl;
-  #ifdef vectorized
-  std::cout << "Vectorized: True" << std::endl;
-  #else
-  std::cout << "Vectorized: False" << std::endl;
-  #endif
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
