@@ -1,4 +1,5 @@
 #include <iostream>
+#include <type_traits>
 #include <cmath>
 #include <algorithm>
 #include <chrono>
@@ -125,7 +126,7 @@ int main(int argc, char *argv[]) {
   std::cout << "Check error: " << (compute_error ? "True" : "False")
             << std::endl;
   std::cout << "Threads: " << threads_count << std::endl;
-  std::cout << "Precision: " << (std::is_same_v<Real, double> ? "Double" : "Single") << std::endl;
+  std::cout << "Precision: " << (std::is_same<Real, double>::value ? "Double" : "Single") << std::endl;
   #ifdef vectorized
   std::cout << "Vectorized: True" << std::endl;
   #else
@@ -133,5 +134,6 @@ int main(int argc, char *argv[]) {
   #endif
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
-  std::cout << "Total time: " << std::defaultfloat << duration << "s" << std::endl;
+  std::cout.unsetf(std::ios_base::floatfield);
+  std::cout << "Total time: " << duration << "s" << std::endl;
 }

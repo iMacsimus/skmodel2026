@@ -1,20 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
-project(skmodel2026 LANGUAGES CXX ISPC)
+project(skmodel2026 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 11)
 
-option(FORCE_DEBUGINFO OFF)
-option(FAST_MATH OFF)
 option(VECTORIZED "Use ISPC vectorized implementation" OFF)
-
-if (FORCE_DEBUGINFO)
-  add_compile_options(-g)
-endif()
-
-if (FAST_MATH)
-  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:$<$<CONFIG:Release>:-ffast-math>>)
-endif()
-add_compile_options($<$<COMPILE_LANGUAGE:CXX>:$<$<CONFIG:Release>:-march=native>>)
 
 set(VECTORIZED_LIB "")
 if (VECTORIZED)
