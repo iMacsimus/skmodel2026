@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD 11)
 
 option(VECTORIZED "Use ISPC vectorized implementation" OFF)
 
+option(USE_DOUBLE "Use double precision" OFF)
+if (USE_DOUBLE)
+  add_compile_definitions(USE_DOUBLE)
+endif()
+
 set(VECTORIZED_LIB "")
 if (VECTORIZED)
   add_compile_definitions(vectorized)

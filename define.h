@@ -1,7 +1,11 @@
 #ifndef DEFINE_H
 #define DEFINE_H
 
+#ifdef USE_DOUBLE
 typedef double Real;
+#else
+typedef float Real;
+#endif
 
 #ifdef ISPC
 uniform int NItems = 256;
