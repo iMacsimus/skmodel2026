@@ -3,7 +3,6 @@
 #BSUB -W 02:00
 #BSUB -o main_sweep.%J.out
 #BSUB -e main_sweep.%J.err
-#BSUB -R "span[hosts=1]"
 
 export OMP_PLACES=cores
 export OMP_PROC_BIND=spread
