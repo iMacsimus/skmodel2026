@@ -26,7 +26,7 @@ extern Real* u_z_comp;
 #define N (NItems-1)
 #define K 20
 #define BLOCK_SIZE 16
-#define ALIGN_BYTES 128
+#define ALIGN_BYTES 64
 #define L (Real)(1.0)
 #define TAU (Real)(0.0005)
 

@@ -99,14 +99,18 @@ int main(int argc, char *argv[]) {
 
   const size_t pad = ALIGN_BYTES / sizeof(Real);
   size_t bufSz = (size_t)NItems * NItems * NItems;
-  std::vector<Real> grid(bufSz*3 + pad);
+  std::vector<Real> layer0(bufSz + pad);
+  std::vector<Real> layer1(bufSz + pad);
+  std::vector<Real> layer2(bufSz + pad);
   u_comp_x.resize(NItems + pad);
   u_comp_y.resize(NItems + pad);
   u_comp_z.resize(NItems + pad);
   u_x_comp = align_ptr(u_comp_x.data(), ALIGN_BYTES);
   u_y_comp = align_ptr(u_comp_y.data(), ALIGN_BYTES);
   u_z_comp = align_ptr(u_comp_z.data(), ALIGN_BYTES);
-  init_layers(grid.data(), grid.data()+bufSz, grid.data()+2*bufSz);
+  layers[0] = align_ptr(layer0.data(), ALIGN_BYTES);
+  layers[1] = align_ptr(layer1.data(), ALIGN_BYTES);
+  layers[2] = align_ptr(layer2.data(), ALIGN_BYTES);
 
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
