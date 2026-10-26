@@ -1,9 +1,5 @@
 #include "define.h"
 
-export void set_nitems(uniform int nitems) {
-  NItems = nitems;
-}
-
 inline uniform int idx_map(uniform int k, uniform int j) {
   return k * NItems * NItems + j * NItems;
 }

@@ -17,7 +17,9 @@
 
 #include "define.h"
 
+extern "C" {
 int NItems = 256;
+}
 
 Real* layers[3] = {nullptr, nullptr, nullptr};
 
@@ -56,6 +58,13 @@ Real compute_block_error(int j, int k, int ibase, Real yzt_coeff) {
 #endif
 }
 
+Real *align_ptr(Real *ptr_real, size_t align) {
+  uint8_t *ptr = (uint8_t*)ptr_real;
+  uint64_t mod = (uint64_t)ptr % align;
+  if (mod != 0) ptr += align - mod;
+  return (Real*)ptr;
+}
+
 void init_layers(Real *buf1, Real* buf2, Real *buf3) {
   size_t align = 128;
   layers[0] = buf1;
@@ -63,10 +72,7 @@ void init_layers(Real *buf1, Real* buf2, Real *buf3) {
   layers[2] = buf3;
 #ifdef vectorized
   for (int i = 0; i < 3; ++i) {
-    uint8_t *ptr = (uint8_t*)layers[i];
-    uint64_t mod = (uint64_t)ptr % align;
-    if (mod != 0) ptr += align - mod;
-    layers[i] = (Real*)ptr;
+    layers[i] = align_ptr(layers[i], align);
   }
 #endif
 }
@@ -130,10 +136,6 @@ int main(int argc, char *argv[]) {
               << BLOCK_SIZE << ")" << std::endl;
     return 1;
   }
-
-#ifdef vectorized
-  ispc::set_nitems(NItems);
-#endif
 
   size_t bufSz = (size_t)NItems * NItems * NItems;
   std::vector<Real> grid(bufSz*3 + 16);

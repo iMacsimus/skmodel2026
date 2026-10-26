@@ -8,9 +8,11 @@ typedef float Real;
 #endif
 
 #ifdef ISPC
-uniform int NItems = 256;
+extern uniform int NItems;
 #else
+extern "C" {
 extern int NItems;
+}
 #endif
 
 #define N (NItems-1)
