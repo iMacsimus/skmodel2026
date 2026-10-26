@@ -45,10 +45,6 @@ Real u_yzt_coeff(int j, int k, int iter) {
          std::cos(a_t * t + 4 * pi);
 }
 
-static inline Real u_analytical(Real x, Real yzt_coeff) {
-  return std::sin(3 * pi / L * x) * yzt_coeff;
-}
-
 Real compute_error_block(Real* grid[3], const Real* u_x_comp,
                          int j, int k, int ibase, Real yzt_coeff) {
   const Real *u_new = grid[0];
@@ -104,6 +100,7 @@ static inline Real laplacian_bound(const Real *u_cur,
 
 static inline void update_u(Real *u_new,
                             const Real *u_old,
+                            const Real *u_x_comp,
                             int iter,
                             int center,
                             int i,
@@ -111,7 +108,7 @@ static inline void update_u(Real *u_new,
                             Real laplacian_value,
                             Real yzt_coeff) {
   if (iter == 0) {
-    u_new[center + i] = u_analytical(i * h, yzt_coeff);
+    u_new[center + i] = u_x_comp[i] * yzt_coeff;
   } else if (iter == 1) {
     u_new[center + i] = u_center + tau2 / (Real)(2) * laplacian_value;
   } else {
@@ -121,7 +118,8 @@ static inline void update_u(Real *u_new,
   }
 }
 
-static inline void compute_element_internal(Real* grid[3], int j, int k,
+static inline void compute_element_internal(Real* grid[3], const Real* u_x_comp,
+                                            int j, int k,
                                             int i, int iter, Real yzt_coeff) {
   int center     = idx_map(k, j);
   int row_prev   = idx_map(k, j - 1);
@@ -145,11 +143,12 @@ static inline void compute_element_internal(Real* grid[3], int j, int k,
       laplacian(u_x_prev, u_center, u_x_next,
                 u_y_prev, u_y_next, u_z_prev, u_z_next);
 
-  update_u(u_new, u_old, iter, center, i,
+  update_u(u_new, u_old, u_x_comp, iter, center, i,
            u_center, laplacian_value, yzt_coeff);
 }
 
-static inline void compute_element_bound(Real* grid[3], int j, int k,
+static inline void compute_element_bound(Real* grid[3], const Real* u_x_comp,
+                                         int j, int k,
                                          int i, int iter, Real yzt_coeff) {
   int center = idx_map(k, j);
 
@@ -158,28 +157,30 @@ static inline void compute_element_bound(Real* grid[3], int j, int k,
   Real *u_old = grid[2];
 
   if (iter == 0) {
-    u_new[center + i] = u_analytical(i * h, yzt_coeff);
+    u_new[center + i] = u_x_comp[i] * yzt_coeff;
   } else if (i == 0 || i == N) {
     u_new[center + i] = (Real)(0.0);
   } else {
     Real laplacian_value = laplacian_bound(u_cur, j, k, i);
     Real u_center = u_cur[center + i];
-    update_u(u_new, u_old, iter, center, i,
+    update_u(u_new, u_old, u_x_comp, iter, center, i,
              u_center, laplacian_value, yzt_coeff);
   }
 }
 
-void compute_block_internal(Real* grid[3], int j, int k,
+void compute_block_internal(Real* grid[3], const Real* u_x_comp,
+                            int j, int k,
                             int ibase, int iter, Real yzt_coeff) {
   for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
-    compute_element_internal(grid, j, k, i, iter, yzt_coeff);
+    compute_element_internal(grid, u_x_comp, j, k, i, iter, yzt_coeff);
   }
 }
 
-void compute_block_bound(Real* grid[3], int j, int k,
+void compute_block_bound(Real* grid[3], const Real* u_x_comp,
+                         int j, int k,
                          int ibase, int iter, Real yzt_coeff) {
   for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
-    compute_element_bound(grid, j, k, i, iter, yzt_coeff);
+    compute_element_bound(grid, u_x_comp, j, k, i, iter, yzt_coeff);
   }
 }
 

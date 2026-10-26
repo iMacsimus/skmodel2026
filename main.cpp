@@ -27,18 +27,22 @@ Real u_comp_t;
 void compute_block_internal(int j, int k, int ibase, int iter,
                             Real yzt_coeff) {
 #ifdef vectorized
-  ispc::compute_block_vectorized_internal(layers, j, k, ibase, iter, yzt_coeff);
+  ispc::compute_block_vectorized_internal(layers, u_comp_x.data(),
+                                          j, k, ibase, iter, yzt_coeff);
 #else
-  seq::compute_block_internal(layers, j, k, ibase, iter, yzt_coeff);
+  seq::compute_block_internal(layers, u_comp_x.data(),
+                              j, k, ibase, iter, yzt_coeff);
 #endif
 }
 
 void compute_block_bound(int j, int k, int ibase, int iter,
                          Real yzt_coeff) {
 #ifdef vectorized
-  ispc::compute_block_vectorized_bound(layers, j, k, ibase, iter, yzt_coeff);
+  ispc::compute_block_vectorized_bound(layers, u_comp_x.data(),
+                                       j, k, ibase, iter, yzt_coeff);
 #else
-  seq::compute_block_bound(layers, j, k, ibase, iter, yzt_coeff);
+  seq::compute_block_bound(layers, u_comp_x.data(),
+                           j, k, ibase, iter, yzt_coeff);
 #endif
 }
 

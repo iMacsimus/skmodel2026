@@ -5,9 +5,11 @@
 
 namespace seq {
 
-void compute_block_internal(Real* grid[3], int j, int k, int ibase,
+void compute_block_internal(Real* grid[3], const Real* u_x_comp,
+                            int j, int k, int ibase,
                             int iter, Real yzt_coeff);
-void compute_block_bound(Real* grid[3], int j, int k, int ibase,
+void compute_block_bound(Real* grid[3], const Real* u_x_comp,
+                         int j, int k, int ibase,
                          int iter, Real yzt_coeff);
 Real compute_error_block(Real* grid[3], const Real* u_x_comp,
                          int j, int k, int ibase, Real yzt_coeff);
