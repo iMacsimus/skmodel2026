@@ -1,0 +1,152 @@
+#!/bin/bash
+#BSUB -J main_sweep
+#BSUB -W 02:00
+#BSUB -o main_sweep.%J.out
+#BSUB -e main_sweep.%J.err
+#BSUB -R "span[hosts=1]"
+
+export OMP_PLACES=cores
+export OMP_PROC_BIND=spread
+
+PI=3.141592653589793
+
+# ============================================================
+# GRID = 128
+# ============================================================
+# ---------- GRID=128, L=1 ----------
+OMP_NUM_THREADS=1   ./main 128 1.0 1 1
+OMP_NUM_THREADS=1   ./main 128 1.0 1 1
+OMP_NUM_THREADS=2   ./main 128 1.0 1 2
+OMP_NUM_THREADS=2   ./main 128 1.0 1 2
+OMP_NUM_THREADS=4   ./main 128 1.0 1 4
+OMP_NUM_THREADS=4   ./main 128 1.0 1 4
+OMP_NUM_THREADS=8   ./main 128 1.0 1 8
+OMP_NUM_THREADS=8   ./main 128 1.0 1 8
+OMP_NUM_THREADS=16  ./main 128 1.0 1 16
+OMP_NUM_THREADS=16  ./main 128 1.0 1 16
+OMP_NUM_THREADS=32  ./main 128 1.0 1 32
+OMP_NUM_THREADS=32  ./main 128 1.0 1 32
+OMP_NUM_THREADS=64  ./main 128 1.0 1 64
+OMP_NUM_THREADS=64  ./main 128 1.0 1 64
+OMP_NUM_THREADS=80  ./main 128 1.0 1 80
+OMP_NUM_THREADS=80  ./main 128 1.0 1 80
+OMP_NUM_THREADS=128 ./main 128 1.0 1 128
+OMP_NUM_THREADS=128 ./main 128 1.0 1 128
+OMP_NUM_THREADS=160 ./main 128 1.0 1 160
+OMP_NUM_THREADS=160 ./main 128 1.0 1 160
+
+# ---------- GRID=128, L=pi ----------
+OMP_NUM_THREADS=1   ./main 128 $PI 1 1
+OMP_NUM_THREADS=1   ./main 128 $PI 1 1
+OMP_NUM_THREADS=2   ./main 128 $PI 1 2
+OMP_NUM_THREADS=2   ./main 128 $PI 1 2
+OMP_NUM_THREADS=4   ./main 128 $PI 1 4
+OMP_NUM_THREADS=4   ./main 128 $PI 1 4
+OMP_NUM_THREADS=8   ./main 128 $PI 1 8
+OMP_NUM_THREADS=8   ./main 128 $PI 1 8
+OMP_NUM_THREADS=16  ./main 128 $PI 1 16
+OMP_NUM_THREADS=16  ./main 128 $PI 1 16
+OMP_NUM_THREADS=32  ./main 128 $PI 1 32
+OMP_NUM_THREADS=32  ./main 128 $PI 1 32
+OMP_NUM_THREADS=64  ./main 128 $PI 1 64
+OMP_NUM_THREADS=64  ./main 128 $PI 1 64
+OMP_NUM_THREADS=80  ./main 128 $PI 1 80
+OMP_NUM_THREADS=80  ./main 128 $PI 1 80
+OMP_NUM_THREADS=128 ./main 128 $PI 1 128
+OMP_NUM_THREADS=128 ./main 128 $PI 1 128
+OMP_NUM_THREADS=160 ./main 128 $PI 1 160
+OMP_NUM_THREADS=160 ./main 128 $PI 1 160
+
+# ============================================================
+# GRID = 256
+# ============================================================
+# ---------- GRID=256, L=1 ----------
+OMP_NUM_THREADS=1   ./main 256 1.0 1 1
+OMP_NUM_THREADS=1   ./main 256 1.0 1 1
+OMP_NUM_THREADS=2   ./main 256 1.0 1 2
+OMP_NUM_THREADS=2   ./main 256 1.0 1 2
+OMP_NUM_THREADS=4   ./main 256 1.0 1 4
+OMP_NUM_THREADS=4   ./main 256 1.0 1 4
+OMP_NUM_THREADS=8   ./main 256 1.0 1 8
+OMP_NUM_THREADS=8   ./main 256 1.0 1 8
+OMP_NUM_THREADS=16  ./main 256 1.0 1 16
+OMP_NUM_THREADS=16  ./main 256 1.0 1 16
+OMP_NUM_THREADS=32  ./main 256 1.0 1 32
+OMP_NUM_THREADS=32  ./main 256 1.0 1 32
+OMP_NUM_THREADS=64  ./main 256 1.0 1 64
+OMP_NUM_THREADS=64  ./main 256 1.0 1 64
+OMP_NUM_THREADS=80  ./main 256 1.0 1 80
+OMP_NUM_THREADS=80  ./main 256 1.0 1 80
+OMP_NUM_THREADS=128 ./main 256 1.0 1 128
+OMP_NUM_THREADS=128 ./main 256 1.0 1 128
+OMP_NUM_THREADS=160 ./main 256 1.0 1 160
+OMP_NUM_THREADS=160 ./main 256 1.0 1 160
+
+# ---------- GRID=256, L=pi ----------
+OMP_NUM_THREADS=1   ./main 256 $PI 1 1
+OMP_NUM_THREADS=1   ./main 256 $PI 1 1
+OMP_NUM_THREADS=2   ./main 256 $PI 1 2
+OMP_NUM_THREADS=2   ./main 256 $PI 1 2
+OMP_NUM_THREADS=4   ./main 256 $PI 1 4
+OMP_NUM_THREADS=4   ./main 256 $PI 1 4
+OMP_NUM_THREADS=8   ./main 256 $PI 1 8
+OMP_NUM_THREADS=8   ./main 256 $PI 1 8
+OMP_NUM_THREADS=16  ./main 256 $PI 1 16
+OMP_NUM_THREADS=16  ./main 256 $PI 1 16
+OMP_NUM_THREADS=32  ./main 256 $PI 1 32
+OMP_NUM_THREADS=32  ./main 256 $PI 1 32
+OMP_NUM_THREADS=64  ./main 256 $PI 1 64
+OMP_NUM_THREADS=64  ./main 256 $PI 1 64
+OMP_NUM_THREADS=80  ./main 256 $PI 1 80
+OMP_NUM_THREADS=80  ./main 256 $PI 1 80
+OMP_NUM_THREADS=128 ./main 256 $PI 1 128
+OMP_NUM_THREADS=128 ./main 256 $PI 1 128
+OMP_NUM_THREADS=160 ./main 256 $PI 1 160
+OMP_NUM_THREADS=160 ./main 256 $PI 1 160
+
+# ============================================================
+# GRID = 512
+# ============================================================
+# ---------- GRID=512, L=1 ----------
+OMP_NUM_THREADS=1   ./main 512 1.0 1 1
+OMP_NUM_THREADS=1   ./main 512 1.0 1 1
+OMP_NUM_THREADS=2   ./main 512 1.0 1 2
+OMP_NUM_THREADS=2   ./main 512 1.0 1 2
+OMP_NUM_THREADS=4   ./main 512 1.0 1 4
+OMP_NUM_THREADS=4   ./main 512 1.0 1 4
+OMP_NUM_THREADS=8   ./main 512 1.0 1 8
+OMP_NUM_THREADS=8   ./main 512 1.0 1 8
+OMP_NUM_THREADS=16  ./main 512 1.0 1 16
+OMP_NUM_THREADS=16  ./main 512 1.0 1 16
+OMP_NUM_THREADS=32  ./main 512 1.0 1 32
+OMP_NUM_THREADS=32  ./main 512 1.0 1 32
+OMP_NUM_THREADS=64  ./main 512 1.0 1 64
+OMP_NUM_THREADS=64  ./main 512 1.0 1 64
+OMP_NUM_THREADS=80  ./main 512 1.0 1 80
+OMP_NUM_THREADS=80  ./main 512 1.0 1 80
+OMP_NUM_THREADS=128 ./main 512 1.0 1 128
+OMP_NUM_THREADS=128 ./main 512 1.0 1 128
+OMP_NUM_THREADS=160 ./main 512 1.0 1 160
+OMP_NUM_THREADS=160 ./main 512 1.0 1 160
+
+# ---------- GRID=512, L=pi ----------
+OMP_NUM_THREADS=1   ./main 512 $PI 1 1
+OMP_NUM_THREADS=1   ./main 512 $PI 1 1
+OMP_NUM_THREADS=2   ./main 512 $PI 1 2
+OMP_NUM_THREADS=2   ./main 512 $PI 1 2
+OMP_NUM_THREADS=4   ./main 512 $PI 1 4
+OMP_NUM_THREADS=4   ./main 512 $PI 1 4
+OMP_NUM_THREADS=8   ./main 512 $PI 1 8
+OMP_NUM_THREADS=8   ./main 512 $PI 1 8
+OMP_NUM_THREADS=16  ./main 512 $PI 1 16
+OMP_NUM_THREADS=16  ./main 512 $PI 1 16
+OMP_NUM_THREADS=32  ./main 512 $PI 1 32
+OMP_NUM_THREADS=32  ./main 512 $PI 1 32
+OMP_NUM_THREADS=64  ./main 512 $PI 1 64
+OMP_NUM_THREADS=64  ./main 512 $PI 1 64
+OMP_NUM_THREADS=80  ./main 512 $PI 1 80
+OMP_NUM_THREADS=80  ./main 512 $PI 1 80
+OMP_NUM_THREADS=128 ./main 512 $PI 1 128
+OMP_NUM_THREADS=128 ./main 512 $PI 1 128
+OMP_NUM_THREADS=160 ./main 512 $PI 1 160
+OMP_NUM_THREADS=160 ./main 512 $PI 1 160
