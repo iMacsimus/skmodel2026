@@ -18,6 +18,22 @@ Real u_analytical(Real x, Real y, Real z, Real t) {
          std::sin(2 * pi / L * z) * std::cos(a_t * t + 4 * pi);
 }
 
+Real u_analytical_x_comp(Real x) {
+  return std::sin(3 * pi / L * x);
+}
+
+Real u_analytical_y_comp(Real y) {
+  return std::sin(2 * pi / L * y);
+}
+
+Real u_analytical_z_comp(Real z) {
+  return std::sin(2 * pi / L * z);
+}
+
+Real u_analytical_t_comp(Real t) {
+  return std::cos(a_t * t + 4 * pi);
+}
+
 Real phi(Real x, Real y, Real z) {
   return u_analytical(x, y, z, (Real)(0.0));
 }

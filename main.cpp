@@ -62,25 +62,43 @@ void init_layers(Real *buf1, Real* buf2, Real *buf3) {
 #endif
 }
 
+
+std::vector<Real> u_comp_x, u_comp_y, u_comp_z;
+Real u_comp_t;
+void precompute_u_components(int iter, int threads_count) {
+  u_comp_t = seq::u_analytical_t_comp(iter * TAU);
+#pragma omp parallel for schedule(static) num_threads(threads_count)
+  for (int i = 0; i < NItems; ++i) {
+    u_comp_x[i] = seq::u_analytical_x_comp(i * h);
+    u_comp_y[i] = seq::u_analytical_y_comp(i * h);
+    u_comp_z[i] = seq::u_analytical_z_comp(i * h);
+  }
+}
+
 Real compute_iter(int iter, int threads_count, bool compute_error) {
+  if (compute_error || iter <= 1) {
+    precompute_u_components(iter, threads_count);
+  }
+
   Real maxError = (Real)(0.0);
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
-  for (int k = 0; k <= N; ++k)
-  for (int j = 0; j <= N; ++j)
-  {
-    Real yzt_coeff = seq::u_yzt_coeff(j, k, iter);
-    for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE)
-    {
-      if (std::min({ibase, j, k}) == 0 ||
-          std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
-        compute_block_bound(j, k, ibase, iter, yzt_coeff);
-      } else {
-        compute_block_internal(j, k, ibase, iter, yzt_coeff);
-      }
-      if (compute_error) {
-        Real blockError = compute_block_error(j, k, ibase, yzt_coeff);
-        if (blockError > maxError) {
-          maxError = blockError;
+  for (int k = 0; k <= N; ++k) {
+    Real uz = u_comp_z[k];
+    for (int j = 0; j <= N; ++j) {
+      Real uy = u_comp_y[j];
+      Real yzt_coeff = uz * uy * u_comp_t;
+      for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE) {
+        if (std::min({ibase, j, k}) == 0 ||
+            std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
+          compute_block_bound(j, k, ibase, iter, yzt_coeff);
+        } else {
+          compute_block_internal(j, k, ibase, iter, yzt_coeff);
+        }
+        if (compute_error) {
+          Real blockError = compute_block_error(j, k, ibase, yzt_coeff);
+          if (blockError > maxError) {
+            maxError = blockError;
+          }
         }
       }
     }
@@ -111,8 +129,11 @@ int main(int argc, char *argv[]) {
 #endif
 
   size_t bufSz = (size_t)NItems * NItems * NItems;
-  std::vector<Real> buf1(bufSz*3 + 16);
-  init_layers(buf1.data(), buf1.data()+bufSz, buf1.data()+2*bufSz);
+  std::vector<Real> grid(bufSz*3 + 16);
+  u_comp_x.resize(NItems);
+  u_comp_y.resize(NItems);
+  u_comp_z.resize(NItems);
+  init_layers(grid.data(), grid.data()+bufSz, grid.data()+2*bufSz);
 
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();

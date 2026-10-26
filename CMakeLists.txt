@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(skmodel2026 LANGUAGES CXX)
+project(skmodel2026 LANGUAGES CXX ISPC)
 
 set(CMAKE_CXX_STANDARD 11)
 
