@@ -1,9 +1,14 @@
 #ifndef DEFINE_H
 #define DEFINE_H
 
-typedef float Real;
+typedef double Real;
 
-#define NItems 256
+#ifdef ISPC
+uniform int NItems = 256;
+#else
+extern int NItems;
+#endif
+
 #define N (NItems-1)
 #define K 20
 #define BLOCK_SIZE 16

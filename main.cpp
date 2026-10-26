@@ -16,6 +16,8 @@
 
 #include "define.h"
 
+int NItems = 256;
+
 Real* layers[3] = {nullptr, nullptr, nullptr};
 
 void compute_block_internal(int j, int k, int ibase, int iter,
@@ -45,8 +47,6 @@ Real compute_block_error(int j, int k, int ibase, int iter, Real yzt_coeff) {
 #endif
 }
 
-#define PRINT_ERROR
-
 void init_layers(Real *buf1, Real* buf2, Real *buf3) {
   size_t align = 128;
   layers[0] = buf1;
@@ -62,7 +62,7 @@ void init_layers(Real *buf1, Real* buf2, Real *buf3) {
 #endif
 }
 
-Real compute_iter(int iter, int threads_count) {
+Real compute_iter(int iter, int threads_count, bool compute_error) {
   Real maxError = (Real)(0.0);
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
   for (int k = 0; k <= N; ++k)
@@ -77,12 +77,12 @@ Real compute_iter(int iter, int threads_count) {
       } else {
         compute_block_internal(j, k, ibase, iter, yzt_coeff);
       }
-#ifdef PRINT_ERROR
-      Real blockError = compute_block_error(j, k, ibase, iter, yzt_coeff);
-      if (blockError > maxError) {
-        maxError = blockError;
+      if (compute_error) {
+        Real blockError = compute_block_error(j, k, ibase, iter, yzt_coeff);
+        if (blockError > maxError) {
+          maxError = blockError;
+        }
       }
-#endif
     }
   }
 
@@ -90,23 +90,41 @@ Real compute_iter(int iter, int threads_count) {
 }
 
 int main(int argc, char *argv[]) {
-  uint32_t bufSz = NItems * NItems * NItems;
+  if (argc != 4) {
+    std::cerr << "Usage: " << argv[0]
+              << " <N> <compute_error> <threads>" << std::endl;
+    return 1;
+  }
+
+  NItems = std::atoi(argv[1]);
+  bool compute_error = std::atoi(argv[2]) != 0;
+  int threads_count = std::atoi(argv[3]);
+
+  if (NItems < BLOCK_SIZE || NItems % BLOCK_SIZE != 0) {
+    std::cerr << "NItems must be a positive multiple of BLOCK_SIZE ("
+              << BLOCK_SIZE << ")" << std::endl;
+    return 1;
+  }
+
+#ifdef vectorized
+  ispc::set_nitems(NItems);
+#endif
+
+  size_t bufSz = (size_t)NItems * NItems * NItems;
   std::vector<Real> buf1(bufSz*3 + 16);
   init_layers(buf1.data(), buf1.data()+bufSz, buf1.data()+2*bufSz);
-
-  int threads_count = (argc > 1) ? std::atoi(argv[1]) : omp_get_max_threads();
 
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
-    maxError = std::max(maxError, compute_iter(iter, threads_count));
+    maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error));
   }
   auto end = std::chrono::high_resolution_clock::now();
   double duration = std::chrono::duration<double>(end - start).count();
   std::cout << "Nitems: " << NItems << std::endl;
-  std::cout << "Threads: " << (threads_count > 0 ? threads_count
-                                                 : omp_get_max_threads())
+  std::cout << "Check error: " << (compute_error ? "True" : "False")
             << std::endl;
+  std::cout << "Threads: " << threads_count << std::endl;
   std::cout << "Precision: " << (std::is_same_v<Real, double> ? "Double" : "Single") << std::endl;
   #ifdef vectorized
   std::cout << "Vectorized: True" << std::endl;
