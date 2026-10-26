@@ -21,6 +21,9 @@ int NItems = 256;
 
 Real* layers[3] = {nullptr, nullptr, nullptr};
 
+std::vector<Real> u_comp_x, u_comp_y, u_comp_z;
+Real u_comp_t;
+
 void compute_block_internal(int j, int k, int ibase, int iter,
                             Real yzt_coeff) {
 #ifdef vectorized
@@ -41,9 +44,11 @@ void compute_block_bound(int j, int k, int ibase, int iter,
 
 Real compute_block_error(int j, int k, int ibase, Real yzt_coeff) {
 #ifdef vectorized
-  return ispc::compute_error_block_vectorized(layers, j, k, ibase, yzt_coeff);
+  return ispc::compute_error_block_vectorized(layers, u_comp_x.data(),
+                                              j, k, ibase, yzt_coeff);
 #else
-  return seq::compute_error_block(layers, j, k, ibase, yzt_coeff);
+  return seq::compute_error_block(layers, u_comp_x.data(),
+                                  j, k, ibase, yzt_coeff);
 #endif
 }
 
@@ -63,8 +68,6 @@ void init_layers(Real *buf1, Real* buf2, Real *buf3) {
 }
 
 
-std::vector<Real> u_comp_x, u_comp_y, u_comp_z;
-Real u_comp_t;
 void precompute_u_components(int iter, int threads_count) {
   u_comp_t = seq::u_analytical_t_comp(iter * TAU);
 #pragma omp parallel for schedule(static) num_threads(threads_count)

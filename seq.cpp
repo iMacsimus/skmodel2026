@@ -49,15 +49,15 @@ static inline Real u_analytical(Real x, Real yzt_coeff) {
   return std::sin(3 * pi / L * x) * yzt_coeff;
 }
 
-Real compute_error_block(Real* grid[3], int j, int k,
-                         int ibase, Real yzt_coeff) {
+Real compute_error_block(Real* grid[3], const Real* u_x_comp,
+                         int j, int k, int ibase, Real yzt_coeff) {
   const Real *u_new = grid[0];
   const int center = idx_map(k, j);
 
   Real max_error = (Real)(0.0);
   for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
-    Real cur_error = std::abs(u_new[center + i] -
-                              u_analytical(i * h, yzt_coeff));
+    Real analytical = u_x_comp[i] * yzt_coeff;
+    Real cur_error = std::abs(u_new[center + i] - analytical);
     if (cur_error > max_error) {
       max_error = cur_error;
     }

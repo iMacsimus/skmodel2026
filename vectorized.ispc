@@ -23,6 +23,7 @@ inline varying Real u_analytical(varying Real x, uniform Real yzt_coeff) {
 }
 
 export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3],
+                                                   uniform Real *uniform u_x_comp,
                                                    uniform int j, uniform int k,
                                                    uniform int ibase,
                                                    uniform Real yzt_coeff) {
@@ -32,7 +33,7 @@ export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3]
 
   varying Real cur_max = 0;
   foreach (i = ibase ... iend) {
-    varying Real analytical = sin(3 * pi / L * (i * h)) * yzt_coeff;
+    varying Real analytical = u_x_comp[i] * yzt_coeff;
     cur_max = max(cur_max, abs(u_new[center + i] - analytical));
   }
   return reduce_max(cur_max);
