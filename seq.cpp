@@ -10,12 +10,13 @@ static inline int idx_map(int k, int j) {
   return k * NItems * NItems + j * NItems;
 }
 
-static const Real a_t =
-    pi * std::sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
+static inline Real a_t() {
+  return pi * std::sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
+}
 
 Real u_analytical(Real x, Real y, Real z, Real t) {
   return std::sin(3 * pi / L * x) * std::sin(2 * pi / L * y) *
-         std::sin(2 * pi / L * z) * std::cos(a_t * t + 4 * pi);
+         std::sin(2 * pi / L * z) * std::cos(a_t() * t + 4 * pi);
 }
 
 Real u_analytical_x_comp(Real x) {
@@ -31,7 +32,7 @@ Real u_analytical_z_comp(Real z) {
 }
 
 Real u_analytical_t_comp(Real t) {
-  return std::cos(a_t * t + 4 * pi);
+  return std::cos(a_t() * t + 4 * pi);
 }
 
 Real phi(Real x, Real y, Real z) {
@@ -42,7 +43,7 @@ Real u_yzt_coeff(int j, int k, int iter) {
   const Real t = TAU * iter;
   return std::sin(2 * pi / L * (j * h)) *
          std::sin(2 * pi / L * (k * h)) *
-         std::cos(a_t * t + 4 * pi);
+         std::cos(a_t() * t + 4 * pi);
 }
 
 Real compute_error_block(int ibase, int j, int k, Real yzt_coeff) {

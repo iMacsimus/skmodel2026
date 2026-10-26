@@ -13,13 +13,14 @@
 
 #include "define.h"
 
-extern "C" {
 int NItems = 256;
 Real* layers[3] = {nullptr, nullptr, nullptr};
 Real* u_x_comp = nullptr;
 Real* u_y_comp = nullptr;
 Real* u_z_comp = nullptr;
-}
+
+Real L = (Real)(1.0);
+Real h = (Real)(0.0);
 
 std::vector<Real> u_comp_x, u_comp_y, u_comp_z;
 Real u_comp_t;
@@ -76,21 +77,29 @@ Real compute_iter(int iter, int threads_count, bool compute_error) {
 }
 
 int main(int argc, char *argv[]) {
-  if (argc != 4) {
+  if (argc != 5) {
     std::cerr << "Usage: " << argv[0]
-              << " <N> <compute_error> <threads>" << std::endl;
+              << " <N> <L> <compute_error> <threads>" << std::endl;
     return 1;
   }
 
   NItems = std::atoi(argv[1]);
-  bool compute_error = std::atoi(argv[2]) != 0;
-  int threads_count = std::atoi(argv[3]);
+  L = (Real)std::atof(argv[2]);
+  bool compute_error = std::atoi(argv[3]) != 0;
+  int threads_count = std::atoi(argv[4]);
 
   if (NItems < BLOCK_SIZE || NItems % BLOCK_SIZE != 0) {
     std::cerr << "NItems must be a positive multiple of BLOCK_SIZE ("
               << BLOCK_SIZE << ")" << std::endl;
     return 1;
   }
+
+  if (L <= (Real)(0.0)) {
+    std::cerr << "L must be positive" << std::endl;
+    return 1;
+  }
+
+  h = L / (NItems - 1);
 
   const size_t pad = ALIGN_BYTES / sizeof(Real);
   size_t bufSz = (size_t)NItems * NItems * NItems;
@@ -120,6 +129,7 @@ int main(int argc, char *argv[]) {
   auto end = std::chrono::high_resolution_clock::now();
   double duration = std::chrono::duration<double>(end - start).count();
   std::cout << "Nitems: " << NItems << std::endl;
+  std::cout << "L: " << L << std::endl;
   std::cout << "Check error: " << (compute_error ? "True" : "False")
             << std::endl;
   std::cout << "Threads: " << threads_count << std::endl;
