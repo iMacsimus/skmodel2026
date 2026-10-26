@@ -61,14 +61,9 @@ Real compute_iter(int iter, int threads_count, bool compute_error) {
       Real uy = u_y_comp[j];
       Real yzt_coeff = uz * uy * u_comp_t;
       for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE) {
-        if (std::min({ibase, j, k}) == 0 ||
-            std::max({ibase + BLOCK_SIZE - 1, j, k}) == N) {
-          seq::compute_block_bound(j, k, ibase, iter, yzt_coeff);
-        } else {
-          seq::compute_block_internal(j, k, ibase, iter, yzt_coeff);
-        }
+        seq::compute_block(ibase, j, k, iter, yzt_coeff);
         if (compute_error) {
-          Real blockError = seq::compute_error_block(j, k, ibase, yzt_coeff);
+          Real blockError = seq::compute_error_block(ibase, j, k, yzt_coeff);
           if (blockError > maxError) {
             maxError = blockError;
           }
