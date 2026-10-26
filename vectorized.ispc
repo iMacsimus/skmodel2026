@@ -25,9 +25,8 @@ inline varying Real u_analytical(varying Real x, uniform Real yzt_coeff) {
 export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3],
                                                    uniform int j, uniform int k,
                                                    uniform int ibase,
-                                                   uniform int iter,
                                                    uniform Real yzt_coeff) {
-  uniform Real *uniform u_new = grid[iter % 3];
+  uniform Real *uniform u_new = grid[0];
   uniform int center = idx_map(k, j);
   uniform int iend = min(ibase + BLOCK_SIZE, N + 1);
 
@@ -37,15 +36,6 @@ export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3]
     cur_max = max(cur_max, abs(u_new[center + i] - analytical));
   }
   return reduce_max(cur_max);
-}
-
-inline void map_slots(uniform int iter,
-                               uniform int &slot_new,
-                               uniform int &slot_cur,
-                               uniform int &slot_old) {
-  slot_new = iter % 3;
-  slot_cur = (iter + 2) % 3;
-  slot_old = (iter + 1) % 3;
 }
 
 inline varying Real laplacian(varying Real u_x_prev, varying Real u_center,
@@ -107,18 +97,15 @@ export void compute_block_vectorized_internal(uniform Real *uniform grid[3],
                                               uniform int j, uniform int k,
                                               uniform int ibase, uniform int iter,
                                               uniform Real yzt_coeff) {
-  uniform int slot_new, slot_cur, slot_old;
-  map_slots(iter, slot_new, slot_cur, slot_old);
-
   uniform int center     = idx_map(k, j);
   uniform int row_prev   = idx_map(k, j - 1);
   uniform int row_next   = idx_map(k, j + 1);
   uniform int plane_prev = idx_map(k - 1, j);
   uniform int plane_next = idx_map(k + 1, j);
 
-  uniform Real *uniform u_new = grid[slot_new];
-  uniform Real *uniform u_cur = grid[slot_cur];
-  uniform Real *uniform u_old = grid[slot_old];
+  uniform Real *uniform u_new = grid[0];
+  uniform Real *uniform u_cur = grid[1];
+  uniform Real *uniform u_old = grid[2];
 
   foreach (i = ibase ... ibase + BLOCK_SIZE) {
     varying Real u_x_prev = u_cur[center + i - 1];
@@ -142,14 +129,11 @@ export void compute_block_vectorized_bound(uniform Real *uniform grid[3],
                                            uniform int j, uniform int k,
                                            uniform int ibase, uniform int iter,
                                            uniform Real yzt_coeff) {
-  uniform int slot_new, slot_cur, slot_old;
-  map_slots(iter, slot_new, slot_cur, slot_old);
-
   uniform int center = idx_map(k, j);
 
-  uniform Real *uniform u_new = grid[slot_new];
-  uniform Real *uniform u_cur = grid[slot_cur];
-  uniform Real *uniform u_old = grid[slot_old];
+  uniform Real *uniform u_new = grid[0];
+  uniform Real *uniform u_cur = grid[1];
+  uniform Real *uniform u_old = grid[2];
 
   foreach (i = ibase ... ibase + BLOCK_SIZE) {
     if (iter == 0) {

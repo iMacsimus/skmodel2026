@@ -34,8 +34,8 @@ static inline Real u_analytical(Real x, Real yzt_coeff) {
 }
 
 Real compute_error_block(Real* grid[3], int j, int k,
-                         int ibase, int iter, Real yzt_coeff) {
-  const Real *u_new = grid[iter % 3];
+                         int ibase, Real yzt_coeff) {
+  const Real *u_new = grid[0];
   const int center = idx_map(k, j);
 
   Real max_error = (Real)(0.0);
@@ -48,15 +48,6 @@ Real compute_error_block(Real* grid[3], int j, int k,
   }
 
   return max_error;
-}
-
-static inline void map_slots(int iter,
-                             int &slot_new,
-                             int &slot_cur,
-                             int &slot_old) {
-  slot_new = iter % 3;
-  slot_cur = (iter + 2) % 3;
-  slot_old = (iter + 1) % 3;
 }
 
 static inline Real laplacian(Real u_x_prev, Real u_center,
@@ -116,18 +107,15 @@ static inline void update_u(Real *u_new,
 
 static inline void compute_element_internal(Real* grid[3], int j, int k,
                                             int i, int iter, Real yzt_coeff) {
-  int slot_new, slot_cur, slot_old;
-  map_slots(iter, slot_new, slot_cur, slot_old);
-
   int center     = idx_map(k, j);
   int row_prev   = idx_map(k, j - 1);
   int row_next   = idx_map(k, j + 1);
   int plane_prev = idx_map(k - 1, j);
   int plane_next = idx_map(k + 1, j);
 
-  Real *u_new = grid[slot_new];
-  Real *u_cur = grid[slot_cur];
-  Real *u_old = grid[slot_old];
+  Real *u_new = grid[0];
+  Real *u_cur = grid[1];
+  Real *u_old = grid[2];
 
   Real u_x_prev = u_cur[center + i - 1];
   Real u_center = u_cur[center + i];
@@ -147,14 +135,11 @@ static inline void compute_element_internal(Real* grid[3], int j, int k,
 
 static inline void compute_element_bound(Real* grid[3], int j, int k,
                                          int i, int iter, Real yzt_coeff) {
-  int slot_new, slot_cur, slot_old;
-  map_slots(iter, slot_new, slot_cur, slot_old);
-
   int center = idx_map(k, j);
 
-  Real *u_new = grid[slot_new];
-  Real *u_cur = grid[slot_cur];
-  Real *u_old = grid[slot_old];
+  Real *u_new = grid[0];
+  Real *u_cur = grid[1];
+  Real *u_old = grid[2];
 
   if (iter == 0) {
     u_new[center + i] = u_analytical(i * h, yzt_coeff);

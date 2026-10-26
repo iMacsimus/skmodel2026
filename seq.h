@@ -10,7 +10,7 @@ void compute_block_internal(Real* grid[3], int j, int k, int ibase,
 void compute_block_bound(Real* grid[3], int j, int k, int ibase,
                          int iter, Real yzt_coeff);
 Real compute_error_block(Real* grid[3], int j, int k, int ibase,
-                         int iter, Real yzt_coeff);
+                         Real yzt_coeff);
 
 Real u_analytical(Real x, Real y, Real z, Real t);
 Real phi(Real x, Real y, Real z);

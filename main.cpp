@@ -39,12 +39,11 @@ void compute_block_bound(int j, int k, int ibase, int iter,
 #endif
 }
 
-Real compute_block_error(int j, int k, int ibase, int iter, Real yzt_coeff) {
+Real compute_block_error(int j, int k, int ibase, Real yzt_coeff) {
 #ifdef vectorized
-  return ispc::compute_error_block_vectorized(layers, j, k, ibase, iter,
-                                              yzt_coeff);
+  return ispc::compute_error_block_vectorized(layers, j, k, ibase, yzt_coeff);
 #else
-  return seq::compute_error_block(layers, j, k, ibase, iter, yzt_coeff);
+  return seq::compute_error_block(layers, j, k, ibase, yzt_coeff);
 #endif
 }
 
@@ -79,7 +78,7 @@ Real compute_iter(int iter, int threads_count, bool compute_error) {
         compute_block_internal(j, k, ibase, iter, yzt_coeff);
       }
       if (compute_error) {
-        Real blockError = compute_block_error(j, k, ibase, iter, yzt_coeff);
+        Real blockError = compute_block_error(j, k, ibase, yzt_coeff);
         if (blockError > maxError) {
           maxError = blockError;
         }
@@ -119,6 +118,11 @@ int main(int argc, char *argv[]) {
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
     maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error));
+
+    Real *recycled = layers[2];
+    layers[2] = layers[1];
+    layers[1] = layers[0];
+    layers[0] = recycled;
   }
   auto end = std::chrono::high_resolution_clock::now();
   double duration = std::chrono::duration<double>(end - start).count();
