@@ -100,12 +100,12 @@ int main(int argc, char *argv[]) {
   u_comp_x.resize(NItems + pad);
   u_comp_y.resize(NItems + pad);
   u_comp_z.resize(NItems + pad);
-  u_x_comp = align_ptr(u_comp_x.data(), ALIGN_BYTES);
-  u_y_comp = align_ptr(u_comp_y.data(), ALIGN_BYTES);
-  u_z_comp = align_ptr(u_comp_z.data(), ALIGN_BYTES);
-  layers[0] = align_ptr(layer0.data(), ALIGN_BYTES);
-  layers[1] = align_ptr(layer1.data(), ALIGN_BYTES);
-  layers[2] = align_ptr(layer2.data(), ALIGN_BYTES);
+  u_x_comp = u_comp_x.data();
+  u_y_comp = u_comp_y.data();
+  u_z_comp = u_comp_z.data();
+  layers[0] = layer0.data();
+  layers[1] = layer1.data();
+  layers[2] = layer2.data();
 
   Real maxError = (Real)(0.0);
   auto start = std::chrono::high_resolution_clock::now();
