@@ -14,12 +14,10 @@ Real phi(Real x, Real y, Real z) {
   return u_analytical(x, y, z, (Real)(0.0));
 }
 
-export uniform Real compute_error_block_vectorized(uniform Real *uniform grid[3],
-                                                   uniform Real *uniform u_x_comp,
-                                                   uniform int j, uniform int k,
+export uniform Real compute_error_block_vectorized(uniform int j, uniform int k,
                                                    uniform int ibase,
                                                    uniform Real yzt_coeff) {
-  uniform Real *uniform u_new = grid[0];
+  uniform Real *uniform u_new = layers[0];
   uniform int center = idx_map(k, j);
   uniform int iend = min(ibase + BLOCK_SIZE, N + 1);
 
@@ -69,7 +67,6 @@ inline varying Real laplacian_bound(const uniform Real *uniform u_cur,
 
 inline void update_u(uniform Real *uniform u_new,
                      uniform Real *uniform u_old,
-                     uniform Real *uniform u_x_comp,
                      uniform int iter,
                      uniform int center,
                      varying int i,
@@ -87,9 +84,7 @@ inline void update_u(uniform Real *uniform u_new,
   }
 }
 
-export void compute_block_vectorized_internal(uniform Real *uniform grid[3],
-                                              uniform Real *uniform u_x_comp,
-                                              uniform int j, uniform int k,
+export void compute_block_vectorized_internal(uniform int j, uniform int k,
                                               uniform int ibase, uniform int iter,
                                               uniform Real yzt_coeff) {
   uniform int center     = idx_map(k, j);
@@ -98,9 +93,9 @@ export void compute_block_vectorized_internal(uniform Real *uniform grid[3],
   uniform int plane_prev = idx_map(k - 1, j);
   uniform int plane_next = idx_map(k + 1, j);
 
-  uniform Real *uniform u_new = grid[0];
-  uniform Real *uniform u_cur = grid[1];
-  uniform Real *uniform u_old = grid[2];
+  uniform Real *uniform u_new = layers[0];
+  uniform Real *uniform u_cur = layers[1];
+  uniform Real *uniform u_old = layers[2];
 
   foreach (i = ibase ... ibase + BLOCK_SIZE) {
     varying Real u_x_prev = u_cur[center + i - 1];
@@ -115,21 +110,19 @@ export void compute_block_vectorized_internal(uniform Real *uniform grid[3],
         laplacian(u_x_prev, u_center, u_x_next,
                   u_y_prev, u_y_next, u_z_prev, u_z_next);
 
-    update_u(u_new, u_old, u_x_comp, iter, center, i,
+    update_u(u_new, u_old, iter, center, i,
              u_center, laplacian_value, yzt_coeff);
   }
 }
 
-export void compute_block_vectorized_bound(uniform Real *uniform grid[3],
-                                           uniform Real *uniform u_x_comp,
-                                           uniform int j, uniform int k,
+export void compute_block_vectorized_bound(uniform int j, uniform int k,
                                            uniform int ibase, uniform int iter,
                                            uniform Real yzt_coeff) {
   uniform int center = idx_map(k, j);
 
-  uniform Real *uniform u_new = grid[0];
-  uniform Real *uniform u_cur = grid[1];
-  uniform Real *uniform u_old = grid[2];
+  uniform Real *uniform u_new = layers[0];
+  uniform Real *uniform u_cur = layers[1];
+  uniform Real *uniform u_old = layers[2];
 
   foreach (i = ibase ... ibase + BLOCK_SIZE) {
     if (iter == 0) {
@@ -139,7 +132,7 @@ export void compute_block_vectorized_bound(uniform Real *uniform grid[3],
     } else {
       varying Real laplacian_value = laplacian_bound(u_cur, j, k, i);
       varying Real u_center = u_cur[center + i];
-      update_u(u_new, u_old, u_x_comp, iter, center, i,
+      update_u(u_new, u_old, iter, center, i,
                u_center, laplacian_value, yzt_coeff);
     }
   }
