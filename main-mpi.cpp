@@ -31,6 +31,10 @@ std::vector<Real> u_x_comp, u_y_comp, u_z_comp;
 Real u_comp_t;
 int rank = 0;
 int size = 0;
+MPI_Comm cart = MPI_COMM_NULL;
+int range_x[2] = { 0, -1};
+int range_y[2] = { 0, -1};
+int range_z[2] = { 0, -1};
 
 void mpi_call_impl(int result, int line) {
   if (result == MPI_SUCCESS) {
@@ -215,12 +219,6 @@ int main(int argc, char *argv[]) {
   MPI_CALL(MPI_Comm_rank(MPI_COMM_WORLD, &rank));
   MPI_CALL(MPI_Comm_size(MPI_COMM_WORLD, &size));
 
-  int rank_sum = 0;
-  MPI_CALL(MPI_Reduce(&rank, &rank_sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD));
-  if (rank == 0) {
-    std::cout << "MPI processes: " << size << ", sum of ranks: " << rank_sum << '\n';
-  }
-
   if (argc != 5) {
     if (rank == 0) {
       std::cerr << "Usage: " << argv[0]
@@ -245,6 +243,25 @@ int main(int argc, char *argv[]) {
     std::cerr << "L must be positive" << std::endl;
     MPI_CALL(MPI_Finalize());
     return 1;
+  }
+
+  int dims[3] = {0, 0, 0};
+  const int periods[3] = {0, 1, 1};
+  const int axis_sizes[3] = {NItems, NItems - 1, NItems - 1};
+  MPI_CALL(MPI_Dims_create(size, 3, dims));
+  MPI_CALL(MPI_Cart_create(MPI_COMM_WORLD, 3, dims, periods, 0, &cart));
+  int coords[3];
+  MPI_CALL(MPI_Cart_coords(cart, rank, 3, coords));
+
+  int* ranges[3] = {range_x, range_y, range_z};
+  for (int axis = 0; axis < 3; ++axis) {
+    const int base = axis_sizes[axis] / dims[axis];
+    const int remainder = axis_sizes[axis] % dims[axis];
+    const int coord = coords[axis];
+    const int start = coord * base + std::min(coord, remainder);
+    const int count = base + (coord < remainder);
+    ranges[axis][0] = start;
+    ranges[axis][1] = start + count - 1;
   }
 
   h = L / (NItems - 1);
@@ -282,6 +299,7 @@ int main(int argc, char *argv[]) {
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
   std::cout << "Total time: " << duration << "s" << std::endl;
+  MPI_CALL(MPI_Comm_free(&cart));
   MPI_CALL(MPI_Finalize());
   return 0;
 }
