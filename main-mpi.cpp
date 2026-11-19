@@ -65,6 +65,19 @@ void mpi_call_impl(int result, int line) {
 }
 #define MPI_CALL(expr) do { mpi_call_impl((expr), __LINE__); } while (0)
 
+void mpi_assert_impl(bool condition, const char* expression,
+                     const char* file, int line) {
+  if (condition) {
+    return;
+  }
+
+  std::cerr << "mpi assertion failed: " << expression << " ("
+            << file << ':' << line << ", rank " << rank << ')' << std::endl;
+  MPI_CALL(MPI_Finalize());
+  std::exit(EXIT_FAILURE);
+}
+#define mpi_assert(condition) mpi_assert_impl((condition), #condition, __FILE__, __LINE__)
+
 int map_idx(int k, int j, int i) {
   return k * NItems * NItems + j * NItems + i;
 }
@@ -219,36 +232,23 @@ int main(int argc, char *argv[]) {
   MPI_CALL(MPI_Comm_rank(MPI_COMM_WORLD, &rank));
   MPI_CALL(MPI_Comm_size(MPI_COMM_WORLD, &size));
 
-  if (argc != 5) {
-    if (rank == 0) {
-      std::cerr << "Usage: " << argv[0]
-                << " <N> <L> <compute_error> <threads>" << std::endl;
-    }
-    MPI_CALL(MPI_Finalize());
-    return 1;
-  }
+  mpi_assert(argc == 5 && "Usage: main-mpi <N> <L> <compute_error> <threads>");
 
   NItems = std::atoi(argv[1]);
   L = (Real)std::atof(argv[2]);
   bool compute_error = std::atoi(argv[3]) != 0;
   int threads_count = std::atoi(argv[4]);
 
-  if (NItems < 2) {
-    std::cerr << "NItems must be at least 2" << std::endl;
-    MPI_CALL(MPI_Finalize());
-    return 1;
-  }
-
-  if (L <= (Real)(0.0)) {
-    std::cerr << "L must be positive" << std::endl;
-    MPI_CALL(MPI_Finalize());
-    return 1;
-  }
+  mpi_assert(NItems >= 2);
+  mpi_assert(L > (Real)(0.0));
 
   int dims[3] = {0, 0, 0};
   const int periods[3] = {0, 1, 1};
   const int axis_sizes[3] = {NItems, NItems - 1, NItems - 1};
   MPI_CALL(MPI_Dims_create(size, 3, dims));
+  for (int axis = 0; axis < 3; ++axis) {
+    mpi_assert(dims[axis] <= axis_sizes[axis]);
+  }
   MPI_CALL(MPI_Cart_create(MPI_COMM_WORLD, 3, dims, periods, 0, &cart));
   int coords[3];
   MPI_CALL(MPI_Cart_coords(cart, rank, 3, coords));
