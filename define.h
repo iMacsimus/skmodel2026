@@ -19,7 +19,6 @@ extern Real h;
 
 #define N (NItems-1)
 #define K 20
-#define BLOCK_SIZE 16
 #define ALIGN_BYTES 64
 #define TAU (Real)(0.0005)
 

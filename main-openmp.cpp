@@ -61,13 +61,11 @@ Real compute_iter(int iter, int threads_count, bool compute_error) {
     for (int j = 0; j <= N; ++j) {
       Real uy = u_y_comp[j];
       Real yzt_coeff = uz * uy * u_comp_t;
-      for (int ibase = 0; ibase <= N; ibase += BLOCK_SIZE) {
-        seq::compute_block(ibase, j, k, iter, yzt_coeff);
+      for (int i = 0; i < NItems; ++i) {
+        seq::compute_element(j, k, i, iter, yzt_coeff);
         if (compute_error) {
-          Real blockError = seq::compute_error_block(ibase, j, k, yzt_coeff);
-          if (blockError > maxError) {
-            maxError = blockError;
-          }
+          maxError =
+              std::max(maxError, seq::compute_error_element(j, k, i, yzt_coeff));
         }
       }
     }
@@ -88,9 +86,8 @@ int main(int argc, char *argv[]) {
   bool compute_error = std::atoi(argv[3]) != 0;
   int threads_count = std::atoi(argv[4]);
 
-  if (NItems < BLOCK_SIZE || NItems % BLOCK_SIZE != 0) {
-    std::cerr << "NItems must be a positive multiple of BLOCK_SIZE ("
-              << BLOCK_SIZE << ")" << std::endl;
+  if (NItems < 2) {
+    std::cerr << "NItems must be at least 2" << std::endl;
     return 1;
   }
 

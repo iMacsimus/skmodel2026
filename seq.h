@@ -5,9 +5,8 @@
 
 namespace seq {
 
-void compute_block(int ibase, int j, int k,
-                   int iter, Real yzt_coeff);
-Real compute_error_block(int ibase, int j, int k, Real yzt_coeff);
+void compute_element(int j, int k, int i, int iter, Real yzt_coeff);
+Real compute_error_element(int j, int k, int i, Real yzt_coeff);
 
 Real u_analytical(Real x, Real y, Real z, Real t);
 Real u_analytical_x_comp(Real x);

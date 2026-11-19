@@ -46,19 +46,10 @@ Real u_yzt_coeff(int j, int k, int iter) {
          std::cos(a_t() * t + 4 * pi);
 }
 
-Real compute_error_block(int ibase, int j, int k, Real yzt_coeff) {
+Real compute_error_element(int j, int k, int i, Real yzt_coeff) {
   const Real *u_new = layers[0];
-
-  Real max_error = (Real)(0.0);
-  for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
-    Real analytical = u_x_comp[i] * yzt_coeff;
-    Real cur_error = std::abs(u_new[map_idx(k, j, i)] - analytical);
-    if (cur_error > max_error) {
-      max_error = cur_error;
-    }
-  }
-
-  return max_error;
+  Real analytical = u_x_comp[i] * yzt_coeff;
+  return std::abs(u_new[map_idx(k, j, i)] - analytical);
 }
 
 static inline Real laplacian_closed(const Real *u_cur,
@@ -107,8 +98,7 @@ static inline void update_u(Real *u_new,
   }
 }
 
-static inline void compute_element(int j, int k,
-                                         int i, int iter, Real yzt_coeff) {
+void compute_element(int j, int k, int i, int iter, Real yzt_coeff) {
   int center = map_idx(k, j, i);
 
   Real *u_new = layers[0];
@@ -124,13 +114,6 @@ static inline void compute_element(int j, int k,
     Real u_center = u_cur[center];
     update_u(u_new, u_old, iter, center, i,
              u_center, laplacian_value, yzt_coeff);
-  }
-}
-
-void compute_block(int ibase, int j, int k,
-                         int iter, Real yzt_coeff) {
-  for (int i = ibase; i < ibase + BLOCK_SIZE; ++i) {
-    compute_element(j, k, i, iter, yzt_coeff);
   }
 }
 
