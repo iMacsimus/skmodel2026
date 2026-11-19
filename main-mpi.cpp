@@ -10,6 +10,7 @@
 #include <mpi.h>
 
 
+
 #ifdef USE_DOUBLE
 typedef double Real;
 #else
@@ -28,6 +29,37 @@ Real h = (Real)(0.0);
 
 std::vector<Real> u_x_comp, u_y_comp, u_z_comp;
 Real u_comp_t;
+int rank = 0;
+int size = 0;
+
+void mpi_call_impl(int result, int line) {
+  if (result == MPI_SUCCESS) {
+    return;
+  }
+
+  int initialized = 0;
+  int finalized = 0;
+  const bool can_use_mpi = MPI_Initialized(&initialized) == MPI_SUCCESS &&
+                           initialized &&
+                           MPI_Finalized(&finalized) == MPI_SUCCESS && !finalized;
+
+  std::cerr << "[Rank: " << rank << "] MPI error at line #" << line
+            << " (code " << result << ")";
+  if (can_use_mpi) {
+    char buf[MPI_MAX_ERROR_STRING] = {};
+    int len = 0;
+    if (MPI_Error_string(result, buf, &len) == MPI_SUCCESS) {
+      std::cerr << ": " << buf;
+    }
+  }
+  std::cerr << std::endl;
+
+  if (can_use_mpi) {
+    MPI_Abort(MPI_COMM_WORLD, result);
+  }
+  std::exit(EXIT_FAILURE);
+}
+#define MPI_CALL(expr) do { mpi_call_impl((expr), __LINE__); } while (0)
 
 int map_idx(int k, int j, int i) {
   return k * NItems * NItems + j * NItems + i;
@@ -177,15 +209,14 @@ Real compute_iter(int iter, int threads_count, bool compute_error) {
 }
 
 int main(int argc, char *argv[]) {
-  MPI_Init(&argc, &argv);
+  MPI_CALL(MPI_Init(&argc, &argv));
+  MPI_CALL(MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN));
 
-  int rank = 0;
-  int size = 0;
-  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-  MPI_Comm_size(MPI_COMM_WORLD, &size);
+  MPI_CALL(MPI_Comm_rank(MPI_COMM_WORLD, &rank));
+  MPI_CALL(MPI_Comm_size(MPI_COMM_WORLD, &size));
 
   int rank_sum = 0;
-  MPI_Reduce(&rank, &rank_sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+  MPI_CALL(MPI_Reduce(&rank, &rank_sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD));
   if (rank == 0) {
     std::cout << "MPI processes: " << size << ", sum of ranks: " << rank_sum << '\n';
   }
@@ -195,7 +226,7 @@ int main(int argc, char *argv[]) {
       std::cerr << "Usage: " << argv[0]
                 << " <N> <L> <compute_error> <threads>" << std::endl;
     }
-    MPI_Finalize();
+    MPI_CALL(MPI_Finalize());
     return 1;
   }
 
@@ -206,13 +237,13 @@ int main(int argc, char *argv[]) {
 
   if (NItems < 2) {
     std::cerr << "NItems must be at least 2" << std::endl;
-    MPI_Finalize();
+    MPI_CALL(MPI_Finalize());
     return 1;
   }
 
   if (L <= (Real)(0.0)) {
     std::cerr << "L must be positive" << std::endl;
-    MPI_Finalize();
+    MPI_CALL(MPI_Finalize());
     return 1;
   }
 
@@ -251,6 +282,6 @@ int main(int argc, char *argv[]) {
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
   std::cout << "Total time: " << duration << "s" << std::endl;
-  MPI_Finalize();
+  MPI_CALL(MPI_Finalize());
   return 0;
 }
