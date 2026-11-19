@@ -9,5 +9,10 @@ if (USE_DOUBLE)
 endif()
 
 find_package(OpenMP REQUIRED)
+find_package(MPI REQUIRED COMPONENTS CXX)
+
 add_executable(main-openmp main-openmp.cpp seq.cpp)
 target_link_libraries(main-openmp PUBLIC OpenMP::OpenMP_CXX)
+
+add_executable(mpi-demo mpi-demo.cpp)
+target_link_libraries(mpi-demo PRIVATE MPI::MPI_CXX)
