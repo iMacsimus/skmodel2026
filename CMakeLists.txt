@@ -9,5 +9,5 @@ if (USE_DOUBLE)
 endif()
 
 find_package(OpenMP REQUIRED)
-add_executable(main main.cpp seq.cpp)
-target_link_libraries(main PUBLIC OpenMP::OpenMP_CXX)
+add_executable(main-openmp main-openmp.cpp seq.cpp)
+target_link_libraries(main-openmp PUBLIC OpenMP::OpenMP_CXX)
