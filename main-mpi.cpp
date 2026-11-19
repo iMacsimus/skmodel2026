@@ -9,8 +9,6 @@
 #include <omp.h>
 #include <mpi.h>
 
-
-
 #ifdef USE_DOUBLE
 typedef double Real;
 #else
@@ -32,9 +30,8 @@ Real u_comp_t;
 int rank = 0;
 int size = 0;
 MPI_Comm cart = MPI_COMM_NULL;
-int range_x[2] = { 0, -1};
-int range_y[2] = { 0, -1};
-int range_z[2] = { 0, -1};
+int offsets[3] = {};  // First owned global index on each axis (x, y, z).
+int sizes[3] = {};    // Number of owned nodes on each axis, excluding halo.
 
 void mpi_call_impl(int result, int line) {
   if (result == MPI_SUCCESS) {
@@ -253,20 +250,17 @@ int main(int argc, char *argv[]) {
   int coords[3];
   MPI_CALL(MPI_Cart_coords(cart, rank, 3, coords));
 
-  int* ranges[3] = {range_x, range_y, range_z};
   for (int axis = 0; axis < 3; ++axis) {
     const int base = axis_sizes[axis] / dims[axis];
     const int remainder = axis_sizes[axis] % dims[axis];
     const int coord = coords[axis];
-    const int start = coord * base + std::min(coord, remainder);
-    const int count = base + (coord < remainder);
-    ranges[axis][0] = start;
-    ranges[axis][1] = start + count - 1;
+    offsets[axis] = coord * base + std::min(coord, remainder);
+    sizes[axis] = base + (coord < remainder);
   }
 
   h = L / (NItems - 1);
 
-  size_t bufSz = (size_t)NItems * NItems * NItems;
+  const size_t bufSz = (sizes[0] + 2) * (sizes[1] + 2) * (sizes[2] + 2);
   std::vector<Real> layer0(bufSz);
   std::vector<Real> layer1(bufSz);
   std::vector<Real> layer2(bufSz);
@@ -299,6 +293,7 @@ int main(int argc, char *argv[]) {
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
   std::cout << "Total time: " << duration << "s" << std::endl;
+  
   MPI_CALL(MPI_Comm_free(&cart));
   MPI_CALL(MPI_Finalize());
   return 0;
