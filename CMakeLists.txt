@@ -14,5 +14,5 @@ find_package(MPI REQUIRED COMPONENTS CXX)
 add_executable(main-openmp main-openmp.cpp)
 target_link_libraries(main-openmp PUBLIC OpenMP::OpenMP_CXX)
 
-add_executable(mpi-demo mpi-demo.cpp)
-target_link_libraries(mpi-demo PRIVATE MPI::MPI_CXX)
+add_executable(main-mpi main-mpi.cpp)
+target_link_libraries(main-mpi PUBLIC MPI::MPI_CXX)
