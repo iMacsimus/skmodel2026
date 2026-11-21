@@ -30,8 +30,8 @@ Real u_comp_t;
 int rank = 0;
 int size = 0;
 MPI_Comm cart = MPI_COMM_NULL;
-int offsets[3] = {};  // First owned global index on each axis (x, y, z).
-int sizes[3] = {};    // Number of owned nodes on each axis, excluding halo.
+int offsets[3] = {};
+int sizes[3] = {};
 
 void mpi_call_impl(int result, int line) {
   if (result == MPI_SUCCESS) {
@@ -293,7 +293,7 @@ int main(int argc, char *argv[]) {
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
   std::cout << "Total time: " << duration << "s" << std::endl;
-  
+
   MPI_CALL(MPI_Comm_free(&cart));
   MPI_CALL(MPI_Finalize());
   return 0;
