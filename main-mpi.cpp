@@ -1,66 +1,25 @@
 #include <iostream>
-#include <type_traits>
 #include <cmath>
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <vector>
 
-#include <omp.h>
 #include <mpi.h>
 
-#ifdef USE_DOUBLE
-typedef double Real;
-#else
-typedef float Real;
-#endif
-
-constexpr int K = 20;
-constexpr Real tau = (Real)(0.0005);
-constexpr Real pi = (Real)(3.14159265358979323846);
-constexpr Real tau2 = tau * tau;
+#include "common.h"
 
 int NItems = 256;
-Real* layers[3] = {nullptr, nullptr, nullptr};
-Real L = (Real)(1.0);
-Real h = (Real)(0.0);
+double* layers[3] = {nullptr, nullptr, nullptr};
+double L = 1.0;
+double h = 0.0;
 
-std::vector<Real> u_x_comp, u_y_comp, u_z_comp;
-Real u_comp_t;
+std::vector<double> u_x_comp, u_y_comp, u_z_comp;
 int rank = 0;
 int size = 0;
 MPI_Comm cart = MPI_COMM_NULL;
 int offsets[3] = {};
 int sizes[3] = {};
-
-void mpi_call_impl(int result, int line) {
-  if (result == MPI_SUCCESS) {
-    return;
-  }
-
-  int initialized = 0;
-  int finalized = 0;
-  const bool can_use_mpi = MPI_Initialized(&initialized) == MPI_SUCCESS &&
-                           initialized &&
-                           MPI_Finalized(&finalized) == MPI_SUCCESS && !finalized;
-
-  std::cerr << "[Rank: " << rank << "] MPI error at line #" << line
-            << " (code " << result << ")";
-  if (can_use_mpi) {
-    char buf[MPI_MAX_ERROR_STRING] = {};
-    int len = 0;
-    if (MPI_Error_string(result, buf, &len) == MPI_SUCCESS) {
-      std::cerr << ": " << buf;
-    }
-  }
-  std::cerr << std::endl;
-
-  if (can_use_mpi) {
-    MPI_Abort(MPI_COMM_WORLD, result);
-  }
-  std::exit(EXIT_FAILURE);
-}
-#define MPI_CALL(expr) do { mpi_call_impl((expr), __LINE__); } while (0)
 
 void mpi_assert_impl(bool condition, const char* expression,
                      const char* file, int line) {
@@ -70,231 +29,249 @@ void mpi_assert_impl(bool condition, const char* expression,
 
   std::cerr << "mpi assertion failed: " << expression << " ("
             << file << ':' << line << ", rank " << rank << ')' << std::endl;
-  MPI_CALL(MPI_Finalize());
+  MPI_Finalize();
   std::exit(EXIT_FAILURE);
 }
 #define mpi_assert(condition) mpi_assert_impl((condition), #condition, __FILE__, __LINE__)
 
-int map_idx(int k, int j, int i) {
-  return k * NItems * NItems + j * NItems + i;
-}
+struct Face {
+  int neighbor;
+  MPI_Datatype owned;
+  MPI_Datatype halo;
+};
 
-Real a_t() {
-  return pi * std::sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
-}
+void setup_cartesian_grid() {
+  int dims[3] = {};
+  const int periods[3] = {0, 1, 1};
+  const int axis_sizes[3] = {NItems, NItems - 1, NItems - 1};
+  MPI_Dims_create(size, 3, dims);
+  for (int axis = 0; axis < 3; ++axis) {
+    mpi_assert(dims[axis] <= axis_sizes[axis]);
+  }
 
-Real u_analytical(Real x, Real y, Real z, Real t) {
-  return std::sin(3 * pi / L * x) * std::sin(2 * pi / L * y) *
-         std::sin(2 * pi / L * z) * std::cos(a_t() * t + 4 * pi);
-}
-
-Real u_analytical_x_comp(Real x) {
-  return std::sin(3 * pi / L * x);
-}
-
-Real u_analytical_y_comp(Real y) {
-  return std::sin(2 * pi / L * y);
-}
-
-Real u_analytical_z_comp(Real z) {
-  return std::sin(2 * pi / L * z);
-}
-
-Real u_analytical_t_comp(Real t) {
-  return std::cos(a_t() * t + 4 * pi);
-}
-
-Real phi(Real x, Real y, Real z) {
-  return u_analytical(x, y, z, (Real)(0.0));
-}
-
-Real u_yzt_coeff(int j, int k, int iter) {
-  const Real t = tau * iter;
-  return std::sin(2 * pi / L * (j * h)) *
-         std::sin(2 * pi / L * (k * h)) *
-         std::cos(a_t() * t + 4 * pi);
-}
-
-Real compute_error_element(int j, int k, int i, Real yzt_coeff) {
-  const Real *u_new = layers[0];
-  Real analytical = u_x_comp[i] * yzt_coeff;
-  return std::abs(u_new[map_idx(k, j, i)] - analytical);
-}
-
-Real laplacian_closed(const Real *u_cur,
-                                   int j, int k,
-                                   int i) {
-  const int last = NItems - 1;
-  j = (j == last) ? 0 : j;
-  k = (k == last) ? 0 : k;
-
-  int j_prev = (j == 0) ? last - 1 : j - 1;
-  int j_next = j + 1;
-  int k_prev = (k == 0) ? last - 1 : k - 1;
-  int k_next = k + 1;
-
-  int i_prev = i - 1;
-  int i_next = i + 1;
-
-  Real u_x_prev = u_cur[map_idx(k, j, i_prev)];
-  Real u_center = u_cur[map_idx(k, j, i)];
-  Real u_x_next = u_cur[map_idx(k, j, i_next)];
-  Real u_y_prev = u_cur[map_idx(k, j_prev, i)];
-  Real u_y_next = u_cur[map_idx(k, j_next, i)];
-  Real u_z_prev = u_cur[map_idx(k_prev, j, i)];
-  Real u_z_next = u_cur[map_idx(k_next, j, i)];
-
-  return (u_x_prev - (Real)(2.0) * u_center + u_x_next) / (h * h)
-       + (u_y_prev - (Real)(2.0) * u_center + u_y_next) / (h * h)
-       + (u_z_prev - (Real)(2.0) * u_center + u_z_next) / (h * h);
-}
-
-void update_u(Real *u_new,
-                            const Real *u_old,
-                            int iter,
-                            int center,
-                            int i,
-                            Real u_center,
-                            Real laplacian_value,
-                            Real yzt_coeff) {
-  if (iter == 0) {
-    u_new[center] = u_x_comp[i] * yzt_coeff;
-  } else if (iter == 1) {
-    u_new[center] = u_center + tau2 / (Real)(2) * laplacian_value;
-  } else {
-    Real u_old_at_center = u_old[center];
-    u_new[center] = (Real)(2.0) * u_center - u_old_at_center
-                      + tau2 * laplacian_value;
+  MPI_Cart_create(MPI_COMM_WORLD, 3, dims, periods, 0, &cart);
+  int coords[3];
+  MPI_Cart_coords(cart, rank, 3, coords);
+  for (int axis = 0; axis < 3; ++axis) {
+    const int base = axis_sizes[axis] / dims[axis];
+    const int remainder = axis_sizes[axis] % dims[axis];
+    offsets[axis] = coords[axis] * base + std::min(coords[axis], remainder);
+    sizes[axis] = base + (coords[axis] < remainder);
   }
 }
 
-void compute_element(int j, int k, int i, int iter, Real yzt_coeff) {
-  int center = map_idx(k, j, i);
+MPI_Datatype make_face_type(int axis, int index) {
+  const int shape[3] = {sizes[2] + 2, sizes[1] + 2, sizes[0] + 2};
+  int face_shape[3] = {sizes[2], sizes[1], sizes[0]};
+  int start[3] = {1, 1, 1};
+  // C array order is z, y, x, while the Cartesian axes are x, y, z.
+  face_shape[2 - axis] = 1;
+  start[2 - axis] = index;
 
-  Real *u_new = layers[0];
-  Real *u_cur = layers[1];
-  Real *u_old = layers[2];
+  MPI_Datatype type;
+  MPI_Type_create_subarray(3, shape, face_shape, start,
+                           MPI_ORDER_C, MPI_DOUBLE, &type);
+  MPI_Type_commit(&type);
+  return type;
+}
 
-  if (iter == 0) {
-    u_new[center] = u_x_comp[i] * yzt_coeff;
-  } else if (i == 0 || i == NItems - 1) {
-    u_new[center] = (Real)(0.0);
-  } else {
-    Real laplacian_value = laplacian_closed(u_cur, j, k, i);
-    Real u_center = u_cur[center];
-    update_u(u_new, u_old, iter, center, i,
-             u_center, laplacian_value, yzt_coeff);
+void setup_faces(Face (&faces)[6]) {
+  for (int axis = 0; axis < 3; ++axis) {
+    Face& lower = faces[2 * axis];
+    Face& upper = faces[2 * axis + 1];
+    MPI_Cart_shift(cart, axis, 1, &lower.neighbor, &upper.neighbor);
+    lower.owned = make_face_type(axis, 1);
+    lower.halo = make_face_type(axis, 0);
+    upper.owned = make_face_type(axis, sizes[axis]);
+    upper.halo = make_face_type(axis, sizes[axis] + 1);
   }
 }
 
-void precompute_u_components(int iter, int threads_count) {
-  u_comp_t = u_analytical_t_comp(iter * tau);
-#pragma omp parallel for schedule(static) num_threads(threads_count)
-  for (int i = 0; i < NItems; ++i) {
+void start_halo_exchange(const Face (&faces)[6], MPI_Request (&requests)[12]) {
+  double* current = layers[1];
+  for (int side = 0; side < 6; ++side) {
+    // Each halo receives the opposite face of its neighbor.
+    MPI_Irecv(current, 1, faces[side].halo, faces[side].neighbor,
+              side ^ 1, cart, &requests[side]);
+  }
+  for (int side = 0; side < 6; ++side) {
+    MPI_Isend(current, 1, faces[side].owned, faces[side].neighbor,
+              side, cart, &requests[6 + side]);
+  }
+}
+
+void free_faces(Face (&faces)[6]) {
+  for (Face& face : faces) {
+    MPI_Type_free(&face.owned);
+    MPI_Type_free(&face.halo);
+  }
+}
+
+size_t map_idx(int k, int j, int i) {
+  const int local_i = i - offsets[0] + 1;
+  const int local_j = j - offsets[1] + 1;
+  const int local_k = k - offsets[2] + 1;
+  return ((size_t)local_k * (sizes[1] + 2) + local_j) * (sizes[0] + 2) + local_i;
+}
+
+void precompute_u_components() {
+  u_x_comp.resize(NItems);
+  u_y_comp.resize(NItems - 1);
+  u_z_comp.resize(NItems - 1);
+
+  for (int i = offsets[0]; i < offsets[0] + sizes[0]; ++i) {
     u_x_comp[i] = u_analytical_x_comp(i * h);
-    u_y_comp[i] = u_analytical_y_comp(i * h);
-    u_z_comp[i] = u_analytical_z_comp(i * h);
+  }
+  for (int j = offsets[1]; j < offsets[1] + sizes[1]; ++j) {
+    u_y_comp[j] = u_analytical_y_comp(j * h);
+  }
+  for (int k = offsets[2]; k < offsets[2] + sizes[2]; ++k) {
+    u_z_comp[k] = u_analytical_z_comp(k * h);
   }
 }
 
-Real compute_iter(int iter, int threads_count, bool compute_error) {
-  if (compute_error || iter <= 1) {
-    precompute_u_components(iter, threads_count);
+double compute_element(int k, int j, int i, size_t center, int iter, double analytical) {
+  if (i == 0 || i == NItems - 1) {
+    return 0.0;
+  }
+  if (iter == 0) {
+    return analytical;
   }
 
-  Real maxError = (Real)(0.0);
-#pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
-  for (int k = 0; k < NItems; ++k) {
-    Real uz = u_z_comp[k];
-    for (int j = 0; j < NItems; ++j) {
-      Real uy = u_y_comp[j];
-      Real yzt_coeff = uz * uy * u_comp_t;
-      for (int i = 0; i < NItems; ++i) {
-        compute_element(j, k, i, iter, yzt_coeff);
+  const double* current = layers[1];
+  const double lap = laplacian(current[center],
+                               current[map_idx(k, j, i - 1)], current[map_idx(k, j, i + 1)],
+                               current[map_idx(k, j - 1, i)], current[map_idx(k, j + 1, i)],
+                               current[map_idx(k - 1, j, i)], current[map_idx(k + 1, j, i)], h);
+  return next_value(iter, current[center], layers[2][center], lap);
+}
+
+enum class Region { All, Interior, Boundary };
+
+double compute_region(int iter, int threads_count, bool compute_error,
+                    double time_component, Region region) {
+  const int x_begin = offsets[0];
+  const int y_begin = offsets[1];
+  const int z_begin = offsets[2];
+  const int x_last = x_begin + sizes[0] - 1;
+  const int y_last = y_begin + sizes[1] - 1;
+  const int z_last = z_begin + sizes[2] - 1;
+  const bool interior = region == Region::Interior;
+  double max_error = 0.0;
+
+#ifdef MPI_USE_OPENMP
+#pragma omp parallel for collapse(2) schedule(static) reduction(max : max_error) num_threads(threads_count)
+#endif
+  for (int k = z_begin + interior; k <= z_last - interior; ++k) {
+    for (int j = y_begin + interior; j <= y_last - interior; ++j) {
+      const double yzt = u_z_comp[k] * u_y_comp[j] * time_component;
+      const bool edge_row = k == z_begin || k == z_last || j == y_begin || j == y_last;
+      // On an interior row the boundary consists only of its two endpoints.
+      const int step = region == Region::Boundary && !edge_row ? std::max(1, x_last - x_begin) : 1;
+      for (int i = x_begin + interior; i <= x_last - interior; i += step) {
+        const size_t center = map_idx(k, j, i);
+        const double analytical = u_x_comp[i] * yzt;
+        const double value = compute_element(k, j, i, center, iter, analytical);
+        layers[0][center] = value;
         if (compute_error) {
-          maxError =
-              std::max(maxError, compute_error_element(j, k, i, yzt_coeff));
+          max_error = std::max(max_error, std::abs(value - analytical));
         }
       }
     }
   }
-
-  return maxError;
+  return max_error;
 }
 
-int main(int argc, char *argv[]) {
-  MPI_CALL(MPI_Init(&argc, &argv));
-  MPI_CALL(MPI_Comm_set_errhandler(MPI_COMM_WORLD, MPI_ERRORS_RETURN));
-
-  MPI_CALL(MPI_Comm_rank(MPI_COMM_WORLD, &rank));
-  MPI_CALL(MPI_Comm_size(MPI_COMM_WORLD, &size));
-
-  mpi_assert(argc == 5 && "Usage: main-mpi <N> <L> <compute_error> <threads>");
-
-  NItems = std::atoi(argv[1]);
-  L = (Real)std::atof(argv[2]);
-  bool compute_error = std::atoi(argv[3]) != 0;
-  int threads_count = std::atoi(argv[4]);
-
-  mpi_assert(NItems >= 2);
-  mpi_assert(L > (Real)(0.0));
-
-  int dims[3] = {0, 0, 0};
-  const int periods[3] = {0, 1, 1};
-  const int axis_sizes[3] = {NItems, NItems - 1, NItems - 1};
-  MPI_CALL(MPI_Dims_create(size, 3, dims));
-  for (int axis = 0; axis < 3; ++axis) {
-    mpi_assert(dims[axis] <= axis_sizes[axis]);
-  }
-  MPI_CALL(MPI_Cart_create(MPI_COMM_WORLD, 3, dims, periods, 0, &cart));
-  int coords[3];
-  MPI_CALL(MPI_Cart_coords(cart, rank, 3, coords));
-
-  for (int axis = 0; axis < 3; ++axis) {
-    const int base = axis_sizes[axis] / dims[axis];
-    const int remainder = axis_sizes[axis] % dims[axis];
-    const int coord = coords[axis];
-    offsets[axis] = coord * base + std::min(coord, remainder);
-    sizes[axis] = base + (coord < remainder);
+double compute_iter(int iter, int threads_count, bool compute_error,
+                  const Face (&faces)[6]) {
+  const double time_component = u_analytical_t_comp(iter * tau);
+  if (iter == 0) {
+    return compute_region(iter, threads_count, compute_error, time_component, Region::All);
   }
 
-  h = L / (NItems - 1);
+  MPI_Request requests[12];
+  start_halo_exchange(faces, requests);
+  const double interior_error = compute_region(iter, threads_count, compute_error,
+                                             time_component, Region::Interior);
+  MPI_Waitall(12, requests, MPI_STATUSES_IGNORE);
+  const double boundary_error = compute_region(iter, threads_count, compute_error,
+                                             time_component, Region::Boundary);
+  return std::max(interior_error, boundary_error);
+}
 
-  const size_t bufSz = (sizes[0] + 2) * (sizes[1] + 2) * (sizes[2] + 2);
-  std::vector<Real> layer0(bufSz);
-  std::vector<Real> layer1(bufSz);
-  std::vector<Real> layer2(bufSz);
-  u_x_comp.resize(NItems);
-  u_y_comp.resize(NItems);
-  u_z_comp.resize(NItems);
-  layers[0] = layer0.data();
-  layers[1] = layer1.data();
-  layers[2] = layer2.data();
+void solve(int threads_count, bool compute_error, const Face (&faces)[6]) {
+  const size_t buffer_size = ((size_t)sizes[0] + 2) *
+                             (sizes[1] + 2) * (sizes[2] + 2);
+  std::vector<double> buffers[3];
+  for (int layer = 0; layer < 3; ++layer) {
+    buffers[layer].resize(buffer_size);
+    layers[layer] = buffers[layer].data();
+  }
+  precompute_u_components();
 
-  Real maxError = (Real)(0.0);
-  auto start = std::chrono::high_resolution_clock::now();
+  MPI_Barrier(cart);
+  const auto start = std::chrono::steady_clock::now();
+  double local_error = 0.0;
   for (int iter = 0; iter <= K; ++iter) {
-    maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error));
-
-    Real *recycled = layers[2];
+    local_error = std::max(local_error, compute_iter(iter, threads_count, compute_error, faces));
+    double* recycled = layers[2];
     layers[2] = layers[1];
     layers[1] = layers[0];
     layers[0] = recycled;
   }
-  auto end = std::chrono::high_resolution_clock::now();
-  double duration = std::chrono::duration<double>(end - start).count();
-  std::cout << "Nitems: " << NItems << std::endl;
-  std::cout << "L: " << L << std::endl;
-  std::cout << "Check error: " << (compute_error ? "True" : "False")
-            << std::endl;
-  std::cout << "Threads: " << threads_count << std::endl;
-  std::cout << "Precision: " << (std::is_same<Real, double>::value ? "Double" : "Single") << std::endl;
-  std::cout << "Max error: "
-            << std::scientific << maxError << "\n";
-  std::cout.unsetf(std::ios_base::floatfield);
-  std::cout << "Total time: " << duration << "s" << std::endl;
+  const double local_time =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
 
-  MPI_CALL(MPI_Comm_free(&cart));
-  MPI_CALL(MPI_Finalize());
+  double max_error = 0.0;
+  double duration = 0;
+  MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
+  MPI_Reduce(&local_time, &duration, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
+  if (rank == 0) {
+    std::cout << "MPI processes: " << size << '\n'
+              << "Nitems: " << NItems << '\n'
+              << "L: " << L << '\n'
+              << "Check error: " << (compute_error ? "True" : "False") << '\n'
+              << "Threads: " << threads_count << '\n'
+              << "Precision: Double" << '\n'
+              << "Max error: " << std::scientific << max_error << '\n'
+              << "Total time: " << std::defaultfloat << duration << "s\n";
+  }
+}
+
+int main(int argc, char* argv[]) {
+#ifdef MPI_USE_OPENMP
+  int provided = MPI_THREAD_SINGLE;
+  MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
+#else
+  MPI_Init(&argc, &argv);
+#endif
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+#ifdef MPI_USE_OPENMP
+  mpi_assert(provided >= MPI_THREAD_FUNNELED);
+#endif
+  mpi_assert(argc == 5 && "Usage: <executable> <N> <L> <compute_error> <threads>");
+  NItems = std::atoi(argv[1]);
+  L = std::atof(argv[2]);
+  const bool compute_error = std::atoi(argv[3]) != 0;
+  const int threads_count = std::atoi(argv[4]);
+  mpi_assert(NItems >= 2);
+  mpi_assert(L > 0.0 && std::isfinite(L));
+#ifdef MPI_USE_OPENMP
+  mpi_assert(threads_count > 0);
+#else
+  mpi_assert(threads_count == 1);
+#endif
+  h = L / (NItems - 1);
+
+  setup_cartesian_grid();
+  Face faces[6];
+  setup_faces(faces);
+  solve(threads_count, compute_error, faces);
+
+  free_faces(faces);
+  MPI_Comm_free(&cart);
+  MPI_Finalize();
   return 0;
 }
