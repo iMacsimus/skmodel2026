@@ -146,29 +146,17 @@ double compute_element(int k, int j, int i, size_t center, int iter, double anal
   return next_value(iter, current[center], layers[2][center], lap);
 }
 
-enum class Region { All, Interior, Boundary };
-
-double compute_region(int iter, int threads_count, bool compute_error,
-                    double time_component, Region region) {
-  const int x_begin = offsets[0];
-  const int y_begin = offsets[1];
-  const int z_begin = offsets[2];
-  const int x_last = x_begin + sizes[0] - 1;
-  const int y_last = y_begin + sizes[1] - 1;
-  const int z_last = z_begin + sizes[2] - 1;
-  const bool interior = region == Region::Interior;
+double compute_box(const int (&begin)[3], const int (&end)[3], int iter,
+                   int threads_count, bool compute_error, double time_component) {
   double max_error = 0.0;
 
 #ifdef MPI_USE_OPENMP
-#pragma omp parallel for collapse(2) schedule(static) reduction(max : max_error) num_threads(threads_count)
+#pragma omp parallel for collapse(3) schedule(static) reduction(max : max_error) num_threads(threads_count)
 #endif
-  for (int k = z_begin + interior; k <= z_last - interior; ++k) {
-    for (int j = y_begin + interior; j <= y_last - interior; ++j) {
-      const double yzt = u_z_comp[k] * u_y_comp[j] * time_component;
-      const bool edge_row = k == z_begin || k == z_last || j == y_begin || j == y_last;
-      // On an interior row the boundary consists only of its two endpoints.
-      const int step = region == Region::Boundary && !edge_row ? std::max(1, x_last - x_begin) : 1;
-      for (int i = x_begin + interior; i <= x_last - interior; i += step) {
+  for (int k = begin[2]; k < end[2]; ++k) {
+    for (int j = begin[1]; j < end[1]; ++j) {
+      for (int i = begin[0]; i < end[0]; ++i) {
+        const double yzt = u_z_comp[k] * u_y_comp[j] * time_component;
         const size_t center = map_idx(k, j, i);
         const double analytical = u_x_comp[i] * yzt;
         const double value = compute_element(k, j, i, center, iter, analytical);
@@ -182,21 +170,45 @@ double compute_region(int iter, int threads_count, bool compute_error,
   return max_error;
 }
 
+double compute_internal(int iter, int threads_count, bool compute_error,
+                        double time_component) {
+  const int begin[3] = {offsets[0] + 1, offsets[1] + 1, offsets[2] + 1};
+  const int end[3] = {offsets[0] + sizes[0] - 1, offsets[1] + sizes[1] - 1,
+                      offsets[2] + sizes[2] - 1};
+  return compute_box(begin, end, iter, threads_count, compute_error, time_component);
+}
+
+// Face order matches the halo exchange: x-, x+, y-, y+, z-, z+.
+double compute_face(int face, int iter, int threads_count, bool compute_error,
+                    double time_component) {
+  const int axis = face / 2;
+  const bool upper = face % 2 != 0;
+
+  int begin[3] = {offsets[0], offsets[1], offsets[2]};
+  int end[3] = {offsets[0] + sizes[0], offsets[1] + sizes[1], offsets[2] + sizes[2]};
+  const int plane = upper ? end[axis] - 1 : begin[axis];
+  begin[axis] = plane;
+  end[axis] = plane + 1;
+  return compute_box(begin, end, iter, threads_count, compute_error, time_component);
+}
+
 double compute_iter(int iter, int threads_count, bool compute_error,
-                  const Face (&faces)[6]) {
+                    const Face (&faces)[6]) {
   const double time_component = u_analytical_t_comp(iter * tau);
-  if (iter == 0) {
-    return compute_region(iter, threads_count, compute_error, time_component, Region::All);
+  MPI_Request requests[12];
+  if (iter > 0) {
+    start_halo_exchange(faces, requests);
   }
 
-  MPI_Request requests[12];
-  start_halo_exchange(faces, requests);
-  const double interior_error = compute_region(iter, threads_count, compute_error,
-                                             time_component, Region::Interior);
-  MPI_Waitall(12, requests, MPI_STATUSES_IGNORE);
-  const double boundary_error = compute_region(iter, threads_count, compute_error,
-                                             time_component, Region::Boundary);
-  return std::max(interior_error, boundary_error);
+  double max_error = compute_internal(iter, threads_count, compute_error, time_component);
+  if (iter > 0) {
+    MPI_Waitall(12, requests, MPI_STATUSES_IGNORE);
+  }
+  for (int face = 0; face < 6; ++face) {
+    max_error = std::max(max_error, compute_face(face, iter, threads_count,
+                                                compute_error, time_component));
+  }
+  return max_error;
 }
 
 void solve(int threads_count, bool compute_error, const Face (&faces)[6]) {
