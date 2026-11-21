@@ -1,5 +1,4 @@
 #include <iostream>
-#include <type_traits>
 #include <cmath>
 #include <algorithm>
 #include <chrono>
@@ -8,72 +7,27 @@
 
 #include <omp.h>
 
-#ifdef USE_DOUBLE
-typedef double Real;
-#else
-typedef float Real;
-#endif
-
-constexpr int K = 20;
-constexpr Real tau = (Real)(0.0005);
-constexpr Real pi = (Real)(3.14159265358979323846);
-constexpr Real tau2 = tau * tau;
+#include "common.h"
 
 int NItems = 256;
-Real* layers[3] = {nullptr, nullptr, nullptr};
-Real L = (Real)(1.0);
-Real h = (Real)(0.0);
+double* layers[3] = {nullptr, nullptr, nullptr};
+double L = 1.0;
+double h = 0.0;
 
-std::vector<Real> u_x_comp, u_y_comp, u_z_comp;
-Real u_comp_t;
+std::vector<double> u_x_comp, u_y_comp, u_z_comp;
+double u_comp_t;
 
 int map_idx(int k, int j, int i) {
   return k * NItems * NItems + j * NItems + i;
 }
 
-Real a_t() {
-  return pi * std::sqrt(9 / (L * L) + 4 / (L * L) + 4 / (L * L));
-}
-
-Real u_analytical(Real x, Real y, Real z, Real t) {
-  return std::sin(3 * pi / L * x) * std::sin(2 * pi / L * y) *
-         std::sin(2 * pi / L * z) * std::cos(a_t() * t + 4 * pi);
-}
-
-Real u_analytical_x_comp(Real x) {
-  return std::sin(3 * pi / L * x);
-}
-
-Real u_analytical_y_comp(Real y) {
-  return std::sin(2 * pi / L * y);
-}
-
-Real u_analytical_z_comp(Real z) {
-  return std::sin(2 * pi / L * z);
-}
-
-Real u_analytical_t_comp(Real t) {
-  return std::cos(a_t() * t + 4 * pi);
-}
-
-Real phi(Real x, Real y, Real z) {
-  return u_analytical(x, y, z, (Real)(0.0));
-}
-
-Real u_yzt_coeff(int j, int k, int iter) {
-  const Real t = tau * iter;
-  return std::sin(2 * pi / L * (j * h)) *
-         std::sin(2 * pi / L * (k * h)) *
-         std::cos(a_t() * t + 4 * pi);
-}
-
-Real compute_error_element(int j, int k, int i, Real yzt_coeff) {
-  const Real *u_new = layers[0];
-  Real analytical = u_x_comp[i] * yzt_coeff;
+double compute_error_element(int j, int k, int i, double yzt_coeff) {
+  const double *u_new = layers[0];
+  double analytical = u_x_comp[i] * yzt_coeff;
   return std::abs(u_new[map_idx(k, j, i)] - analytical);
 }
 
-Real laplacian_closed(const Real *u_cur,
+double laplacian_closed(const double *u_cur,
                                    int j, int k,
                                    int i) {
   const int last = NItems - 1;
@@ -88,54 +42,33 @@ Real laplacian_closed(const Real *u_cur,
   int i_prev = i - 1;
   int i_next = i + 1;
 
-  Real u_x_prev = u_cur[map_idx(k, j, i_prev)];
-  Real u_center = u_cur[map_idx(k, j, i)];
-  Real u_x_next = u_cur[map_idx(k, j, i_next)];
-  Real u_y_prev = u_cur[map_idx(k, j_prev, i)];
-  Real u_y_next = u_cur[map_idx(k, j_next, i)];
-  Real u_z_prev = u_cur[map_idx(k_prev, j, i)];
-  Real u_z_next = u_cur[map_idx(k_next, j, i)];
+  double u_x_prev = u_cur[map_idx(k, j, i_prev)];
+  double u_center = u_cur[map_idx(k, j, i)];
+  double u_x_next = u_cur[map_idx(k, j, i_next)];
+  double u_y_prev = u_cur[map_idx(k, j_prev, i)];
+  double u_y_next = u_cur[map_idx(k, j_next, i)];
+  double u_z_prev = u_cur[map_idx(k_prev, j, i)];
+  double u_z_next = u_cur[map_idx(k_next, j, i)];
 
-  return (u_x_prev - (Real)(2.0) * u_center + u_x_next) / (h * h)
-       + (u_y_prev - (Real)(2.0) * u_center + u_y_next) / (h * h)
-       + (u_z_prev - (Real)(2.0) * u_center + u_z_next) / (h * h);
+  return laplacian(u_center, u_x_prev, u_x_next, u_y_prev, u_y_next,
+                   u_z_prev, u_z_next, h);
 }
 
-void update_u(Real *u_new,
-                            const Real *u_old,
-                            int iter,
-                            int center,
-                            int i,
-                            Real u_center,
-                            Real laplacian_value,
-                            Real yzt_coeff) {
-  if (iter == 0) {
-    u_new[center] = u_x_comp[i] * yzt_coeff;
-  } else if (iter == 1) {
-    u_new[center] = u_center + tau2 / (Real)(2) * laplacian_value;
-  } else {
-    Real u_old_at_center = u_old[center];
-    u_new[center] = (Real)(2.0) * u_center - u_old_at_center
-                      + tau2 * laplacian_value;
-  }
-}
-
-void compute_element(int j, int k, int i, int iter, Real yzt_coeff) {
+void compute_element(int j, int k, int i, int iter, double yzt_coeff) {
   int center = map_idx(k, j, i);
 
-  Real *u_new = layers[0];
-  Real *u_cur = layers[1];
-  Real *u_old = layers[2];
+  double *u_new = layers[0];
+  double *u_cur = layers[1];
+  double *u_old = layers[2];
 
   if (iter == 0) {
     u_new[center] = u_x_comp[i] * yzt_coeff;
   } else if (i == 0 || i == NItems - 1) {
-    u_new[center] = (Real)(0.0);
+    u_new[center] = 0.0;
   } else {
-    Real laplacian_value = laplacian_closed(u_cur, j, k, i);
-    Real u_center = u_cur[center];
-    update_u(u_new, u_old, iter, center, i,
-             u_center, laplacian_value, yzt_coeff);
+    double laplacian_value = laplacian_closed(u_cur, j, k, i);
+    double u_center = u_cur[center];
+    u_new[center] = next_value(iter, u_center, u_old[center], laplacian_value);
   }
 }
 
@@ -149,18 +82,18 @@ void precompute_u_components(int iter, int threads_count) {
   }
 }
 
-Real compute_iter(int iter, int threads_count, bool compute_error) {
+double compute_iter(int iter, int threads_count, bool compute_error) {
   if (compute_error || iter <= 1) {
     precompute_u_components(iter, threads_count);
   }
 
-  Real maxError = (Real)(0.0);
+  double maxError = 0.0;
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
   for (int k = 0; k < NItems; ++k) {
-    Real uz = u_z_comp[k];
+    double uz = u_z_comp[k];
     for (int j = 0; j < NItems; ++j) {
-      Real uy = u_y_comp[j];
-      Real yzt_coeff = uz * uy * u_comp_t;
+      double uy = u_y_comp[j];
+      double yzt_coeff = uz * uy * u_comp_t;
       for (int i = 0; i < NItems; ++i) {
         compute_element(j, k, i, iter, yzt_coeff);
         if (compute_error) {
@@ -182,7 +115,7 @@ int main(int argc, char *argv[]) {
   }
 
   NItems = std::atoi(argv[1]);
-  L = (Real)std::atof(argv[2]);
+  L = std::atof(argv[2]);
   bool compute_error = std::atoi(argv[3]) != 0;
   int threads_count = std::atoi(argv[4]);
 
@@ -191,7 +124,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  if (L <= (Real)(0.0)) {
+  if (L <= 0.0) {
     std::cerr << "L must be positive" << std::endl;
     return 1;
   }
@@ -199,9 +132,9 @@ int main(int argc, char *argv[]) {
   h = L / (NItems - 1);
 
   size_t bufSz = (size_t)NItems * NItems * NItems;
-  std::vector<Real> layer0(bufSz);
-  std::vector<Real> layer1(bufSz);
-  std::vector<Real> layer2(bufSz);
+  std::vector<double> layer0(bufSz);
+  std::vector<double> layer1(bufSz);
+  std::vector<double> layer2(bufSz);
   u_x_comp.resize(NItems);
   u_y_comp.resize(NItems);
   u_z_comp.resize(NItems);
@@ -209,12 +142,12 @@ int main(int argc, char *argv[]) {
   layers[1] = layer1.data();
   layers[2] = layer2.data();
 
-  Real maxError = (Real)(0.0);
+  double maxError = 0.0;
   auto start = std::chrono::high_resolution_clock::now();
   for (int iter = 0; iter <= K; ++iter) {
     maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error));
 
-    Real *recycled = layers[2];
+    double* recycled = layers[2];
     layers[2] = layers[1];
     layers[1] = layers[0];
     layers[0] = recycled;
@@ -226,7 +159,7 @@ int main(int argc, char *argv[]) {
   std::cout << "Check error: " << (compute_error ? "True" : "False")
             << std::endl;
   std::cout << "Threads: " << threads_count << std::endl;
-  std::cout << "Precision: " << (std::is_same<Real, double>::value ? "Double" : "Single") << std::endl;
+  std::cout << "Precision: Double" << std::endl;
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
