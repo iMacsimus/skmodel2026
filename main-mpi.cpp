@@ -36,11 +36,12 @@ void mpi_assert_impl(bool condition, const char* expression,
 
 struct Face {
   int neighbor;
-  MPI_Datatype owned;
-  MPI_Datatype halo;
+  MPI_Datatype type;
+  size_t offset_to_send;
+  size_t offset_to_recv;
 };
 
-void setup_cartesian_grid() {
+void setup_processes_grid() {
   int dims[3] = {};
   const int periods[3] = {0, 1, 1};
   const int axis_sizes[3] = {NItems, NItems - 1, NItems - 1};
@@ -60,19 +61,24 @@ void setup_cartesian_grid() {
   }
 }
 
-MPI_Datatype make_face_type(int axis, int index) {
+int map_idx(int k, int j, int i) {
+  const int local_i = i - offsets[0] + 1;
+  const int local_j = j - offsets[1] + 1;
+  const int local_k = k - offsets[2] + 1;
+  return (local_k * (sizes[1] + 2) + local_j) * (sizes[0] + 2) + local_i;
+}
+
+MPI_Datatype create_face_mpi_subarray(int axis) {
   const int shape[3] = {sizes[2] + 2, sizes[1] + 2, sizes[0] + 2};
   int face_shape[3] = {sizes[2], sizes[1], sizes[0]};
-  int start[3] = {1, 1, 1};
-  // C array order is z, y, x, while the Cartesian axes are x, y, z.
+  const int start[3] = {0, 0, 0};
   face_shape[2 - axis] = 1;
-  start[2 - axis] = index;
 
-  MPI_Datatype type;
+  MPI_Datatype subarray;
   MPI_Type_create_subarray(3, shape, face_shape, start,
-                           MPI_ORDER_C, MPI_DOUBLE, &type);
-  MPI_Type_commit(&type);
-  return type;
+                           MPI_ORDER_C, MPI_DOUBLE, &subarray);
+  MPI_Type_commit(&subarray);
+  return subarray;
 }
 
 void setup_faces(Face (&faces)[6]) {
@@ -80,38 +86,39 @@ void setup_faces(Face (&faces)[6]) {
     Face& lower = faces[2 * axis];
     Face& upper = faces[2 * axis + 1];
     MPI_Cart_shift(cart, axis, 1, &lower.neighbor, &upper.neighbor);
-    lower.owned = make_face_type(axis, 1);
-    lower.halo = make_face_type(axis, 0);
-    upper.owned = make_face_type(axis, sizes[axis]);
-    upper.halo = make_face_type(axis, sizes[axis] + 1);
+    lower.type = create_face_mpi_subarray(axis);
+    upper.type = create_face_mpi_subarray(axis);
+
+    int first[3] = {offsets[0], offsets[1], offsets[2]};
+    lower.offset_to_send = map_idx(first[2], first[1], first[0]);
+    --first[axis];
+    lower.offset_to_recv = map_idx(first[2], first[1], first[0]);
+
+    first[axis] = offsets[axis] + sizes[axis] - 1;
+    upper.offset_to_send = map_idx(first[2], first[1], first[0]);
+    ++first[axis];
+    upper.offset_to_recv = map_idx(first[2], first[1], first[0]);
   }
 }
 
-void start_halo_exchange(const Face (&faces)[6], MPI_Request (&requests)[12]) {
+void exhange_data_async(const Face (&faces)[6], MPI_Request (&requests)[12]) {
   double* current = layers[1];
   for (int side = 0; side < 6; ++side) {
-    // Each halo receives the opposite face of its neighbor.
-    MPI_Irecv(current, 1, faces[side].halo, faces[side].neighbor,
+    const Face& face = faces[side];
+    MPI_Irecv(current + face.offset_to_recv, 1, face.type, face.neighbor,
               side ^ 1, cart, &requests[side]);
   }
   for (int side = 0; side < 6; ++side) {
-    MPI_Isend(current, 1, faces[side].owned, faces[side].neighbor,
+    const Face& face = faces[side];
+    MPI_Isend(current + face.offset_to_send, 1, face.type, face.neighbor,
               side, cart, &requests[6 + side]);
   }
 }
 
 void free_faces(Face (&faces)[6]) {
   for (Face& face : faces) {
-    MPI_Type_free(&face.owned);
-    MPI_Type_free(&face.halo);
+    MPI_Type_free(&face.type);
   }
-}
-
-size_t map_idx(int k, int j, int i) {
-  const int local_i = i - offsets[0] + 1;
-  const int local_j = j - offsets[1] + 1;
-  const int local_k = k - offsets[2] + 1;
-  return ((size_t)local_k * (sizes[1] + 2) + local_j) * (sizes[0] + 2) + local_i;
 }
 
 void precompute_u_components() {
@@ -167,6 +174,7 @@ double compute_box(const int (&begin)[3], const int (&end)[3], int iter,
       }
     }
   }
+
   return max_error;
 }
 
@@ -178,7 +186,6 @@ double compute_internal(int iter, int threads_count, bool compute_error,
   return compute_box(begin, end, iter, threads_count, compute_error, time_component);
 }
 
-// Face order matches the halo exchange: x-, x+, y-, y+, z-, z+.
 double compute_face(int face, int iter, int threads_count, bool compute_error,
                     double time_component) {
   const int axis = face / 2;
@@ -197,7 +204,7 @@ double compute_iter(int iter, int threads_count, bool compute_error,
   const double time_component = u_analytical_t_comp(iter * tau);
   MPI_Request requests[12];
   if (iter > 0) {
-    start_halo_exchange(faces, requests);
+    exhange_data_async(faces, requests);
   }
 
   double max_error = compute_internal(iter, threads_count, compute_error, time_component);
@@ -212,7 +219,7 @@ double compute_iter(int iter, int threads_count, bool compute_error,
 }
 
 void solve(int threads_count, bool compute_error, const Face (&faces)[6]) {
-  const size_t buffer_size = ((size_t)sizes[0] + 2) *
+  const size_t buffer_size = (sizes[0] + 2) *
                              (sizes[1] + 2) * (sizes[2] + 2);
   std::vector<double> buffers[3];
   for (int layer = 0; layer < 3; ++layer) {
@@ -277,7 +284,7 @@ int main(int argc, char* argv[]) {
 #endif
   h = L / (NItems - 1);
 
-  setup_cartesian_grid();
+  setup_processes_grid();
   Face faces[6];
   setup_faces(faces);
   solve(threads_count, compute_error, faces);
