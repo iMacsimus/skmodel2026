@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <sstream>
 #include <vector>
 
 #include <mpi.h>
@@ -59,6 +60,19 @@ void setup_processes_grid() {
     offsets[axis] = coords[axis] * base + std::min(coords[axis], remainder);
     sizes[axis] = base + (coords[axis] < remainder);
   }
+
+  if (rank == 0) {
+    std::cout << "Process grid: " << dims[0] << 'x' << dims[1] << 'x'
+              << dims[2] << std::endl;
+  }
+  std::ostringstream block_info;
+  block_info << "Rank " << rank << ": block "
+             << sizes[0] << 'x' << sizes[1] << 'x' << sizes[2]
+             << ", index ranges: [" << offsets[0] << ", "
+             << offsets[0] + sizes[0] - 1 << "]x[" << offsets[1] << ", "
+             << offsets[1] + sizes[1] - 1 << "]x[" << offsets[2] << ", "
+             << offsets[2] + sizes[2] - 1 << "]\n";
+  std::cout << block_info.str() << std::flush;
 }
 
 int map_idx(int k, int j, int i) {
