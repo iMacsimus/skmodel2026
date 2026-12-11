@@ -6,7 +6,10 @@ set(CMAKE_CXX_STANDARD 11)
 find_package(OpenMP REQUIRED)
 find_package(MPI REQUIRED COMPONENTS CXX)
 
+add_executable(main-seq main-openmp.cpp)
+
 add_executable(main-openmp main-openmp.cpp)
+target_compile_definitions(main-openmp PRIVATE USE_OPENMP)
 target_link_libraries(main-openmp PUBLIC OpenMP::OpenMP_CXX)
 
 add_executable(main-mpi main-mpi.cpp)

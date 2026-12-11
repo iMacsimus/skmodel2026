@@ -5,8 +5,6 @@
 #include <cstdlib>
 #include <vector>
 
-#include <omp.h>
-
 #include "common.h"
 
 int NItems = 256;
@@ -74,7 +72,9 @@ void compute_element(int j, int k, int i, int iter, double yzt_coeff) {
 
 void precompute_u_components(int iter, int threads_count) {
   u_comp_t = u_analytical_t_comp(iter * tau);
+#ifdef USE_OPENMP
 #pragma omp parallel for schedule(static) num_threads(threads_count)
+#endif
   for (int i = 0; i < NItems; ++i) {
     u_x_comp[i] = u_analytical_x_comp(i * h);
     u_y_comp[i] = u_analytical_y_comp(i * h);
@@ -88,7 +88,9 @@ double compute_iter(int iter, int threads_count, bool compute_error) {
   }
 
   double maxError = 0.0;
+#ifdef USE_OPENMP
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
+#endif
   for (int k = 0; k < NItems; ++k) {
     double uz = u_z_comp[k];
     for (int j = 0; j < NItems; ++j) {
@@ -118,6 +120,13 @@ int main(int argc, char *argv[]) {
   L = std::atof(argv[2]);
   bool compute_error = std::atoi(argv[3]) != 0;
   int threads_count = std::atoi(argv[4]);
+
+#ifndef USE_OPENMP
+  if (threads_count != 1) {
+    std::cerr << "Sequential mode requires <threads> = 1" << std::endl;
+    return 1;
+  }
+#endif
 
   if (NItems < 2) {
     std::cerr << "NItems must be at least 2" << std::endl;
