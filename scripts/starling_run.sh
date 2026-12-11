@@ -17,7 +17,7 @@ grids=(128 256 512)
 lengths=(1 3.141592653589793)
 error_modes=(0 1)
 omp_threads=(2 4 8 16 32 48 64 96)
-mpi_ranks=(2 4 8 16 32 48)
+mpi_ranks=(2 4 8 16 32 48 64 96)
 hybrid_four_thread_ranks=(1 2 4 8 16 24)
 repetitions=8
 
