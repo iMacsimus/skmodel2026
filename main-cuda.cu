@@ -2,7 +2,6 @@
 #include <mpi.h>
 
 #include <algorithm>
-#include <cerrno>
 #include <chrono>
 #include <climits>
 #include <cmath>
@@ -17,34 +16,18 @@ int rank = 0;
 int size = 0;
 double L = 1.0;
 
-bool parse_arguments(int argc, char* argv[], int& grid_size, double& length,
-                     bool& compute_error) {
-  if (argc != 4) {
-    return false;
+void mpi_assert_impl(bool condition, const char* expression,
+                     const char* file, int line) {
+  if (condition) {
+    return;
   }
 
-  char* end = nullptr;
-  errno = 0;
-  const long grid = std::strtol(argv[1], &end, 10);
-  if (errno != 0 || *end != '\0' || grid < 2 || grid > INT_MAX) {
-    return false;
-  }
-
-  errno = 0;
-  length = std::strtod(argv[2], &end);
-  if (errno != 0 || *end != '\0' || !std::isfinite(length) || length <= 0.0) {
-    return false;
-  }
-
-  const char* error_flag = argv[3];
-  if ((error_flag[0] != '0' && error_flag[0] != '1') || error_flag[1] != '\0') {
-    return false;
-  }
-
-  grid_size = (int)grid;
-  compute_error = error_flag[0] == '1';
-  return true;
+  std::cerr << "mpi assertion failed: " << expression << " ("
+            << file << ':' << line << ", rank " << rank << ')' << std::endl;
+  MPI_Finalize();
+  std::exit(EXIT_FAILURE);
 }
+#define mpi_assert(condition) mpi_assert_impl((condition), #condition, __FILE__, __LINE__)
 
 void check_cuda(cudaError_t status, const char* call, int line) {
   if (status != cudaSuccess) {
@@ -112,6 +95,7 @@ enum Phase {
   BoundaryExchange,
   BoundaryExchangeStall,
   BoundaryComputation,
+  ErrorComputation,
   ErrorReduction,
   Cleanup,
   PhaseCount
@@ -121,6 +105,7 @@ const char *PhaseStr[] = {"Initialization",
                           "Boundary exchange (rank average)",
                           "Boundary exchange stall (rank average)",
                           "Boundary computation",
+                          "Error computation",
                           "Error reduction",
                           "Cleanup"};
 
@@ -261,7 +246,7 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
     if (compute_error) {
       const auto phase = Clock::now();
       accumulate_error(grid, data, time_comp, stream);
-      times[ErrorReduction] += elapsed(phase);
+      times[ErrorComputation] += elapsed(phase);
     }
 
     double* recycled = data.layers[2];
@@ -319,17 +304,14 @@ int main(int argc, char* argv[]) {
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &size);
 
-  int grid_size = 0;
-  bool compute_error = false;
-  if (!parse_arguments(argc, argv, grid_size, L, compute_error) || size > 2 ||
-      grid_size - 1 < 3 * size || (long long)grid_size * (grid_size - 1) > INT_MAX) {
-    if (rank == 0) {
-      std::cerr << "Usage: " << argv[0] << " <N >= 3 * ranks + 1> <L > 0> <compute_error: 0|1>\n"
-                << "Use one or two MPI ranks and a plane of at most INT_MAX elements.\n";
-    }
-    MPI_Finalize();
-    return EXIT_FAILURE;
-  }
+  mpi_assert(argc == 4 && "Usage: <executable> <N> <L> <compute_error>");
+  const int grid_size = std::atoi(argv[1]);
+  L = std::atof(argv[2]);
+  const bool compute_error = std::atoi(argv[3]) != 0;
+  mpi_assert(size <= 2);
+  mpi_assert(grid_size >= 3 * size + 1);
+  mpi_assert(L > 0.0 && std::isfinite(L));
+  mpi_assert(static_cast<long long>(grid_size) * (grid_size - 1) <= INT_MAX);
 
   const Grid grid = split_grid(grid_size);
   select_device();
@@ -353,8 +335,8 @@ int main(int argc, char* argv[]) {
 
   const auto compute_start = Clock::now();
   solve(grid, data, compute_error, stream, times);
-  const double local_compute_time = elapsed(compute_start);
   const double max_error = compute_error ? collect_error(grid, data, stream, times) : 0.0;
+  const double local_compute_time = elapsed(compute_start);
 
   const auto cleanup_start = Clock::now();
   CUDA_CALL(cudaEventDestroy(data.internal_end));

@@ -252,12 +252,12 @@ void solve(int threads_count, bool compute_error, const Face (&faces)[6]) {
     layers[1] = layers[0];
     layers[0] = recycled;
   }
+  double max_error = 0.0;
+  MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
+
   const double local_time =
       std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-
-  double max_error = 0.0;
   double duration = 0;
-  MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
   MPI_Reduce(&local_time, &duration, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
   if (rank == 0) {
     std::cout << "MPI processes: " << size << '\n'
