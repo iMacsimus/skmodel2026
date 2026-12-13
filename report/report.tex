@@ -36,7 +36,7 @@
 \newcommand{\reportfigure}[4][\linewidth]{%
   \par\smallskip\begin{minipage}{\linewidth}
     \centering
-    \includegraphics[width=#1]{#2}
+    \includegraphics[width=#1,height=.36\textheight,keepaspectratio]{#2}
     \captionof{figure}{#3}\label{#4}
   \end{minipage}\par\smallskip
 }
@@ -395,11 +395,13 @@ $4{,}85\cdot10^{-8}$ и $1{,}45\cdot10^{-8}$ на CPU и GPU.
 пространственной аппроксимации. При фиксированном $\tau$ пространственную
 и временную ошибки по этим запускам отдельно оценить нельзя.
 
-\reportfigure[0.9\linewidth]{error}{Максимальная абсолютная ошибка MPI + CUDA на двух GPU.}{fig:error}
+\reportfigure{error}{Максимальная абсолютная ошибка MPI + CUDA на двух GPU.}{fig:error}
 
 \section{Выводы}
 
 \begin{enumerate}
+\setlength{\itemsep}{2pt}
+\setlength{\parsep}{0pt}
 \item \textbf{Точность.} При одинаковых $N$ и $L$ максимальная абсолютная
 ошибка совпала во всех измеренных конфигурациях с точностью вывода.
 Увеличение числа процессов MPI, потоков OpenMP или видеокарт не меняло
@@ -452,6 +454,9 @@ DDR4-3200 расчётное значение составляет 409{,}6 ГБ/
 \end{enumerate}
 
 \begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
 \bibitem{task} Сучков Е.\,П. Задача 2. Задание по курсу
 «Суперкомпьютерное моделирование и технологии», 2026. Разделы 2--6.
 \bibitem{gputask} Методические указания к выполнению задания
@@ -462,8 +467,10 @@ DDR4-3200 расчётное значение составляет 409{,}6 ГБ/
 \url{https://github.com/iMacsimus/skmodel2026}.
 \end{thebibliography}
 
-\clearpage
+
 \section*{Приложение. Таблицы результатов}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{5pt}
 \addcontentsline{toc}{section}{Приложение. Таблицы результатов}
 
 \input{cpu-seq-table}

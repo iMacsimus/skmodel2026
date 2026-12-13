@@ -236,11 +236,11 @@ def comparison_speedup_plot(field, name):
     save(fig, name)
 
 def error_plot():
-    fig, ax = plt.subplots(figsize=(7, 3.5), layout="constrained")
+    fig, ax = plt.subplots(figsize=(8.5, 3.35), layout="constrained")
     for length, color in zip(LENGTHS, ("#275598", "#007F86")):
         ax.plot(GRIDS, [value("cuda", n, length, 1, 2, field="max_error") for n in GRIDS],
                 "o-", color=color, label="L = " + ("1" if length == "1" else "π"))
-    ax.set(yscale="log", xlabel="N", ylabel=r"Максимальная абсолютная ошибка MPI и MPI + CUDA. Звёздочкой отмечены значения CUDA, подставленные при отсутствии замера MPI", xticks=GRIDS)
+    ax.set(yscale="log", xlabel="N", ylabel="Максимальная ошибка", xticks=GRIDS)
     ax.legend()
     grid(ax)
     save(fig, "error")
@@ -324,7 +324,7 @@ def result_table(columns, caption, headers, rows, subheaders=None):
     else:
         head = r"\hline" + centered_header(headers) + r"\hline" + "\n"
     body = [row + r"\hline" + "\n" for row in rows]
-    spacing = 1.03 if len(rows) > 30 else 1.16 if len(rows) > 12 else 1.25
+    spacing = 1.0 if len(rows) > 12 else 1.08
     column_spec = "|".join(columns)
     return (
         r"\begingroup\setlength{\tabcolsep}{4pt}" + "\n"
