@@ -1,7 +1,6 @@
 #include <cuda_runtime.h>
 #include <math_constants.h>
 #include <mpi.h>
-#include <sys/resource.h>
 
 #include <algorithm>
 #include <cerrno>
@@ -59,8 +58,8 @@ void check_cuda(cudaError_t status, const char* call, int line) {
 #define CUDA_CALL(call) check_cuda((call), #call, __LINE__)
 
 struct Grid {
-  int nx, ny, nz;
-  int z_offset;
+  int sizes[3];
+  int offsets[3];
   int plane_size;
   double h;
 };
@@ -73,14 +72,11 @@ struct DeviceData {
   double* error_a = nullptr;
   double* error_b = nullptr;
   double* storage = nullptr;
-  size_t bytes = 0;
   double* host_planes = nullptr;
   cudaStream_t transfer_stream;
   cudaEvent_t internal_start, internal_end;
-  cudaEvent_t exchange_begin, halos_ready;
-  double exchange_seconds = 0.0;
-  double overlap_seconds = 0.0;
-  double boundary_wait_seconds = 0.0;
+  cudaEvent_t iteration_start;
+  cudaEvent_t exchange_begin, received_faces_ready;
 };
 
 using Clock = std::chrono::steady_clock;
@@ -94,14 +90,15 @@ size_t groups_for(size_t count, size_t width) {
 }
 
 Grid split_grid(int n) {
-  const int periodic_z = n - 1;
-  const int base = periodic_z / size;
-  const int remainder = periodic_z % size;
-  return {n, n - 1, base + (rank < remainder),
-          rank * base + std::min(rank, remainder), n * (n - 1), L / (n - 1)};
+  const int axis_sizes[3] = {n, n - 1, n - 1};
+  const int base = axis_sizes[2] / size;
+  const int remainder = axis_sizes[2] % size;
+  return {{axis_sizes[0], axis_sizes[1], base + (rank < remainder)},
+          {0, 0, rank * base + std::min(rank, remainder)},
+          axis_sizes[0] * axis_sizes[1], L / (n - 1)};
 }
 
-int select_device() {
+void select_device() {
   MPI_Comm local;
   MPI_Comm_split_type(MPI_COMM_WORLD, MPI_COMM_TYPE_SHARED, rank, MPI_INFO_NULL, &local);
   int local_rank = 0;
@@ -114,10 +111,8 @@ int select_device() {
     std::cerr << "Rank " << rank << ": no visible CUDA device." << std::endl;
     MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
   }
-  // With one visible device, both local test ranks can use GPU 0 in WSL.
   const int device = local_rank % devices;
   CUDA_CALL(cudaSetDevice(device));
-  return device;
 }
 
 __global__ void initial_layer(Grid grid, double* layer,
@@ -127,34 +122,34 @@ __global__ void initial_layer(Grid grid, double* layer,
   if (cell >= (unsigned int)grid.plane_size) {
     return;
   }
-  const int i = cell % grid.nx;
-  const int j = cell / grid.nx;
+  const int i = cell % grid.sizes[0];
+  const int j = cell / grid.sizes[0];
   const int k = blockIdx.y + 1;
   const size_t center = (size_t)k * grid.plane_size + cell;
-  layer[center] = (i == 0 || i == grid.nx - 1)
+  layer[center] = (i == 0 || i == grid.sizes[0] - 1)
       ? 0.0 : x[i] * (z[k - 1] * y[j] * time_comp);
 }
 
-__global__ void advance_layer(Grid grid, int iter, int first_plane, int plane_step, bool local_halo,
+__global__ void next_layer(Grid grid, int iter, int first_plane, int plane_step, bool local_periodic_z,
                               double* next, const double* current, const double* previous) {
   const unsigned int cell = blockIdx.x * blockDim.x + threadIdx.x;
   if (cell >= (unsigned int)grid.plane_size) {
     return;
   }
-  const int i = cell % grid.nx;
-  const int j = cell / grid.nx;
+  const int i = cell % grid.sizes[0];
+  const int j = cell / grid.sizes[0];
   const int k = first_plane + blockIdx.y * plane_step;
   const size_t center = (size_t)k * grid.plane_size + cell;
-  if (i == 0 || i == grid.nx - 1) {
+  if (i == 0 || i == grid.sizes[0] - 1) {
     next[center] = 0.0;
     return;
   }
 
-  const size_t y_prev = j == 0 ? center + (size_t)(grid.ny - 1) * grid.nx : center - grid.nx;
-  const size_t y_next = j == grid.ny - 1 ? center - (size_t)(grid.ny - 1) * grid.nx : center + grid.nx;
-  const size_t z_prev = local_halo && k == 1
-      ? (size_t)grid.nz * grid.plane_size + cell : center - grid.plane_size;
-  const size_t z_next = local_halo && k == grid.nz
+  const size_t y_prev = j == 0 ? center + (size_t)(grid.sizes[1] - 1) * grid.sizes[0] : center - grid.sizes[0];
+  const size_t y_next = j == grid.sizes[1] - 1 ? center - (size_t)(grid.sizes[1] - 1) * grid.sizes[0] : center + grid.sizes[0];
+  const size_t z_prev = local_periodic_z && k == 1
+      ? (size_t)grid.sizes[2] * grid.plane_size + cell : center - grid.plane_size;
+  const size_t z_next = local_periodic_z && k == grid.sizes[2]
       ? grid.plane_size + cell : center + grid.plane_size;
   const double u = current[center];
   const double lap = laplacian(u, current[center - 1], current[center + 1],
@@ -185,7 +180,7 @@ __global__ void error_per_block(Grid grid, size_t owned, const double* layer,
   if (index < owned) {
     const int cell = index % grid.plane_size;
     const int k = index / grid.plane_size;
-    const double analytical = x[cell % grid.nx] * (z[k] * y[cell / grid.nx] * time_comp);
+    const double analytical = x[cell % grid.sizes[0]] * (z[k] * y[cell / grid.sizes[0]] * time_comp);
     error = fabs(layer[grid.plane_size + index] - analytical);
     if (isnan(error)) {
       error = CUDART_INF;
@@ -208,57 +203,54 @@ __global__ void reduce_max(const double* input, size_t count, double* output) {
 }
 
 enum Phase {
-  Setup, Upload, TimeSteps, InitialLayer, ExchangePost, Internal, ExchangeWait, ExchangeWindow,
-  Boundary, ErrorAccumulation, ErrorReduction, Download, ErrorMpi, Cleanup, PhaseCount
+  Initialization, InteriorComputation, BoundaryExchange, BoundaryExchangeStall,
+  BoundaryComputation, ErrorCheck, TotalTime, PhaseCount
 };
 
 void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
-  const size_t layer_size = (size_t)grid.plane_size * (grid.nz + 2);
-  const size_t owned = (size_t)grid.plane_size * grid.nz;
+  const size_t layer_size = (size_t)grid.plane_size * (grid.sizes[2] + 2);
+  const size_t owned = (size_t)grid.plane_size * grid.sizes[2];
   const size_t first_pass = compute_error ? groups_for(owned, BLOCK_THREADS) : 0;
   const size_t second_pass = groups_for(first_pass, BLOCK_THREADS);
-  const size_t count = 3 * layer_size + grid.nx + grid.ny + grid.nz + first_pass + second_pass;
-  data.bytes = count * sizeof(double);
-  CUDA_CALL(cudaMalloc(&data.storage, data.bytes));
+  const size_t count = 3 * layer_size + grid.sizes[0] + grid.sizes[1] + grid.sizes[2] + first_pass + second_pass;
+  CUDA_CALL(cudaMalloc(&data.storage, count * sizeof(double)));
   data.layers[0] = data.storage;
   data.layers[1] = data.layers[0] + layer_size;
   data.layers[2] = data.layers[1] + layer_size;
   data.x_comp = data.layers[2] + layer_size;
-  data.y_comp = data.x_comp + grid.nx;
-  data.z_comp = data.y_comp + grid.ny;
+  data.y_comp = data.x_comp + grid.sizes[0];
+  data.z_comp = data.y_comp + grid.sizes[1];
   if (compute_error) {
-    data.error_a = data.z_comp + grid.nz;
+    data.error_a = data.z_comp + grid.sizes[2];
     data.error_b = data.error_a + first_pass;
     CUDA_CALL(cudaMemset(data.error_a, 0, first_pass * sizeof(double)));
     CUDA_CALL(cudaDeviceSynchronize());
   }
 }
 
-double upload_components(const Grid& grid, const DeviceData& data, cudaStream_t stream) {
-  std::vector<double> components(grid.nx + grid.ny + grid.nz);
+void upload_components(const Grid& grid, const DeviceData& data, cudaStream_t stream) {
+  std::vector<double> components(grid.sizes[0] + grid.sizes[1] + grid.sizes[2]);
   double* x = components.data();
-  double* y = x + grid.nx;
-  double* z = y + grid.ny;
-  for (int i = 0; i < grid.nx; ++i) {
-    x[i] = u_analytical_x_comp(i * grid.h);
+  double* y = x + grid.sizes[0];
+  double* z = y + grid.sizes[1];
+  for (int i = 0; i < grid.sizes[0]; ++i) {
+    x[i] = u_analytical_x_comp((grid.offsets[0] + i) * grid.h);
   }
-  for (int j = 0; j < grid.ny; ++j) {
-    y[j] = u_analytical_y_comp(j * grid.h);
+  for (int j = 0; j < grid.sizes[1]; ++j) {
+    y[j] = u_analytical_y_comp((grid.offsets[1] + j) * grid.h);
   }
-  for (int k = 0; k < grid.nz; ++k) {
-    z[k] = u_analytical_z_comp((grid.z_offset + k) * grid.h);
+  for (int k = 0; k < grid.sizes[2]; ++k) {
+    z[k] = u_analytical_z_comp((grid.offsets[2] + k) * grid.h);
   }
-  const auto start = Clock::now();
   CUDA_CALL(cudaMemcpyAsync(data.x_comp, components.data(), components.size() * sizeof(double),
                             cudaMemcpyHostToDevice, stream));
   CUDA_CALL(cudaStreamSynchronize(stream));
-  return elapsed(start);
 }
 
 void compute_planes(const Grid& grid, const DeviceData& data, int iter, int first,
                     int count, int step, cudaStream_t stream) {
   const dim3 blocks(groups_for(grid.plane_size, BLOCK_THREADS), count);
-  advance_layer<<<blocks, BLOCK_THREADS, 0, stream>>>(
+  next_layer<<<blocks, BLOCK_THREADS, 0, stream>>>(
       grid, iter, first, step, size == 1, data.layers[0], data.layers[1], data.layers[2]);
   CUDA_CALL(cudaGetLastError());
 }
@@ -271,17 +263,16 @@ double event_seconds(cudaEvent_t begin, cudaEvent_t end) {
 
 void compute_iter(const Grid& grid, DeviceData& data, int iter,
                   cudaStream_t stream, double (&times)[PhaseCount]) {
-  if (grid.nz > 2) {
-    CUDA_CALL(cudaEventRecord(data.internal_start, stream));
-    compute_planes(grid, data, iter, 2, grid.nz - 2, 1, stream);
-    CUDA_CALL(cudaEventRecord(data.internal_end, stream));
+  if (size == 2) {
+    CUDA_CALL(cudaEventRecord(data.iteration_start, stream));
+    CUDA_CALL(cudaEventSynchronize(data.iteration_start));
   }
 
+  CUDA_CALL(cudaEventRecord(data.internal_start, stream));
+  compute_planes(grid, data, iter, 2, grid.sizes[2] - 2, 1, stream);
+  CUDA_CALL(cudaEventRecord(data.internal_end, stream));
+
   if (size == 2) {
-    const auto exchange_start = Clock::now();
-    if (grid.nz > 2) {
-      CUDA_CALL(cudaStreamWaitEvent(data.transfer_stream, data.internal_start, 0));
-    }
     CUDA_CALL(cudaEventRecord(data.exchange_begin, data.transfer_stream));
     const int peer = 1 - rank;
     const size_t plane = grid.plane_size;
@@ -294,57 +285,41 @@ void compute_iter(const Grid& grid, DeviceData& data, int iter,
     MPI_Request requests[4];
     MPI_Irecv(recv_low, grid.plane_size, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[0]);
     MPI_Irecv(recv_high, grid.plane_size, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[1]);
-    // Both streams read the owned planes. Only the transfer stream writes the halos.
     CUDA_CALL(cudaMemcpyAsync(send_low, current + plane, bytes,
                               cudaMemcpyDeviceToHost, data.transfer_stream));
-    CUDA_CALL(cudaMemcpyAsync(send_high, current + grid.nz * plane, bytes,
+    CUDA_CALL(cudaMemcpyAsync(send_high, current + grid.sizes[2] * plane, bytes,
                               cudaMemcpyDeviceToHost, data.transfer_stream));
     CUDA_CALL(cudaStreamSynchronize(data.transfer_stream));
     MPI_Isend(send_low, grid.plane_size, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[2]);
     MPI_Isend(send_high, grid.plane_size, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[3]);
-    times[ExchangePost] += elapsed(exchange_start);
-
-    const auto wait_start = Clock::now();
     MPI_Waitall(4, requests, MPI_STATUSES_IGNORE);
-    times[ExchangeWait] += elapsed(wait_start);
     CUDA_CALL(cudaMemcpyAsync(current, recv_low, bytes,
                               cudaMemcpyHostToDevice, data.transfer_stream));
-    CUDA_CALL(cudaMemcpyAsync(current + (grid.nz + 1) * plane, recv_high, bytes,
+    CUDA_CALL(cudaMemcpyAsync(current + (grid.sizes[2] + 1) * plane, recv_high, bytes,
                               cudaMemcpyHostToDevice, data.transfer_stream));
-    CUDA_CALL(cudaEventRecord(data.halos_ready, data.transfer_stream));
+    CUDA_CALL(cudaEventRecord(data.received_faces_ready, data.transfer_stream));
     CUDA_CALL(cudaStreamSynchronize(data.transfer_stream));
-    times[ExchangeWindow] += elapsed(exchange_start);
   }
 
-  if (grid.nz > 2) {
-    CUDA_CALL(cudaEventSynchronize(data.internal_end));
-  }
+  CUDA_CALL(cudaEventSynchronize(data.internal_end));
   const auto start = Clock::now();
-  compute_planes(grid, data, iter, 1, std::min(2, grid.nz), grid.nz - 1, stream);
+  compute_planes(grid, data, iter, 1, 2, grid.sizes[2] - 1, stream);
   CUDA_CALL(cudaStreamSynchronize(stream));
-  times[Boundary] += elapsed(start);
+  times[BoundaryComputation] += elapsed(start);
 
-  double internal_seconds = 0.0;
-  if (grid.nz > 2) {
-    internal_seconds = event_seconds(data.internal_start, data.internal_end);
-    times[Internal] += internal_seconds;
-  }
+  times[InteriorComputation] += event_seconds(data.internal_start, data.internal_end);
   if (size == 2) {
-    const double exchange_seconds = event_seconds(data.exchange_begin, data.halos_ready);
-    double overlap_seconds = 0.0;
-    if (grid.nz > 2) {
-      const double exchange_offset = event_seconds(data.internal_start, data.exchange_begin);
-      overlap_seconds = std::min(exchange_seconds, std::max(0.0, internal_seconds - exchange_offset));
-    }
-    data.exchange_seconds += exchange_seconds;
-    data.overlap_seconds += overlap_seconds;
-    data.boundary_wait_seconds += exchange_seconds - overlap_seconds;
+    const double exchange_time = event_seconds(data.exchange_begin, data.received_faces_ready);
+    const double compute_end = event_seconds(data.iteration_start, data.internal_end);
+    const double transfer_end = event_seconds(data.iteration_start, data.received_faces_ready);
+    times[BoundaryExchange] += exchange_time;
+    times[BoundaryExchangeStall] += std::min(exchange_time, std::max(0.0, transfer_end - compute_end));
   }
 }
 
 void accumulate_error(const Grid& grid, const DeviceData& data, double time_comp,
                       cudaStream_t stream) {
-  const size_t owned = (size_t)grid.plane_size * grid.nz;
+  const size_t owned = (size_t)grid.plane_size * grid.sizes[2];
   error_per_block<<<groups_for(owned, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
       grid, owned, data.layers[0], data.x_comp, data.y_comp, data.z_comp, time_comp, data.error_a);
   CUDA_CALL(cudaGetLastError());
@@ -353,18 +328,17 @@ void accumulate_error(const Grid& grid, const DeviceData& data, double time_comp
 
 void solve(const Grid& grid, DeviceData& data, bool compute_error,
            cudaStream_t stream, double (&times)[PhaseCount]) {
-  MPI_Barrier(MPI_COMM_WORLD);
   const auto start = Clock::now();
   for (int iter = 0; iter <= K; ++iter) {
     const double time_comp = (iter == 0 || compute_error) ? u_analytical_t_comp(iter * tau) : 0.0;
     if (iter == 0) {
       const auto phase = Clock::now();
-      const dim3 blocks(groups_for(grid.plane_size, BLOCK_THREADS), grid.nz);
+      const dim3 blocks(groups_for(grid.plane_size, BLOCK_THREADS), grid.sizes[2]);
       initial_layer<<<blocks, BLOCK_THREADS, 0, stream>>>(
           grid, data.layers[0], data.x_comp, data.y_comp, data.z_comp, time_comp);
       CUDA_CALL(cudaGetLastError());
       CUDA_CALL(cudaStreamSynchronize(stream));
-      times[InitialLayer] = elapsed(phase);
+      times[Initialization] += elapsed(phase);
     } else {
       compute_iter(grid, data, iter, stream, times);
     }
@@ -372,7 +346,7 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
     if (compute_error) {
       const auto phase = Clock::now();
       accumulate_error(grid, data, time_comp, stream);
-      times[ErrorAccumulation] += elapsed(phase);
+      times[ErrorCheck] += elapsed(phase);
     }
 
     double* recycled = data.layers[2];
@@ -380,73 +354,48 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
     data.layers[1] = data.layers[0];
     data.layers[0] = recycled;
   }
-  times[TimeSteps] = elapsed(start);
+  times[TotalTime] = elapsed(start);
 }
 
 double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stream,
                      double (&times)[PhaseCount]) {
-  auto start = Clock::now();
+  const auto start = Clock::now();
   double* input = data.error_a;
   double* output = data.error_b;
-  for (size_t count = groups_for((size_t)grid.plane_size * grid.nz, BLOCK_THREADS); count > 1;
+  for (size_t count = groups_for((size_t)grid.plane_size * grid.sizes[2], BLOCK_THREADS); count > 1;
        count = groups_for(count, BLOCK_THREADS)) {
     reduce_max<<<groups_for(count, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(input, count, output);
     CUDA_CALL(cudaGetLastError());
     std::swap(input, output);
   }
   CUDA_CALL(cudaStreamSynchronize(stream));
-  times[ErrorReduction] = elapsed(start);
 
   double local_error = 0.0;
-  start = Clock::now();
   CUDA_CALL(cudaMemcpy(&local_error, input, sizeof(local_error), cudaMemcpyDeviceToHost));
-  times[Download] = elapsed(start);
 
   double max_error = 0.0;
-  start = Clock::now();
   MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
-  times[ErrorMpi] = elapsed(start);
+  times[ErrorCheck] += elapsed(start);
   return max_error;
 }
 
 void print_results(const Grid& grid, bool compute_error, double max_error,
-                   const double (&times)[PhaseCount], const unsigned long long (&memory)[2][3],
-                   const double (&exchange)[2][3],
-                   double finalize, double program) {
-  const char* labels[PhaseCount] = {
-      "Setup wall time", "Host to device time", "Total time", "Initial layer time",
-      "Halo download and MPI posting time", "Internal compute time", "MPI wait time",
-      "Halo exchange window", "Boundary compute time", "Error accumulation time", "Final error reduction GPU time",
-      "Device to host time", "Final error reduction MPI time", "Cleanup wall time"};
+                   const double (&times)[PhaseCount]) {
+  const char* labels[] = {
+      "Initialization", "Interior computation", "Boundary exchange (rank average)", "Boundary exchange stall (rank average)",
+      "Boundary computation", "Error check"};
   std::cout << "MPI processes: " << size << '\n'
-            << "Nitems: " << grid.nx << '\n'
+            << "Nitems: " << grid.sizes[0] << '\n'
             << "L: " << L << '\n'
             << "Check error: " << (compute_error ? "True" : "False") << '\n'
             << "Precision: Double\n"
-            << "Max error: " << std::scientific << max_error << '\n';
-  std::cout.unsetf(std::ios_base::floatfield);
-  for (int phase = 0; phase < PhaseCount; ++phase) {
-    std::cout << labels[phase] << ": " << times[phase] << "s\n";
+            << "Max error: " << std::scientific << max_error << '\n'
+            << "Total time: " << std::defaultfloat << times[TotalTime] << "s\n"
+            << "STAGES TIMES:\n";
+  for (int phase = 0; phase < TotalTime; ++phase) {
+    std::cout << "* " << labels[phase] << ": " << times[phase] * 1000.0 << " ms\n";
   }
-  std::cout << "MPI finalize wall time on rank 0: " << finalize << "s\n"
-            << "Program wall time on rank 0: " << program << "s\n";
-  unsigned long long peak_device_bytes = 0;
-  for (int process = 0; process < size; ++process) {
-    peak_device_bytes = std::max(peak_device_bytes, memory[process][0]);
-    std::cout << "Rank " << process << ": GPU " << memory[process][2]
-              << ", peak GPU allocations " << memory[process][0] << " B"
-              << ", peak host RSS " << memory[process][1] << " KiB\n";
-    if (size == 2) {
-      const double total = exchange[process][0];
-      const double hidden = exchange[process][1];
-      std::cout << "Rank " << process << ": timed halo exchange " << total << " s"
-                << ", overlapped " << hidden << " s (" << (total > 0.0 ? 100.0 * hidden / total : 0.0)
-                << "%), halo exchange after internal compute " << exchange[process][2] << " s\n";
-    }
-  }
-  std::cout << "Max GPU allocation per rank: " << peak_device_bytes << " B\n"
-            << "MPI host payload sent per rank: "
-            << (size == 2 ? 2ULL * K * grid.plane_size * sizeof(double) : 0) << " B\n";
+
 }
 
 int main(int argc, char* argv[]) {
@@ -458,9 +407,9 @@ int main(int argc, char* argv[]) {
   int grid_size = 0;
   bool compute_error = false;
   if (!parse_arguments(argc, argv, grid_size, L, compute_error) || size > 2 ||
-      grid_size <= size || (long long)grid_size * (grid_size - 1) > INT_MAX) {
+      grid_size - 1 < 3 * size || (long long)grid_size * (grid_size - 1) > INT_MAX) {
     if (rank == 0) {
-      std::cerr << "Usage: " << argv[0] << " <N >= ranks + 1> <L > 0> <compute_error: 0|1>\n"
+      std::cerr << "Usage: " << argv[0] << " <N >= 3 * ranks + 1> <L > 0> <compute_error: 0|1>\n"
                 << "Use one or two MPI ranks and a plane of at most INT_MAX elements.\n";
     }
     MPI_Finalize();
@@ -468,14 +417,7 @@ int main(int argc, char* argv[]) {
   }
 
   const Grid grid = split_grid(grid_size);
-  const int device = select_device();
-  cudaDeviceProp properties;
-  CUDA_CALL(cudaGetDeviceProperties(&properties, device));
-  if (compute_error && groups_for((size_t)grid.plane_size * grid.nz, BLOCK_THREADS) >
-      (size_t)properties.maxGridSize[0]) {
-    std::cerr << "Rank " << rank << ": grid exceeds CUDA launch limits." << std::endl;
-    MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
-  }
+  select_device();
 
   cudaStream_t stream;
   CUDA_CALL(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
@@ -485,52 +427,43 @@ int main(int argc, char* argv[]) {
     CUDA_CALL(cudaMallocHost(&data.host_planes, 4 * (size_t)grid.plane_size * sizeof(double)));
     CUDA_CALL(cudaStreamCreateWithFlags(&data.transfer_stream, cudaStreamNonBlocking));
     CUDA_CALL(cudaEventCreate(&data.exchange_begin));
-    CUDA_CALL(cudaEventCreate(&data.halos_ready));
+    CUDA_CALL(cudaEventCreate(&data.received_faces_ready));
+    CUDA_CALL(cudaEventCreate(&data.iteration_start));
   }
-  if (grid.nz > 2) {
-    CUDA_CALL(cudaEventCreate(&data.internal_start));
-    CUDA_CALL(cudaEventCreate(&data.internal_end));
-  }
+  CUDA_CALL(cudaEventCreate(&data.internal_start));
+  CUDA_CALL(cudaEventCreate(&data.internal_end));
   double times[PhaseCount] = {};
-  times[Upload] = upload_components(grid, data, stream);
-  times[Setup] = elapsed(program_start) - times[Upload];
+  upload_components(grid, data, stream);
+  times[Initialization] = elapsed(program_start);
 
   solve(grid, data, compute_error, stream, times);
   const double max_error = compute_error ? collect_error(grid, data, stream, times) : 0.0;
 
-  const auto cleanup = Clock::now();
-  if (grid.nz > 2) {
-    CUDA_CALL(cudaEventDestroy(data.internal_end));
-    CUDA_CALL(cudaEventDestroy(data.internal_start));
-  }
+  CUDA_CALL(cudaEventDestroy(data.internal_end));
+  CUDA_CALL(cudaEventDestroy(data.internal_start));
   if (size == 2) {
-    CUDA_CALL(cudaEventDestroy(data.halos_ready));
+    CUDA_CALL(cudaEventDestroy(data.iteration_start));
+    CUDA_CALL(cudaEventDestroy(data.received_faces_ready));
     CUDA_CALL(cudaEventDestroy(data.exchange_begin));
     CUDA_CALL(cudaStreamDestroy(data.transfer_stream));
     CUDA_CALL(cudaFreeHost(data.host_planes));
   }
   CUDA_CALL(cudaFree(data.storage));
   CUDA_CALL(cudaStreamDestroy(stream));
-  times[Cleanup] = elapsed(cleanup);
   double max_times[PhaseCount] = {};
   MPI_Reduce(times, max_times, PhaseCount, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+  if (size == 2) {
+    double exchange_sums[2] = {};
+    MPI_Reduce(times + BoundaryExchange, exchange_sums, 2, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+    if (rank == 0) {
+      max_times[BoundaryExchange] = exchange_sums[0] / size;
+      max_times[BoundaryExchangeStall] = exchange_sums[1] / size;
+    }
+  }
 
-  rusage usage = {};
-  getrusage(RUSAGE_SELF, &usage);
-  const unsigned long long local_memory[] = {data.bytes, (unsigned long long)usage.ru_maxrss,
-                                             (unsigned long long)device};
-  unsigned long long memory[2][3] = {};
-  MPI_Gather(local_memory, 3, MPI_UNSIGNED_LONG_LONG, memory, 3,
-             MPI_UNSIGNED_LONG_LONG, 0, MPI_COMM_WORLD);
-  const double local_exchange[] = {data.exchange_seconds, data.overlap_seconds,
-                                   data.boundary_wait_seconds};
-  double exchange[2][3] = {};
-  MPI_Gather(local_exchange, 3, MPI_DOUBLE, exchange, 3, MPI_DOUBLE, 0, MPI_COMM_WORLD);
-  const auto finalize = Clock::now();
   MPI_Finalize();
   if (rank == 0) {
-    print_results(grid, compute_error, max_error, max_times, memory, exchange,
-                  elapsed(finalize), elapsed(program_start));
+    print_results(grid, compute_error, max_error, max_times);
   }
   return EXIT_SUCCESS;
 }
