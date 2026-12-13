@@ -1,0 +1,3160 @@
+Sender: LSF System <lsfadmin@polus-c4-ib.bmc.hpc.cs.msu.ru>
+Subject: Job 1654322: <cuda-sweep> in cluster <MSUCluster> Done
+
+Job <cuda-sweep> was submitted from host <polus-ib.bmc.hpc.cs.msu.ru> by user <edu-cmc-skmodel26-622-09> in cluster <MSUCluster> at Sat Dec 12 00:13:08 2026
+Job was executed on host(s) <2*polus-c4-ib.bmc.hpc.cs.msu.ru>, in queue <short>, as user <edu-cmc-skmodel26-622-09> in cluster <MSUCluster> at Sat Dec 12 00:13:08 2026
+</home_edu/edu-cmc-skmodel26-622/edu-cmc-skmodel26-622-09> was used as the home directory.
+</home_edu/edu-cmc-skmodel26-622/edu-cmc-skmodel26-622-09/skmodel2026-cuda> was used as the working directory.
+Started at Sat Dec 12 00:13:08 2026
+Terminated at Sat Dec 12 00:14:37 2026
+Results reported at Sat Dec 12 00:14:37 2026
+
+Your job looked like:
+
+------------------------------------------------------------
+# LSBATCH: User input
+#!/bin/bash -l
+#BSUB -J cuda-sweep
+#BSUB -q short
+#BSUB -n 2
+#BSUB -R "span[hosts=1]"
+#BSUB -gpu "num=2:mode=exclusive_process"
+#BSUB -W 00:10
+#BSUB -o cuda-sweep-%J.out
+#BSUB -e cuda-sweep-%J.err
+
+set -eo pipefail
+cd "${LS_SUBCWD:-$PWD}"
+module load OpenMPI/4.0.0
+ulimit -s 10240
+
+mpi_args=(--mca pml ob1 --mca btl self,smcuda --mca btl_smcuda_use_cuda_ipc 0)
+for grid in 128 256 512 864 1088; do
+  ranks_for_grid=(1 2)
+  if (( grid == 1088 )); then
+    ranks_for_grid=(2)
+  fi
+  for length in 1 3.141592653589793; do
+    for ranks in "${ranks_for_grid[@]}"; do
+      for check_error in 0 1; do
+        for repeat in 1 2 3; do
+          printf '\nSTART main-cuda N=%s L=%s ranks=%s check_error=%s repeat=%s\n' \
+            "$grid" "$length" "$ranks" "$check_error" "$repeat"
+          mpirun -np "$ranks" "${mpi_args[@]}" ./main-cuda "$grid" "$length" "$check_error"
+          printf 'DONE main-cuda N=%s L=%s ranks=%s check_error=%s repeat=%s\n' \
+            "$grid" "$length" "$ranks" "$check_error" "$repeat"
+        done
+      done
+    done
+  done
+done
+
+------------------------------------------------------------
+
+Successfully completed.
+
+Resource usage summary:
+
+    CPU time :                                   115.51 sec.
+    Max Memory :                                 61 MB
+    Average Memory :                             36.40 MB
+    Total Requested Memory :                     -
+    Delta Memory :                               -
+    Max Swap :                                   -
+    Max Processes :                              6
+    Max Threads :                                19
+    Run time :                                   90 sec.
+    Turnaround time :                            89 sec.
+
+The output (if any) follows:
+
+
+START main-cuda N=128 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.177507s
+Host to device time: 5.4744e-05s
+Total time: 0.00298619s
+Initial layer time: 6.9215e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00254979s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000336162s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000255805s
+MPI finalize wall time on rank 0: 0.039199s
+Program wall time on rank 0: 0.220124s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 50331632 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=128 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.156783s
+Host to device time: 3.0547e-05s
+Total time: 0.00296622s
+Initial layer time: 6.8406e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00253466s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000333067s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000258379s
+MPI finalize wall time on rank 0: 0.0414172s
+Program wall time on rank 0: 0.201551s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 50331632 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=128 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.157632s
+Host to device time: 3.1901e-05s
+Total time: 0.00296935s
+Initial layer time: 6.7559e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00253456s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000337014s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000257373s
+MPI finalize wall time on rank 0: 0.0419627s
+Program wall time on rank 0: 0.20295s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 50331632 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=128 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.157538s
+Host to device time: 2.52e-05s
+Total time: 0.0048093s
+Initial layer time: 5.8632e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252169s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00034069s
+Error accumulation time: 0.00184362s
+Final error reduction GPU time: 3.3738e-05s
+Device to host time: 2.5891e-05s
+Final error reduction MPI time: 6.1051e-05s
+Cleanup wall time: 0.000262038s
+MPI finalize wall time on rank 0: 0.0397557s
+Program wall time on rank 0: 0.202554s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 182208 KiB
+Max GPU allocation per rank: 50863896 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=128 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.157751s
+Host to device time: 2.4127e-05s
+Total time: 0.00480795s
+Initial layer time: 5.6349e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252106s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000340491s
+Error accumulation time: 0.00184551s
+Final error reduction GPU time: 3.391e-05s
+Device to host time: 2.5592e-05s
+Final error reduction MPI time: 6.175e-05s
+Cleanup wall time: 0.000260781s
+MPI finalize wall time on rank 0: 0.0400281s
+Program wall time on rank 0: 0.203037s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 50863896 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=128 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.158191s
+Host to device time: 2.5338e-05s
+Total time: 0.00481474s
+Initial layer time: 5.835e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252627s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000339768s
+Error accumulation time: 0.00184559s
+Final error reduction GPU time: 3.4728e-05s
+Device to host time: 2.624e-05s
+Final error reduction MPI time: 6.0474e-05s
+Cleanup wall time: 0.000262572s
+MPI finalize wall time on rank 0: 0.0397031s
+Program wall time on rank 0: 0.203161s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 50863896 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=128 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.204814s
+Host to device time: 3.2699e-05s
+Total time: 0.0679739s
+Initial layer time: 5.2096e-05s
+Async MPI exchange start time: 0.065324s
+Internal compute time: 0.00172461s
+MPI wait after internal time: 0.000591427s
+MPI exchange window: 0.0675513s
+Boundary compute time: 0.000373098s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000365708s
+MPI finalize wall time on rank 0: 0.037847s
+Program wall time on rank 0: 0.313007s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 25752056 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=128 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.185773s
+Host to device time: 3.3433e-05s
+Total time: 0.0677518s
+Initial layer time: 5.2266e-05s
+Async MPI exchange start time: 0.0651162s
+Internal compute time: 0.00171979s
+MPI wait after internal time: 0.000611067s
+MPI exchange window: 0.0673329s
+Boundary compute time: 0.000370004s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00035966s
+MPI finalize wall time on rank 0: 0.0440514s
+Program wall time on rank 0: 0.298977s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 281344 KiB
+Max GPU allocation per rank: 25752056 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=128 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.181128s
+Host to device time: 3.3779e-05s
+Total time: 0.0677807s
+Initial layer time: 5.341e-05s
+Async MPI exchange start time: 0.0651692s
+Internal compute time: 0.00173586s
+MPI wait after internal time: 0.000449917s
+MPI exchange window: 0.0673642s
+Boundary compute time: 0.000372941s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000369885s
+MPI finalize wall time on rank 0: 0.0388095s
+Program wall time on rank 0: 0.289904s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 281280 KiB
+Max GPU allocation per rank: 25752056 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=128 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.182074s
+Host to device time: 2.6375e-05s
+Total time: 0.0689411s
+Initial layer time: 4.1272e-05s
+Async MPI exchange start time: 0.0651626s
+Internal compute time: 0.00172329s
+MPI wait after internal time: 0.000623035s
+MPI exchange window: 0.0674141s
+Boundary compute time: 0.000373842s
+Error accumulation time: 0.00112694s
+Final error reduction GPU time: 2.9988e-05s
+Device to host time: 2.2904e-05s
+Final error reduction MPI time: 3.5375e-05s
+Cleanup wall time: 0.000363728s
+MPI finalize wall time on rank 0: 0.0374036s
+Program wall time on rank 0: 0.291046s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 26020280 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=128 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.181882s
+Host to device time: 2.8039e-05s
+Total time: 0.0689436s
+Initial layer time: 4.2031e-05s
+Async MPI exchange start time: 0.0651927s
+Internal compute time: 0.0017047s
+MPI wait after internal time: 0.000649716s
+MPI exchange window: 0.0674222s
+Boundary compute time: 0.000375857s
+Error accumulation time: 0.00112281s
+Final error reduction GPU time: 3.0298e-05s
+Device to host time: 2.3285e-05s
+Final error reduction MPI time: 3.4656e-05s
+Cleanup wall time: 0.000358512s
+MPI finalize wall time on rank 0: 0.0371362s
+Program wall time on rank 0: 0.290356s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 281088 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 26020280 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=128 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.180748s
+Host to device time: 2.7642e-05s
+Total time: 0.0687222s
+Initial layer time: 4.1654e-05s
+Async MPI exchange start time: 0.0649625s
+Internal compute time: 0.00172695s
+MPI wait after internal time: 0.000637801s
+MPI exchange window: 0.0671998s
+Boundary compute time: 0.000373778s
+Error accumulation time: 0.00112364s
+Final error reduction GPU time: 3.0008e-05s
+Device to host time: 2.3211e-05s
+Final error reduction MPI time: 3.6203e-05s
+Cleanup wall time: 0.00034108s
+MPI finalize wall time on rank 0: 0.0380629s
+Program wall time on rank 0: 0.289731s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 26020280 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.155276s
+Host to device time: 3.2631e-05s
+Total time: 0.00296888s
+Initial layer time: 7.0238e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00253186s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000336092s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000255254s
+MPI finalize wall time on rank 0: 0.041473s
+Program wall time on rank 0: 0.200102s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 50331632 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.157974s
+Host to device time: 3.124e-05s
+Total time: 0.00297183s
+Initial layer time: 6.9357e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252717s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000344909s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000257023s
+MPI finalize wall time on rank 0: 0.0417768s
+Program wall time on rank 0: 0.203109s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 50331632 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.15726s
+Host to device time: 3.2726e-05s
+Total time: 0.00298477s
+Initial layer time: 6.8742e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00254943s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000335741s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00025566s
+MPI finalize wall time on rank 0: 0.0417923s
+Program wall time on rank 0: 0.202422s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 182976 KiB
+Max GPU allocation per rank: 50331632 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.158034s
+Host to device time: 2.6461e-05s
+Total time: 0.00481676s
+Initial layer time: 5.7303e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252828s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000344288s
+Error accumulation time: 0.00184258s
+Final error reduction GPU time: 3.5157e-05s
+Device to host time: 2.5474e-05s
+Final error reduction MPI time: 6.1809e-05s
+Cleanup wall time: 0.00026399s
+MPI finalize wall time on rank 0: 0.0399431s
+Program wall time on rank 0: 0.203249s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 182208 KiB
+Max GPU allocation per rank: 50863896 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.157711s
+Host to device time: 2.6269e-05s
+Total time: 0.00483068s
+Initial layer time: 5.8933e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252906s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000340342s
+Error accumulation time: 0.00185786s
+Final error reduction GPU time: 3.4519e-05s
+Device to host time: 2.6468e-05s
+Final error reduction MPI time: 6.0468e-05s
+Cleanup wall time: 0.000261732s
+MPI finalize wall time on rank 0: 0.0402773s
+Program wall time on rank 0: 0.203272s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 182208 KiB
+Max GPU allocation per rank: 50863896 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.165242s
+Host to device time: 2.526e-05s
+Total time: 0.00482386s
+Initial layer time: 5.7654e-05s
+Async MPI exchange start time: 0s
+Internal compute time: 0.00252278s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000341744s
+Error accumulation time: 0.00185714s
+Final error reduction GPU time: 3.4381e-05s
+Device to host time: 2.6014e-05s
+Final error reduction MPI time: 6.1469e-05s
+Cleanup wall time: 0.000260183s
+MPI finalize wall time on rank 0: 0.0423521s
+Program wall time on rank 0: 0.212868s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 50863896 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.186877s
+Host to device time: 3.2887e-05s
+Total time: 0.0677343s
+Initial layer time: 5.3508e-05s
+Async MPI exchange start time: 0.0651297s
+Internal compute time: 0.00171539s
+MPI wait after internal time: 0.000539006s
+MPI exchange window: 0.067318s
+Boundary compute time: 0.00036932s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000361389s
+MPI finalize wall time on rank 0: 0.0363386s
+Program wall time on rank 0: 0.293302s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 25752056 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.187054s
+Host to device time: 3.3004e-05s
+Total time: 0.0676718s
+Initial layer time: 5.4951e-05s
+Async MPI exchange start time: 0.065056s
+Internal compute time: 0.00170907s
+MPI wait after internal time: 0.00059122s
+MPI exchange window: 0.067253s
+Boundary compute time: 0.000372374s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000352127s
+MPI finalize wall time on rank 0: 0.0441417s
+Program wall time on rank 0: 0.300276s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 25752056 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.184959s
+Host to device time: 3.1566e-05s
+Total time: 0.0678095s
+Initial layer time: 5.1656e-05s
+Async MPI exchange start time: 0.0652014s
+Internal compute time: 0.00170047s
+MPI wait after internal time: 0.000494507s
+MPI exchange window: 0.0673914s
+Boundary compute time: 0.000371553s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00037474s
+MPI finalize wall time on rank 0: 0.0380849s
+Program wall time on rank 0: 0.293024s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 281280 KiB
+Max GPU allocation per rank: 25752056 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.182728s
+Host to device time: 2.8213e-05s
+Total time: 0.0689668s
+Initial layer time: 4.313e-05s
+Async MPI exchange start time: 0.0652389s
+Internal compute time: 0.00169734s
+MPI wait after internal time: 0.000642884s
+MPI exchange window: 0.0674283s
+Boundary compute time: 0.000372002s
+Error accumulation time: 0.00111435s
+Final error reduction GPU time: 3.0066e-05s
+Device to host time: 2.2982e-05s
+Final error reduction MPI time: 3.5947e-05s
+Cleanup wall time: 0.000370694s
+MPI finalize wall time on rank 0: 0.038353s
+Program wall time on rank 0: 0.290646s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 281088 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 26020280 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.182513s
+Host to device time: 2.7514e-05s
+Total time: 0.0688541s
+Initial layer time: 4.1819e-05s
+Async MPI exchange start time: 0.0651155s
+Internal compute time: 0.00171982s
+MPI wait after internal time: 0.000646786s
+MPI exchange window: 0.0673429s
+Boundary compute time: 0.000374606s
+Error accumulation time: 0.00111904s
+Final error reduction GPU time: 3.0541e-05s
+Device to host time: 2.3138e-05s
+Final error reduction MPI time: 3.4816e-05s
+Cleanup wall time: 0.00035229s
+MPI finalize wall time on rank 0: 0.0374908s
+Program wall time on rank 0: 0.291072s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 26020280 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.183752s
+Host to device time: 2.8594e-05s
+Total time: 0.0688884s
+Initial layer time: 4.4322e-05s
+Async MPI exchange start time: 0.0651502s
+Internal compute time: 0.00172193s
+MPI wait after internal time: 0.000601262s
+MPI exchange window: 0.0673439s
+Boundary compute time: 0.000370706s
+Error accumulation time: 0.00110467s
+Final error reduction GPU time: 3.0035e-05s
+Device to host time: 2.3143e-05s
+Final error reduction MPI time: 3.5735e-05s
+Cleanup wall time: 0.00034239s
+MPI finalize wall time on rank 0: 0.0382677s
+Program wall time on rank 0: 0.291475s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 26020280 B
+MPI GPU payload sent per rank: 5201920 B
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=256 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.155855s
+Host to device time: 3.39e-05s
+Total time: 0.019123s
+Initial layer time: 0.000327854s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0182839s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000480069s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000922269s
+MPI finalize wall time on rank 0: 0.0441409s
+Program wall time on rank 0: 0.220171s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 402653168 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=256 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.15863s
+Host to device time: 3.3836e-05s
+Total time: 0.0191197s
+Initial layer time: 0.000327505s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0182887s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000472733s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000926085s
+MPI finalize wall time on rank 0: 0.0442213s
+Program wall time on rank 0: 0.223029s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 402653168 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=256 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.158617s
+Host to device time: 3.3855e-05s
+Total time: 0.0191131s
+Initial layer time: 0.000326966s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0182867s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000468949s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000926264s
+MPI finalize wall time on rank 0: 0.0441932s
+Program wall time on rank 0: 0.222982s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 182976 KiB
+Max GPU allocation per rank: 402653168 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=256 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.158307s
+Host to device time: 2.7033e-05s
+Total time: 0.0317582s
+Initial layer time: 0.000315972s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0182785s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000476423s
+Error accumulation time: 0.0126429s
+Final error reduction GPU time: 3.5416e-05s
+Device to host time: 2.6992e-05s
+Final error reduction MPI time: 6.2265e-05s
+Cleanup wall time: 0.000937948s
+MPI finalize wall time on rank 0: 0.0417052s
+Program wall time on rank 0: 0.232903s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 406944824 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=256 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.158614s
+Host to device time: 2.7264e-05s
+Total time: 0.0317529s
+Initial layer time: 0.000314657s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0182754s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000471726s
+Error accumulation time: 0.0126472s
+Final error reduction GPU time: 3.4621e-05s
+Device to host time: 2.5721e-05s
+Final error reduction MPI time: 6.1358e-05s
+Cleanup wall time: 0.000936966s
+MPI finalize wall time on rank 0: 0.0417857s
+Program wall time on rank 0: 0.233281s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 406944824 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=256 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.162946s
+Host to device time: 2.682e-05s
+Total time: 0.0317524s
+Initial layer time: 0.000315624s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0182786s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000472558s
+Error accumulation time: 0.0126414s
+Final error reduction GPU time: 3.5092e-05s
+Device to host time: 2.6325e-05s
+Final error reduction MPI time: 6.0232e-05s
+Cleanup wall time: 0.000937632s
+MPI finalize wall time on rank 0: 0.0374587s
+Program wall time on rank 0: 0.233286s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 406944824 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=256 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.187733s
+Host to device time: 3.3544e-05s
+Total time: 0.0759486s
+Initial layer time: 0.000182916s
+Async MPI exchange start time: 0.0653221s
+Internal compute time: 0.00988279s
+MPI wait after internal time: 0.000303306s
+MPI exchange window: 0.0746825s
+Boundary compute time: 0.000530369s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000891927s
+MPI finalize wall time on rank 0: 0.037168s
+Program wall time on rank 0: 0.303544s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 281344 KiB
+Max GPU allocation per rank: 203678712 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=256 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.184668s
+Host to device time: 3.4598e-05s
+Total time: 0.0757568s
+Initial layer time: 0.000182705s
+Async MPI exchange start time: 0.0651342s
+Internal compute time: 0.00986686s
+MPI wait after internal time: 0.000272904s
+MPI exchange window: 0.074437s
+Boundary compute time: 0.000529529s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000882751s
+MPI finalize wall time on rank 0: 0.0394585s
+Program wall time on rank 0: 0.300929s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 203678712 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=256 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.183961s
+Host to device time: 3.6154e-05s
+Total time: 0.0758066s
+Initial layer time: 0.000183533s
+Async MPI exchange start time: 0.0651768s
+Internal compute time: 0.00986982s
+MPI wait after internal time: 0.000293864s
+MPI exchange window: 0.0745871s
+Boundary compute time: 0.000534956s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000892447s
+MPI finalize wall time on rank 0: 0.03981s
+Program wall time on rank 0: 0.300632s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 281216 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 203678712 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=256 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.181569s
+Host to device time: 2.7658e-05s
+Total time: 0.082278s
+Initial layer time: 0.000171344s
+Async MPI exchange start time: 0.0651744s
+Internal compute time: 0.00985202s
+MPI wait after internal time: 0.000305159s
+MPI exchange window: 0.0745044s
+Boundary compute time: 0.000524246s
+Error accumulation time: 0.00651354s
+Final error reduction GPU time: 3.6838e-05s
+Device to host time: 2.3041e-05s
+Final error reduction MPI time: 0.000196613s
+Cleanup wall time: 0.00104524s
+MPI finalize wall time on rank 0: 0.0439124s
+Program wall time on rank 0: 0.309029s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 281088 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 205832952 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=256 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.187547s
+Host to device time: 2.8537e-05s
+Total time: 0.0823568s
+Initial layer time: 0.00017089s
+Async MPI exchange start time: 0.0652688s
+Internal compute time: 0.00984553s
+MPI wait after internal time: 0.000247836s
+MPI exchange window: 0.0745297s
+Boundary compute time: 0.000530315s
+Error accumulation time: 0.00652447s
+Final error reduction GPU time: 3.7547e-05s
+Device to host time: 2.2324e-05s
+Final error reduction MPI time: 0.000201236s
+Cleanup wall time: 0.00103977s
+MPI finalize wall time on rank 0: 0.0385757s
+Program wall time on rank 0: 0.310658s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 281088 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 205832952 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=256 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.182918s
+Host to device time: 2.7608e-05s
+Total time: 0.0824812s
+Initial layer time: 0.000172531s
+Async MPI exchange start time: 0.0653692s
+Internal compute time: 0.00985536s
+MPI wait after internal time: 0.000263146s
+MPI exchange window: 0.0746874s
+Boundary compute time: 0.000530206s
+Error accumulation time: 0.00652082s
+Final error reduction GPU time: 3.7029e-05s
+Device to host time: 2.2647e-05s
+Final error reduction MPI time: 0.00019792s
+Cleanup wall time: 0.00102753s
+MPI finalize wall time on rank 0: 0.0434955s
+Program wall time on rank 0: 0.310147s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 205832952 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.155528s
+Host to device time: 3.34e-05s
+Total time: 0.0194184s
+Initial layer time: 0.000328501s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0185841s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000474657s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000925352s
+MPI finalize wall time on rank 0: 0.0437553s
+Program wall time on rank 0: 0.219758s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 402653168 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.159087s
+Host to device time: 3.2529e-05s
+Total time: 0.0194098s
+Initial layer time: 0.000328038s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0185794s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00047139s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000923538s
+MPI finalize wall time on rank 0: 0.0438788s
+Program wall time on rank 0: 0.223426s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 402653168 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.158564s
+Host to device time: 3.2721e-05s
+Total time: 0.0194116s
+Initial layer time: 0.000325211s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0185924s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000463927s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000924826s
+MPI finalize wall time on rank 0: 0.0441169s
+Program wall time on rank 0: 0.223146s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 402653168 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.153581s
+Host to device time: 2.6272e-05s
+Total time: 0.0320497s
+Initial layer time: 0.000314793s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0185671s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000481064s
+Error accumulation time: 0.0126417s
+Final error reduction GPU time: 3.5078e-05s
+Device to host time: 2.8576e-05s
+Final error reduction MPI time: 6.2711e-05s
+Cleanup wall time: 0.000940925s
+MPI finalize wall time on rank 0: 0.0415436s
+Program wall time on rank 0: 0.228311s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 182208 KiB
+Max GPU allocation per rank: 406944824 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.151825s
+Host to device time: 2.684e-05s
+Total time: 0.032053s
+Initial layer time: 0.000316166s
+Async MPI exchange start time: 0s
+Internal compute time: 0.0185648s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000480007s
+Error accumulation time: 0.0126469s
+Final error reduction GPU time: 3.4689e-05s
+Device to host time: 2.5289e-05s
+Final error reduction MPI time: 6.0959e-05s
+Cleanup wall time: 0.00093914s
+MPI finalize wall time on rank 0: 0.0412352s
+Program wall time on rank 0: 0.226245s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 406944824 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.158514s
+Host to device time: 2.6978e-05s
+Total time: 0.0320364s
+Initial layer time: 0.000314054s
+Async MPI exchange start time: 0s
+Internal compute time: 0.018561s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.000469656s
+Error accumulation time: 0.0126468s
+Final error reduction GPU time: 3.4736e-05s
+Device to host time: 2.4914e-05s
+Final error reduction MPI time: 6.2336e-05s
+Cleanup wall time: 0.000939937s
+MPI finalize wall time on rank 0: 0.041532s
+Program wall time on rank 0: 0.233214s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 406944824 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.187876s
+Host to device time: 3.3839e-05s
+Total time: 0.0760042s
+Initial layer time: 0.000184186s
+Async MPI exchange start time: 0.0652908s
+Internal compute time: 0.00993638s
+MPI wait after internal time: 0.000228177s
+MPI exchange window: 0.0746276s
+Boundary compute time: 0.000532052s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000893802s
+MPI finalize wall time on rank 0: 0.0375829s
+Program wall time on rank 0: 0.302517s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 281280 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 203678712 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.181678s
+Host to device time: 3.5881e-05s
+Total time: 0.0758814s
+Initial layer time: 0.000182719s
+Async MPI exchange start time: 0.0651878s
+Internal compute time: 0.00995538s
+MPI wait after internal time: 0.000214741s
+MPI exchange window: 0.0745857s
+Boundary compute time: 0.000526391s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00088476s
+MPI finalize wall time on rank 0: 0.0388189s
+Program wall time on rank 0: 0.299293s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 203678712 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.186879s
+Host to device time: 3.5204e-05s
+Total time: 0.0757025s
+Initial layer time: 0.000183644s
+Async MPI exchange start time: 0.0649921s
+Internal compute time: 0.00995906s
+MPI wait after internal time: 0.000283191s
+MPI exchange window: 0.0744477s
+Boundary compute time: 0.000532622s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000891084s
+MPI finalize wall time on rank 0: 0.0357123s
+Program wall time on rank 0: 0.300245s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 281216 KiB
+Max GPU allocation per rank: 203678712 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.181636s
+Host to device time: 2.7861e-05s
+Total time: 0.0824306s
+Initial layer time: 0.00017167s
+Async MPI exchange start time: 0.0652354s
+Internal compute time: 0.00993114s
+MPI wait after internal time: 0.000271398s
+MPI exchange window: 0.0745903s
+Boundary compute time: 0.000532993s
+Error accumulation time: 0.00652155s
+Final error reduction GPU time: 3.7043e-05s
+Device to host time: 2.248e-05s
+Final error reduction MPI time: 0.000200435s
+Cleanup wall time: 0.00103653s
+MPI finalize wall time on rank 0: 0.0438224s
+Program wall time on rank 0: 0.309146s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 281088 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 281280 KiB
+Max GPU allocation per rank: 205832952 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.183729s
+Host to device time: 2.8728e-05s
+Total time: 0.0823748s
+Initial layer time: 0.000170996s
+Async MPI exchange start time: 0.0651487s
+Internal compute time: 0.00993858s
+MPI wait after internal time: 0.000245533s
+MPI exchange window: 0.0744848s
+Boundary compute time: 0.000540904s
+Error accumulation time: 0.00652063s
+Final error reduction GPU time: 3.7556e-05s
+Device to host time: 2.2918e-05s
+Final error reduction MPI time: 0.000200701s
+Cleanup wall time: 0.00103203s
+MPI finalize wall time on rank 0: 0.042744s
+Program wall time on rank 0: 0.310105s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 281088 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 205832952 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.181956s
+Host to device time: 2.6609e-05s
+Total time: 0.0824367s
+Initial layer time: 0.000171896s
+Async MPI exchange start time: 0.0652636s
+Internal compute time: 0.00993851s
+MPI wait after internal time: 0.000214967s
+MPI exchange window: 0.0746157s
+Boundary compute time: 0.000534023s
+Error accumulation time: 0.00651824s
+Final error reduction GPU time: 3.7195e-05s
+Device to host time: 2.3207e-05s
+Final error reduction MPI time: 0.000200328s
+Cleanup wall time: 0.00102369s
+MPI finalize wall time on rank 0: 0.0432451s
+Program wall time on rank 0: 0.310525s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 281152 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 281152 KiB
+Max GPU allocation per rank: 205832952 B
+MPI GPU payload sent per rank: 20889600 B
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=512 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.161971s
+Host to device time: 3.4912e-05s
+Total time: 0.206466s
+Initial layer time: 0.0023971s
+Async MPI exchange start time: 0s
+Internal compute time: 0.202921s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111638s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00624553s
+MPI finalize wall time on rank 0: 0.0357573s
+Program wall time on rank 0: 0.410571s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 182976 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=512 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.157571s
+Host to device time: 3.4645e-05s
+Total time: 0.206574s
+Initial layer time: 0.00215946s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203267s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111682s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00623939s
+MPI finalize wall time on rank 0: 0.0362109s
+Program wall time on rank 0: 0.406729s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 182976 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=512 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.160984s
+Host to device time: 3.3907e-05s
+Total time: 0.206556s
+Initial layer time: 0.00215873s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203255s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.0011115s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00623994s
+MPI finalize wall time on rank 0: 0.0362103s
+Program wall time on rank 0: 0.410121s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 182208 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=512 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.160968s
+Host to device time: 2.7836e-05s
+Total time: 0.295709s
+Initial layer time: 0.0021473s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203237s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111587s
+Error accumulation time: 0.0891626s
+Final error reduction GPU time: 9.174e-05s
+Device to host time: 2.8639e-05s
+Final error reduction MPI time: 6.1125e-05s
+Cleanup wall time: 0.00631065s
+MPI finalize wall time on rank 0: 0.0365743s
+Program wall time on rank 0: 0.499815s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 182976 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=512 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.160708s
+Host to device time: 2.792e-05s
+Total time: 0.295717s
+Initial layer time: 0.00214667s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203257s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111578s
+Error accumulation time: 0.0891522s
+Final error reduction GPU time: 9.1777e-05s
+Device to host time: 2.7618e-05s
+Final error reduction MPI time: 6.2004e-05s
+Cleanup wall time: 0.0063187s
+MPI finalize wall time on rank 0: 0.0370524s
+Program wall time on rank 0: 0.500048s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=512 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.16099s
+Host to device time: 2.6883e-05s
+Total time: 0.295755s
+Initial layer time: 0.00214643s
+Async MPI exchange start time: 0s
+Internal compute time: 0.20326s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00110718s
+Error accumulation time: 0.0891955s
+Final error reduction GPU time: 9.0718e-05s
+Device to host time: 2.823e-05s
+Final error reduction MPI time: 6.1666e-05s
+Cleanup wall time: 0.00630888s
+MPI finalize wall time on rank 0: 0.0365267s
+Program wall time on rank 0: 0.499833s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=512 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.191895s
+Host to device time: 3.8449e-05s
+Total time: 0.16991s
+Initial layer time: 0.00123766s
+Async MPI exchange start time: 0.0653001s
+Internal compute time: 0.10235s
+MPI wait after internal time: 0s
+MPI exchange window: 0.116984s
+Boundary compute time: 0.0011356s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00351398s
+MPI finalize wall time on rank 0: 0.0441368s
+Program wall time on rank 0: 0.409646s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 282688 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 282560 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=512 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.192506s
+Host to device time: 3.7654e-05s
+Total time: 0.1697s
+Initial layer time: 0.00111264s
+Async MPI exchange start time: 0.065136s
+Internal compute time: 0.102332s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121089s
+Boundary compute time: 0.00112294s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00324756s
+MPI finalize wall time on rank 0: 0.0390359s
+Program wall time on rank 0: 0.404669s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 282752 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=512 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.184922s
+Host to device time: 3.6201e-05s
+Total time: 0.169643s
+Initial layer time: 0.00109835s
+Async MPI exchange start time: 0.0650672s
+Internal compute time: 0.102321s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121701s
+Boundary compute time: 0.00113229s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00325384s
+MPI finalize wall time on rank 0: 0.039318s
+Program wall time on rank 0: 0.39912s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 282496 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 282752 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=512 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.185195s
+Host to device time: 2.8608e-05s
+Total time: 0.214489s
+Initial layer time: 0.001089s
+Async MPI exchange start time: 0.0650236s
+Internal compute time: 0.102318s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121697s
+Boundary compute time: 0.00112956s
+Error accumulation time: 0.0449265s
+Final error reduction GPU time: 6.2812e-05s
+Device to host time: 2.5004e-05s
+Final error reduction MPI time: 3.6918e-05s
+Cleanup wall time: 0.0032727s
+MPI finalize wall time on rank 0: 0.0441025s
+Program wall time on rank 0: 0.449019s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=512 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.187629s
+Host to device time: 3e-05s
+Total time: 0.214525s
+Initial layer time: 0.00109129s
+Async MPI exchange start time: 0.0650666s
+Internal compute time: 0.102318s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121961s
+Boundary compute time: 0.0011277s
+Error accumulation time: 0.044936s
+Final error reduction GPU time: 6.2826e-05s
+Device to host time: 2.3986e-05s
+Final error reduction MPI time: 3.6471e-05s
+Cleanup wall time: 0.00329119s
+MPI finalize wall time on rank 0: 0.043365s
+Program wall time on rank 0: 0.449063s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 282560 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 282432 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=512 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.185035s
+Host to device time: 2.8481e-05s
+Total time: 0.214689s
+Initial layer time: 0.00109001s
+Async MPI exchange start time: 0.0652386s
+Internal compute time: 0.102332s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121481s
+Boundary compute time: 0.00112s
+Error accumulation time: 0.0449331s
+Final error reduction GPU time: 6.2658e-05s
+Device to host time: 2.4546e-05s
+Final error reduction MPI time: 3.9618e-05s
+Cleanup wall time: 0.00327757s
+MPI finalize wall time on rank 0: 0.0436324s
+Program wall time on rank 0: 0.448743s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 282496 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.159767s
+Host to device time: 3.3726e-05s
+Total time: 0.20653s
+Initial layer time: 0.00215756s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203225s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111632s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00624174s
+MPI finalize wall time on rank 0: 0.0359767s
+Program wall time on rank 0: 0.408645s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.160429s
+Host to device time: 3.2869e-05s
+Total time: 0.206563s
+Initial layer time: 0.00215768s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203263s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.0011112s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00623648s
+MPI finalize wall time on rank 0: 0.0362489s
+Program wall time on rank 0: 0.409609s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.159384s
+Host to device time: 3.2902e-05s
+Total time: 0.206589s
+Initial layer time: 0.00215868s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203287s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111337s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0062374s
+MPI finalize wall time on rank 0: 0.0363387s
+Program wall time on rank 0: 0.408676s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.212245s
+Host to device time: 2.816e-05s
+Total time: 0.295762s
+Initial layer time: 0.0021482s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203228s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111462s
+Error accumulation time: 0.089226s
+Final error reduction GPU time: 9.107e-05s
+Device to host time: 2.9293e-05s
+Final error reduction MPI time: 6.1531e-05s
+Cleanup wall time: 0.00631145s
+MPI finalize wall time on rank 0: 0.0347749s
+Program wall time on rank 0: 0.549346s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.15897s
+Host to device time: 2.7162e-05s
+Total time: 0.295688s
+Initial layer time: 0.00214699s
+Async MPI exchange start time: 0s
+Internal compute time: 0.203241s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00110943s
+Error accumulation time: 0.0891443s
+Final error reduction GPU time: 9.1334e-05s
+Device to host time: 2.7213e-05s
+Final error reduction MPI time: 6.2939e-05s
+Cleanup wall time: 0.00631498s
+MPI finalize wall time on rank 0: 0.0356494s
+Program wall time on rank 0: 0.496874s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.159648s
+Host to device time: 2.8233e-05s
+Total time: 0.295712s
+Initial layer time: 0.00214749s
+Async MPI exchange start time: 0s
+Internal compute time: 0.20322s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00111012s
+Error accumulation time: 0.0891888s
+Final error reduction GPU time: 9.3094e-05s
+Device to host time: 2.7461e-05s
+Final error reduction MPI time: 6.2044e-05s
+Cleanup wall time: 0.00630919s
+MPI finalize wall time on rank 0: 0.0366672s
+Program wall time on rank 0: 0.498591s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.185632s
+Host to device time: 3.6418e-05s
+Total time: 0.169774s
+Initial layer time: 0.00109985s
+Async MPI exchange start time: 0.0652016s
+Internal compute time: 0.10231s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121483s
+Boundary compute time: 0.00113414s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.003253s
+MPI finalize wall time on rank 0: 0.0387552s
+Program wall time on rank 0: 0.399411s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.186887s
+Host to device time: 3.7513e-05s
+Total time: 0.169766s
+Initial layer time: 0.0010992s
+Async MPI exchange start time: 0.0652084s
+Internal compute time: 0.102306s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121663s
+Boundary compute time: 0.00112805s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00324793s
+MPI finalize wall time on rank 0: 0.03771s
+Program wall time on rank 0: 0.399609s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 282560 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.187461s
+Host to device time: 4.0029e-05s
+Total time: 0.169719s
+Initial layer time: 0.00110221s
+Async MPI exchange start time: 0.0651394s
+Internal compute time: 0.102352s
+MPI wait after internal time: 0s
+MPI exchange window: 0.122661s
+Boundary compute time: 0.00112632s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00325155s
+MPI finalize wall time on rank 0: 0.0382767s
+Program wall time on rank 0: 0.398888s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 282432 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 282816 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.194387s
+Host to device time: 3.0896e-05s
+Total time: 0.214715s
+Initial layer time: 0.00109212s
+Async MPI exchange start time: 0.0652591s
+Internal compute time: 0.102295s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121765s
+Boundary compute time: 0.00112889s
+Error accumulation time: 0.0449451s
+Final error reduction GPU time: 6.3326e-05s
+Device to host time: 2.2965e-05s
+Final error reduction MPI time: 3.7107e-05s
+Cleanup wall time: 0.00328728s
+MPI finalize wall time on rank 0: 0.0434669s
+Program wall time on rank 0: 0.456117s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 282432 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 282432 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.184795s
+Host to device time: 2.9293e-05s
+Total time: 0.21445s
+Initial layer time: 0.00108898s
+Async MPI exchange start time: 0.0650076s
+Internal compute time: 0.102286s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121874s
+Boundary compute time: 0.00112989s
+Error accumulation time: 0.0449392s
+Final error reduction GPU time: 6.341e-05s
+Device to host time: 2.4596e-05s
+Final error reduction MPI time: 3.6898e-05s
+Cleanup wall time: 0.00328384s
+MPI finalize wall time on rank 0: 0.0443032s
+Program wall time on rank 0: 0.448902s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 282624 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.186525s
+Host to device time: 2.8363e-05s
+Total time: 0.214426s
+Initial layer time: 0.00109227s
+Async MPI exchange start time: 0.0649901s
+Internal compute time: 0.102297s
+MPI wait after internal time: 0s
+MPI exchange window: 0.121343s
+Boundary compute time: 0.00112128s
+Error accumulation time: 0.0449408s
+Final error reduction GPU time: 6.2798e-05s
+Device to host time: 2.5572e-05s
+Final error reduction MPI time: 3.7002e-05s
+Cleanup wall time: 0.00328935s
+MPI finalize wall time on rank 0: 0.0440907s
+Program wall time on rank 0: 0.448598s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 282496 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 282496 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI GPU payload sent per rank: 83722240 B
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=864 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.183189s
+Host to device time: 3.4707e-05s
+Total time: 0.991547s
+Initial layer time: 0.0102666s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978633s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00261605s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0294209s
+MPI finalize wall time on rank 0: 0.0440547s
+Program wall time on rank 0: 1.24835s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=864 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.206447s
+Host to device time: 3.4895e-05s
+Total time: 0.991578s
+Initial layer time: 0.0102653s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978661s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00262038s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0294199s
+MPI finalize wall time on rank 0: 0.035829s
+Program wall time on rank 0: 1.26341s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=864 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.206593s
+Host to device time: 3.436e-05s
+Total time: 0.991586s
+Initial layer time: 0.0102626s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978671s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00262026s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0294216s
+MPI finalize wall time on rank 0: 0.0354328s
+Program wall time on rank 0: 1.26317s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=864 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.206781s
+Host to device time: 2.8252e-05s
+Total time: 1.41928s
+Initial layer time: 0.0102528s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978552s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00261337s
+Error accumulation time: 0.427815s
+Final error reduction GPU time: 0.000345992s
+Device to host time: 3.5057e-05s
+Final error reduction MPI time: 7.5228e-05s
+Cleanup wall time: 0.0296934s
+MPI finalize wall time on rank 0: 0.0370175s
+Program wall time on rank 0: 1.6933s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=864 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.205611s
+Host to device time: 2.8568e-05s
+Total time: 1.41928s
+Initial layer time: 0.0102514s
+Async MPI exchange start time: 0s
+Internal compute time: 0.97855s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00262075s
+Error accumulation time: 0.42781s
+Final error reduction GPU time: 0.000346885s
+Device to host time: 3.6656e-05s
+Final error reduction MPI time: 7.7924e-05s
+Cleanup wall time: 0.0297035s
+MPI finalize wall time on rank 0: 0.0373454s
+Program wall time on rank 0: 1.69247s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=864 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.206626s
+Host to device time: 2.8211e-05s
+Total time: 1.41931s
+Initial layer time: 0.0102514s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978561s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.0026222s
+Error accumulation time: 0.427826s
+Final error reduction GPU time: 0.000347559s
+Device to host time: 4.7006e-05s
+Final error reduction MPI time: 7.7098e-05s
+Cleanup wall time: 0.0297025s
+MPI finalize wall time on rank 0: 0.037021s
+Program wall time on rank 0: 1.6932s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=864 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.232878s
+Host to device time: 3.8277e-05s
+Total time: 0.562436s
+Initial layer time: 0.00517229s
+Async MPI exchange start time: 0.0652012s
+Internal compute time: 0.48944s
+MPI wait after internal time: 0s
+MPI exchange window: 0.249633s
+Boundary compute time: 0.00261599s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0175167s
+MPI finalize wall time on rank 0: 0.0391831s
+Program wall time on rank 0: 0.852201s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 282496 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 282752 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=864 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.21903s
+Host to device time: 3.7467e-05s
+Total time: 0.562333s
+Initial layer time: 0.00516718s
+Async MPI exchange start time: 0.0650915s
+Internal compute time: 0.489437s
+MPI wait after internal time: 0s
+MPI exchange window: 0.247717s
+Boundary compute time: 0.00261199s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0174874s
+MPI finalize wall time on rank 0: 0.0404025s
+Program wall time on rank 0: 0.841174s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 282688 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 282560 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=864 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.230784s
+Host to device time: 3.7977e-05s
+Total time: 0.562497s
+Initial layer time: 0.00517229s
+Async MPI exchange start time: 0.0652528s
+Internal compute time: 0.489454s
+MPI wait after internal time: 0s
+MPI exchange window: 0.249995s
+Boundary compute time: 0.00261623s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0174791s
+MPI finalize wall time on rank 0: 0.0392637s
+Program wall time on rank 0: 0.85021s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 282560 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=864 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.220003s
+Host to device time: 2.984e-05s
+Total time: 0.776789s
+Initial layer time: 0.00515861s
+Async MPI exchange start time: 0.0651153s
+Internal compute time: 0.489441s
+MPI wait after internal time: 0s
+MPI exchange window: 0.240942s
+Boundary compute time: 0.00261727s
+Error accumulation time: 0.215489s
+Final error reduction GPU time: 0.000188451s
+Device to host time: 2.485e-05s
+Final error reduction MPI time: 3.5511e-05s
+Cleanup wall time: 0.018913s
+MPI finalize wall time on rank 0: 0.0433703s
+Program wall time on rank 0: 1.06128s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 282496 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=864 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.223425s
+Host to device time: 3.3155e-05s
+Total time: 0.776462s
+Initial layer time: 0.00516337s
+Async MPI exchange start time: 0.0648073s
+Internal compute time: 0.489467s
+MPI wait after internal time: 0s
+MPI exchange window: 0.242886s
+Boundary compute time: 0.00261134s
+Error accumulation time: 0.215182s
+Final error reduction GPU time: 0.000188527s
+Device to host time: 2.4756e-05s
+Final error reduction MPI time: 3.5833e-05s
+Cleanup wall time: 0.0185228s
+MPI finalize wall time on rank 0: 0.0431751s
+Program wall time on rank 0: 1.06198s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 282368 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 282624 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=864 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.228132s
+Host to device time: 2.9963e-05s
+Total time: 0.776685s
+Initial layer time: 0.00516055s
+Async MPI exchange start time: 0.0650464s
+Internal compute time: 0.489395s
+MPI wait after internal time: 0s
+MPI exchange window: 0.242809s
+Boundary compute time: 0.0026174s
+Error accumulation time: 0.21517s
+Final error reduction GPU time: 0.000188144s
+Device to host time: 2.5285e-05s
+Final error reduction MPI time: 3.6941e-05s
+Cleanup wall time: 0.01853s
+MPI finalize wall time on rank 0: 0.0438384s
+Program wall time on rank 0: 1.0694s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 282368 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 282496 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.192476s
+Host to device time: 3.4597e-05s
+Total time: 0.991919s
+Initial layer time: 0.0102639s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978655s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00296796s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0294296s
+MPI finalize wall time on rank 0: 0.0346454s
+Program wall time on rank 0: 1.24861s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.205749s
+Host to device time: 3.3584e-05s
+Total time: 0.991543s
+Initial layer time: 0.0102644s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978628s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00261931s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.029407s
+MPI finalize wall time on rank 0: 0.0364577s
+Program wall time on rank 0: 1.26329s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.20537s
+Host to device time: 3.6166e-05s
+Total time: 0.991582s
+Initial layer time: 0.0102639s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978668s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00261905s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0339327s
+MPI finalize wall time on rank 0: 0.0419495s
+Program wall time on rank 0: 1.27297s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.20624s
+Host to device time: 2.7969e-05s
+Total time: 1.41933s
+Initial layer time: 0.0102523s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978582s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00262167s
+Error accumulation time: 0.427823s
+Final error reduction GPU time: 0.000347183s
+Device to host time: 3.6537e-05s
+Final error reduction MPI time: 7.6365e-05s
+Cleanup wall time: 0.0296967s
+MPI finalize wall time on rank 0: 0.037399s
+Program wall time on rank 0: 1.69319s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.205613s
+Host to device time: 2.9819e-05s
+Total time: 1.41925s
+Initial layer time: 0.0102526s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978532s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00261454s
+Error accumulation time: 0.427804s
+Final error reduction GPU time: 0.000349816s
+Device to host time: 4.1664e-05s
+Final error reduction MPI time: 7.6416e-05s
+Cleanup wall time: 0.0296978s
+MPI finalize wall time on rank 0: 0.0373288s
+Program wall time on rank 0: 1.69243s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 182336 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.206419s
+Host to device time: 2.7782e-05s
+Total time: 1.4193s
+Initial layer time: 0.0102512s
+Async MPI exchange start time: 0s
+Internal compute time: 0.978568s
+MPI wait after internal time: 0s
+MPI exchange window: 0s
+Boundary compute time: 0.00262287s
+Error accumulation time: 0.427805s
+Final error reduction GPU time: 0.000347152s
+Device to host time: 3.5275e-05s
+Final error reduction MPI time: 7.6689e-05s
+Cleanup wall time: 0.0296966s
+MPI finalize wall time on rank 0: 0.0368946s
+Program wall time on rank 0: 1.69284s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 182272 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI GPU payload sent per rank: 0 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.243636s
+Host to device time: 3.8015e-05s
+Total time: 0.562153s
+Initial layer time: 0.00517431s
+Async MPI exchange start time: 0.0649422s
+Internal compute time: 0.489426s
+MPI wait after internal time: 0s
+MPI exchange window: 0.251021s
+Boundary compute time: 0.00260779s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0175608s
+MPI finalize wall time on rank 0: 0.0398351s
+Program wall time on rank 0: 0.863371s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.22224s
+Host to device time: 3.6963e-05s
+Total time: 0.562398s
+Initial layer time: 0.0051689s
+Async MPI exchange start time: 0.0652086s
+Internal compute time: 0.489394s
+MPI wait after internal time: 0s
+MPI exchange window: 0.24769s
+Boundary compute time: 0.00260492s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0175653s
+MPI finalize wall time on rank 0: 0.0378599s
+Program wall time on rank 0: 0.842s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 282496 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 282560 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.222259s
+Host to device time: 3.8461e-05s
+Total time: 0.562245s
+Initial layer time: 0.00516773s
+Async MPI exchange start time: 0.0650331s
+Internal compute time: 0.489402s
+MPI wait after internal time: 0s
+MPI exchange window: 0.249897s
+Boundary compute time: 0.00261882s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0175114s
+MPI finalize wall time on rank 0: 0.0371584s
+Program wall time on rank 0: 0.841101s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.220489s
+Host to device time: 2.9574e-05s
+Total time: 0.77668s
+Initial layer time: 0.00515894s
+Async MPI exchange start time: 0.0649937s
+Internal compute time: 0.489429s
+MPI wait after internal time: 0s
+MPI exchange window: 0.24519s
+Boundary compute time: 0.00261234s
+Error accumulation time: 0.214858s
+Final error reduction GPU time: 0.000188436s
+Device to host time: 2.6318e-05s
+Final error reduction MPI time: 3.6176e-05s
+Cleanup wall time: 0.0183322s
+MPI finalize wall time on rank 0: 0.0436768s
+Program wall time on rank 0: 1.06148s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 282368 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 282624 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.220039s
+Host to device time: 2.9304e-05s
+Total time: 0.776637s
+Initial layer time: 0.0051573s
+Async MPI exchange start time: 0.0650024s
+Internal compute time: 0.489407s
+MPI wait after internal time: 0s
+MPI exchange window: 0.242126s
+Boundary compute time: 0.00261944s
+Error accumulation time: 0.215056s
+Final error reduction GPU time: 0.000189516s
+Device to host time: 3.0609e-05s
+Final error reduction MPI time: 3.5599e-05s
+Cleanup wall time: 0.0184777s
+MPI finalize wall time on rank 0: 0.0434724s
+Program wall time on rank 0: 1.06079s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 282432 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.222836s
+Host to device time: 3.4632e-05s
+Total time: 0.776993s
+Initial layer time: 0.00516341s
+Async MPI exchange start time: 0.0653403s
+Internal compute time: 0.489395s
+MPI wait after internal time: 0s
+MPI exchange window: 0.245798s
+Boundary compute time: 0.00261673s
+Error accumulation time: 0.214942s
+Final error reduction GPU time: 0.000188808s
+Device to host time: 2.4927e-05s
+Final error reduction MPI time: 3.5166e-05s
+Cleanup wall time: 0.0183229s
+MPI finalize wall time on rank 0: 0.0423118s
+Program wall time on rank 0: 1.06086s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 282624 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI GPU payload sent per rank: 238602240 B
+DONE main-cuda N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=1088 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.250998s
+Host to device time: 3.9201e-05s
+Total time: 1.06173s
+Initial layer time: 0.0102959s
+Async MPI exchange start time: 0.065015s
+Internal compute time: 0.982437s
+MPI wait after internal time: 0s
+MPI exchange window: 0.393331s
+Boundary compute time: 0.00398234s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0358779s
+MPI finalize wall time on rank 0: 0.0418784s
+Program wall time on rank 0: 1.39121s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 282944 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 282880 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=1088 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.276959s
+Host to device time: 3.7399e-05s
+Total time: 1.06194s
+Initial layer time: 0.0102945s
+Async MPI exchange start time: 0.0652239s
+Internal compute time: 0.982425s
+MPI wait after internal time: 0s
+MPI exchange window: 0.393913s
+Boundary compute time: 0.00399539s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0358579s
+MPI finalize wall time on rank 0: 0.035095s
+Program wall time on rank 0: 1.41059s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 282752 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 282880 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=1088 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.27797s
+Host to device time: 3.6651e-05s
+Total time: 1.06198s
+Initial layer time: 0.0102932s
+Async MPI exchange start time: 0.0652733s
+Internal compute time: 0.982409s
+MPI wait after internal time: 0s
+MPI exchange window: 0.393599s
+Boundary compute time: 0.00399757s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0358974s
+MPI finalize wall time on rank 0: 0.0417606s
+Program wall time on rank 0: 1.41955s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 282944 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 282688 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=1088 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: True
+Precision: Double
+Max error: 9.464998e-09
+Setup wall time: 0.278222s
+Host to device time: 3.0509e-05s
+Total time: 1.48981s
+Initial layer time: 0.0102862s
+Async MPI exchange start time: 0.0652813s
+Internal compute time: 0.982372s
+MPI wait after internal time: 0s
+MPI exchange window: 0.383733s
+Boundary compute time: 0.00396432s
+Error accumulation time: 0.429006s
+Final error reduction GPU time: 0.000349142s
+Device to host time: 3.1203e-05s
+Final error reduction MPI time: 4.9338e-05s
+Cleanup wall time: 0.0375408s
+MPI finalize wall time on rank 0: 0.0440236s
+Program wall time on rank 0: 1.85073s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 282688 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 283008 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=1088 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: True
+Precision: Double
+Max error: 9.464998e-09
+Setup wall time: 0.277394s
+Host to device time: 3.0555e-05s
+Total time: 1.48981s
+Initial layer time: 0.010286s
+Async MPI exchange start time: 0.0651464s
+Internal compute time: 0.982455s
+MPI wait after internal time: 0s
+MPI exchange window: 0.386597s
+Boundary compute time: 0.00398669s
+Error accumulation time: 0.429054s
+Final error reduction GPU time: 0.000348402s
+Device to host time: 2.8701e-05s
+Final error reduction MPI time: 5.0482e-05s
+Cleanup wall time: 0.0374182s
+MPI finalize wall time on rank 0: 0.0432863s
+Program wall time on rank 0: 1.85025s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 283008 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 282944 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=1088 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: True
+Precision: Double
+Max error: 9.464998e-09
+Setup wall time: 0.279191s
+Host to device time: 3.0741e-05s
+Total time: 1.48966s
+Initial layer time: 0.0102853s
+Async MPI exchange start time: 0.0650843s
+Internal compute time: 0.982427s
+MPI wait after internal time: 0s
+MPI exchange window: 0.381143s
+Boundary compute time: 0.00396261s
+Error accumulation time: 0.42901s
+Final error reduction GPU time: 0.000349771s
+Device to host time: 2.8035e-05s
+Final error reduction MPI time: 5.1414e-05s
+Cleanup wall time: 0.0375025s
+MPI finalize wall time on rank 0: 0.0434648s
+Program wall time on rank 0: 1.85096s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 282752 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 282944 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.279781s
+Host to device time: 3.6875e-05s
+Total time: 1.06172s
+Initial layer time: 0.0102966s
+Async MPI exchange start time: 0.0649713s
+Internal compute time: 0.982447s
+MPI wait after internal time: 0s
+MPI exchange window: 0.395131s
+Boundary compute time: 0.00399529s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0357553s
+MPI finalize wall time on rank 0: 0.0411867s
+Program wall time on rank 0: 1.4204s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 282880 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 282944 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.279942s
+Host to device time: 3.9359e-05s
+Total time: 1.06174s
+Initial layer time: 0.0102951s
+Async MPI exchange start time: 0.0650915s
+Internal compute time: 0.982359s
+MPI wait after internal time: 0s
+MPI exchange window: 0.391548s
+Boundary compute time: 0.00399541s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0358908s
+MPI finalize wall time on rank 0: 0.0424896s
+Program wall time on rank 0: 1.42079s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 282880 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 282944 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.279271s
+Host to device time: 3.7959e-05s
+Total time: 1.06217s
+Initial layer time: 0.010294s
+Async MPI exchange start time: 0.0654713s
+Internal compute time: 0.982398s
+MPI wait after internal time: 0s
+MPI exchange window: 0.39348s
+Boundary compute time: 0.00399611s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0358244s
+MPI finalize wall time on rank 0: 0.0426343s
+Program wall time on rank 0: 1.42062s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 282880 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 282944 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 3.630767e-09
+Setup wall time: 0.306553s
+Host to device time: 3.209e-05s
+Total time: 1.48978s
+Initial layer time: 0.0102898s
+Async MPI exchange start time: 0.0651532s
+Internal compute time: 0.982456s
+MPI wait after internal time: 0s
+MPI exchange window: 0.385514s
+Boundary compute time: 0.00398998s
+Error accumulation time: 0.429396s
+Final error reduction GPU time: 0.000350784s
+Device to host time: 2.8768e-05s
+Final error reduction MPI time: 5.3207e-05s
+Cleanup wall time: 0.211962s
+MPI finalize wall time on rank 0: 0.0383899s
+Program wall time on rank 0: 2.04903s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 282944 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 283008 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 3.630767e-09
+Setup wall time: 0.265802s
+Host to device time: 3.4555e-05s
+Total time: 1.48954s
+Initial layer time: 0.010297s
+Async MPI exchange start time: 0.0650286s
+Internal compute time: 0.98232s
+MPI wait after internal time: 0s
+MPI exchange window: 0.382815s
+Boundary compute time: 0.00396852s
+Error accumulation time: 0.429417s
+Final error reduction GPU time: 0.000348361s
+Device to host time: 2.9283e-05s
+Final error reduction MPI time: 5.1572e-05s
+Cleanup wall time: 0.0379956s
+MPI finalize wall time on rank 0: 0.0367399s
+Program wall time on rank 0: 1.83066s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 282944 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 282944 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 3.630767e-09
+Setup wall time: 0.280487s
+Host to device time: 3.0598e-05s
+Total time: 1.48999s
+Initial layer time: 0.010296s
+Async MPI exchange start time: 0.0654451s
+Internal compute time: 0.982352s
+MPI wait after internal time: 0s
+MPI exchange window: 0.379744s
+Boundary compute time: 0.00398799s
+Error accumulation time: 0.429421s
+Final error reduction GPU time: 0.000349257s
+Device to host time: 2.6061e-05s
+Final error reduction MPI time: 5.1809e-05s
+Cleanup wall time: 0.0379781s
+MPI finalize wall time on rank 0: 0.0394004s
+Program wall time on rank 0: 1.85023s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 282944 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 283008 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI GPU payload sent per rank: 378449920 B
+DONE main-cuda N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+
+PS:
+
+Read file <cuda-sweep-1654322.err> for stderr output of this job.
+

@@ -30,6 +30,9 @@ inline double u_analytical_t_comp(double t) {
   return std::cos(a_t() * t + 4 * pi);
 }
 
+#ifdef __CUDACC__
+__host__ __device__
+#endif
 inline double laplacian(double center, double x_prev, double x_next,
                         double y_prev, double y_next, double z_prev, double z_next,
                         double h) {
@@ -40,6 +43,9 @@ inline double laplacian(double center, double x_prev, double x_next,
        + (z_prev - twice_center + z_next) / h2;
 }
 
+#ifdef __CUDACC__
+__host__ __device__
+#endif
 inline double next_value(int iter, double current, double previous, double lap) {
   if (iter == 1) {
     return current + tau2 / 2.0 * lap;
