@@ -13,10 +13,10 @@ cd "${LS_SUBCWD:-$PWD}"
 module load OpenMPI/4.0.0
 ulimit -s 10240
 
-mpi_args=(--mca pml ob1 --mca btl self,smcuda --mca btl_smcuda_use_cuda_ipc 0)
-for grid in 128 256 512 864 1088; do
+mpi_args=(--mca pml ob1 --mca btl self,vader --mca mpi_cuda_support 0)
+for grid in 128 256 512 768 1024; do
   ranks_for_grid=(1 2)
-  if (( grid == 1088 )); then
+  if (( grid == 1024 )); then
     ranks_for_grid=(2)
   fi
   for length in 1 3.141592653589793; do

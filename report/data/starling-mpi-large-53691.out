@@ -1,0 +1,720 @@
+
+START main-mpi N=768 L=1 ranks=48 check_error=0 repeat=1
+Process grid: 4x4x3
+Rank 0: block 192x192x256, index ranges: [0, 191]x[0, 191]x[0, 255]
+Rank 1: block 192x192x256, index ranges: [0, 191]x[0, 191]x[256, 511]
+Rank 4: block 192x192x256, index ranges: [0, 191]x[192, 383]x[256, 511]
+Rank 7: block 192x192x256, index ranges: [0, 191]x[384, 575]x[256, 511]
+Rank 9: block 192x191x256, index ranges: [0, 191]x[576, 766]x[0, 255]
+Rank 10: block 192x191x256, index ranges: [0, 191]x[576, 766]x[256, 511]
+Rank 13: block 192x192x256, index ranges: [192, 383]x[0, 191]x[256, 511]
+Rank 15: block 192x192x256, index ranges: [192, 383]x[192, 383]x[0, 255]
+Rank 17: block 192x192x255, index ranges: [192, 383]x[192, 383]x[512, 766]
+Rank 19: block 192x192x256, index ranges: [192, 383]x[384, 575]x[256, 511]
+Rank 21: block 192x191x256, index ranges: [192, 383]x[576, 766]x[0, 255]
+Rank 22: block 192x191x256, index ranges: [192, 383]x[576, 766]x[256, 511]
+Rank 23: block 192x191x255, index ranges: [192, 383]x[576, 766]x[512, 766]
+Rank 24: block 192x192x256, index ranges: [384, 575]x[0, 191]x[0, 255]
+Rank 25: block 192x192x256, index ranges: [384, 575]x[0, 191]x[256, 511]
+Rank 29: block 192x192x255, index ranges: [384, 575]x[192, 383]x[512, 766]
+Rank 30: block 192x192x256, index ranges: [384, 575]x[384, 575]x[0, 255]
+Rank 31: block 192x192x256, index ranges: [384, 575]x[384, 575]x[256, 511]
+Rank 35: block 192x191x255, index ranges: [384, 575]x[576, 766]x[512, 766]
+Rank 36: block 192x192x256, index ranges: [576, 767]x[0, 191]x[0, 255]
+Rank 37: block 192x192x256, index ranges: [576, 767]x[0, 191]x[256, 511]
+Rank 38: block 192x192x255, index ranges: [576, 767]x[0, 191]x[512, 766]
+Rank 42: block 192x192x256, index ranges: [576, 767]x[384, 575]x[0, 255]
+Rank 43: block 192x192x256, index ranges: [576, 767]x[384, 575]x[256, 511]
+Rank 45: block 192x191x256, index ranges: [576, 767]x[576, 766]x[0, 255]
+Rank 2: block 192x192x255, index ranges: [0, 191]x[0, 191]x[512, 766]
+Rank 3: block 192x192x256, index ranges: [0, 191]x[192, 383]x[0, 255]
+Rank 5: block 192x192x255, index ranges: [0, 191]x[192, 383]x[512, 766]
+Rank 6: block 192x192x256, index ranges: [0, 191]x[384, 575]x[0, 255]
+Rank 8: block 192x192x255, index ranges: [0, 191]x[384, 575]x[512, 766]
+Rank 11: block 192x191x255, index ranges: [0, 191]x[576, 766]x[512, 766]
+Rank 12: block 192x192x256, index ranges: [192, 383]x[0, 191]x[0, 255]
+Rank 14: block 192x192x255, index ranges: [192, 383]x[0, 191]x[512, 766]
+Rank 16: block 192x192x256, index ranges: [192, 383]x[192, 383]x[256, 511]
+Rank 18: block 192x192x256, index ranges: [192, 383]x[384, 575]x[0, 255]
+Rank 20: block 192x192x255, index ranges: [192, 383]x[384, 575]x[512, 766]
+Rank 26: block 192x192x255, index ranges: [384, 575]x[0, 191]x[512, 766]
+Rank 27: block 192x192x256, index ranges: [384, 575]x[192, 383]x[0, 255]
+Rank 28: block 192x192x256, index ranges: [384, 575]x[192, 383]x[256, 511]
+Rank 32: block 192x192x255, index ranges: [384, 575]x[384, 575]x[512, 766]
+Rank 33: block 192x191x256, index ranges: [384, 575]x[576, 766]x[0, 255]
+Rank 34: block 192x191x256, index ranges: [384, 575]x[576, 766]x[256, 511]
+Rank 39: block 192x192x256, index ranges: [576, 767]x[192, 383]x[0, 255]
+Rank 40: block 192x192x256, index ranges: [576, 767]x[192, 383]x[256, 511]
+Rank 41: block 192x192x255, index ranges: [576, 767]x[192, 383]x[512, 766]
+Rank 44: block 192x192x255, index ranges: [576, 767]x[384, 575]x[512, 766]
+Rank 46: block 192x191x256, index ranges: [576, 767]x[576, 766]x[256, 511]
+Rank 47: block 192x191x255, index ranges: [576, 767]x[576, 766]x[512, 766]
+MPI processes: 48
+Nitems: 768
+L: 1
+Check error: False
+Threads: 1
+Precision: Double
+Max error: 0.000000e+00
+Total time: 2.94802s
+DONE main-mpi N=768 L=1 ranks=48 check_error=0 repeat=1
+
+START main-mpi N=768 L=1 ranks=48 check_error=0 repeat=2
+Process grid: 4x4x3
+Rank 0: block 192x192x256, index ranges: [0, 191]x[0, 191]x[0, 255]
+Rank 1: block 192x192x256, index ranges: [0, 191]x[0, 191]x[256, 511]
+Rank 2: block 192x192x255, index ranges: [0, 191]x[0, 191]x[512, 766]
+Rank 3: block 192x192x256, index ranges: [0, 191]x[192, 383]x[0, 255]
+Rank 6: block 192x192x256, index ranges: [0, 191]x[384, 575]x[0, 255]
+Rank 7: block 192x192x256, index ranges: [0, 191]x[384, 575]x[256, 511]
+Rank 8: block 192x192x255, index ranges: [0, 191]x[384, 575]x[512, 766]
+Rank 11: block 192x191x255, index ranges: [0, 191]x[576, 766]x[512, 766]
+Rank 12: block 192x192x256, index ranges: [192, 383]x[0, 191]x[0, 255]
+Rank 14: block 192x192x255, index ranges: [192, 383]x[0, 191]x[512, 766]
+Rank 16: block 192x192x256, index ranges: [192, 383]x[192, 383]x[256, 511]
+Rank 17: block 192x192x255, index ranges: [192, 383]x[192, 383]x[512, 766]
+Rank 18: block 192x192x256, index ranges: [192, 383]x[384, 575]x[0, 255]
+Rank 19: block 192x192x256, index ranges: [192, 383]x[384, 575]x[256, 511]
+Rank 21: block 192x191x256, index ranges: [192, 383]x[576, 766]x[0, 255]
+Rank 22: block 192x191x256, index ranges: [192, 383]x[576, 766]x[256, 511]
+Rank 23: block 192x191x255, index ranges: [192, 383]x[576, 766]x[512, 766]
+Rank 24: block 192x192x256, index ranges: [384, 575]x[0, 191]x[0, 255]
+Rank 25: block 192x192x256, index ranges: [384, 575]x[0, 191]x[256, 511]
+Rank 26: block 192x192x255, index ranges: [384, 575]x[0, 191]x[512, 766]
+Rank 27: block 192x192x256, index ranges: [384, 575]x[192, 383]x[0, 255]
+Rank 29: block 192x192x255, index ranges: [384, 575]x[192, 383]x[512, 766]
+Rank 30: block 192x192x256, index ranges: [384, 575]x[384, 575]x[0, 255]
+Rank 33: block 192x191x256, index ranges: [384, 575]x[576, 766]x[0, 255]
+Rank 34: block 192x191x256, index ranges: [384, 575]x[576, 766]x[256, 511]
+Rank 35: block 192x191x255, index ranges: [384, 575]x[576, 766]x[512, 766]
+Rank 36: block 192x192x256, index ranges: [576, 767]x[0, 191]x[0, 255]
+Rank 37: block 192x192x256, index ranges: [576, 767]x[0, 191]x[256, 511]
+Rank 39: block 192x192x256, index ranges: [576, 767]x[192, 383]x[0, 255]
+Rank 40: block 192x192x256, index ranges: [576, 767]x[192, 383]x[256, 511]
+Rank 41: block 192x192x255, index ranges: [576, 767]x[192, 383]x[512, 766]
+Rank 42: block 192x192x256, index ranges: [576, 767]x[384, 575]x[0, 255]
+Rank 43: block 192x192x256, index ranges: [576, 767]x[384, 575]x[256, 511]
+Rank 46: block 192x191x256, index ranges: [576, 767]x[576, 766]x[256, 511]
+Rank 4: block 192x192x256, index ranges: [0, 191]x[192, 383]x[256, 511]
+Rank 5: block 192x192x255, index ranges: [0, 191]x[192, 383]x[512, 766]
+Rank 9: block 192x191x256, index ranges: [0, 191]x[576, 766]x[0, 255]
+Rank 10: block 192x191x256, index ranges: [0, 191]x[576, 766]x[256, 511]
+Rank 13: block 192x192x256, index ranges: [192, 383]x[0, 191]x[256, 511]
+Rank 15: block 192x192x256, index ranges: [192, 383]x[192, 383]x[0, 255]
+Rank 20: block 192x192x255, index ranges: [192, 383]x[384, 575]x[512, 766]
+Rank 28: block 192x192x256, index ranges: [384, 575]x[192, 383]x[256, 511]
+Rank 31: block 192x192x256, index ranges: [384, 575]x[384, 575]x[256, 511]
+Rank 32: block 192x192x255, index ranges: [384, 575]x[384, 575]x[512, 766]
+Rank 38: block 192x192x255, index ranges: [576, 767]x[0, 191]x[512, 766]
+Rank 44: block 192x192x255, index ranges: [576, 767]x[384, 575]x[512, 766]
+Rank 45: block 192x191x256, index ranges: [576, 767]x[576, 766]x[0, 255]
+Rank 47: block 192x191x255, index ranges: [576, 767]x[576, 766]x[512, 766]
+MPI processes: 48
+Nitems: 768
+L: 1
+Check error: False
+Threads: 1
+Precision: Double
+Max error: 0.000000e+00
+Total time: 2.70516s
+DONE main-mpi N=768 L=1 ranks=48 check_error=0 repeat=2
+
+START main-mpi N=768 L=1 ranks=48 check_error=0 repeat=3
+Process grid: 4x4x3
+Rank 0: block 192x192x256, index ranges: [0, 191]x[0, 191]x[0, 255]
+Rank 1: block 192x192x256, index ranges: [0, 191]x[0, 191]x[256, 511]
+Rank 2: block 192x192x255, index ranges: [0, 191]x[0, 191]x[512, 766]
+Rank 3: block 192x192x256, index ranges: [0, 191]x[192, 383]x[0, 255]
+Rank 4: block 192x192x256, index ranges: [0, 191]x[192, 383]x[256, 511]
+Rank 5: block 192x192x255, index ranges: [0, 191]x[192, 383]x[512, 766]
+Rank 6: block 192x192x256, index ranges: [0, 191]x[384, 575]x[0, 255]
+Rank 8: block 192x192x255, index ranges: [0, 191]x[384, 575]x[512, 766]
+Rank 9: block 192x191x256, index ranges: [0, 191]x[576, 766]x[0, 255]
+Rank 11: block 192x191x255, index ranges: [0, 191]x[576, 766]x[512, 766]
+Rank 12: block 192x192x256, index ranges: [192, 383]x[0, 191]x[0, 255]
+Rank 13: block 192x192x256, index ranges: [192, 383]x[0, 191]x[256, 511]
+Rank 14: block 192x192x255, index ranges: [192, 383]x[0, 191]x[512, 766]
+Rank 15: block 192x192x256, index ranges: [192, 383]x[192, 383]x[0, 255]
+Rank 16: block 192x192x256, index ranges: [192, 383]x[192, 383]x[256, 511]
+Rank 18: block 192x192x256, index ranges: [192, 383]x[384, 575]x[0, 255]
+Rank 19: block 192x192x256, index ranges: [192, 383]x[384, 575]x[256, 511]
+Rank 21: block 192x191x256, index ranges: [192, 383]x[576, 766]x[0, 255]
+Rank 22: block 192x191x256, index ranges: [192, 383]x[576, 766]x[256, 511]
+Rank 23: block 192x191x255, index ranges: [192, 383]x[576, 766]x[512, 766]
+Rank 24: block 192x192x256, index ranges: [384, 575]x[0, 191]x[0, 255]
+Rank 26: block 192x192x255, index ranges: [384, 575]x[0, 191]x[512, 766]
+Rank 27: block 192x192x256, index ranges: [384, 575]x[192, 383]x[0, 255]
+Rank 28: block 192x192x256, index ranges: [384, 575]x[192, 383]x[256, 511]
+Rank 29: block 192x192x255, index ranges: [384, 575]x[192, 383]x[512, 766]
+Rank 30: block 192x192x256, index ranges: [384, 575]x[384, 575]x[0, 255]
+Rank 31: block 192x192x256, index ranges: [384, 575]x[384, 575]x[256, 511]
+Rank 32: block 192x192x255, index ranges: [384, 575]x[384, 575]x[512, 766]
+Rank 33: block 192x191x256, index ranges: [384, 575]x[576, 766]x[0, 255]
+Rank 34: block 192x191x256, index ranges: [384, 575]x[576, 766]x[256, 511]
+Rank 35: block 192x191x255, index ranges: [384, 575]x[576, 766]x[512, 766]
+Rank 36: block 192x192x256, index ranges: [576, 767]x[0, 191]x[0, 255]
+Rank 37: block 192x192x256, index ranges: [576, 767]x[0, 191]x[256, 511]
+Rank 38: block 192x192x255, index ranges: [576, 767]x[0, 191]x[512, 766]
+Rank 39: block 192x192x256, index ranges: [576, 767]x[192, 383]x[0, 255]
+Rank 40: block 192x192x256, index ranges: [576, 767]x[192, 383]x[256, 511]
+Rank 41: block 192x192x255, index ranges: [576, 767]x[192, 383]x[512, 766]
+Rank 42: block 192x192x256, index ranges: [576, 767]x[384, 575]x[0, 255]
+Rank 43: block 192x192x256, index ranges: [576, 767]x[384, 575]x[256, 511]
+Rank 44: block 192x192x255, index ranges: [576, 767]x[384, 575]x[512, 766]
+Rank 45: block 192x191x256, index ranges: [576, 767]x[576, 766]x[0, 255]
+Rank 46: block 192x191x256, index ranges: [576, 767]x[576, 766]x[256, 511]
+Rank 47: block 192x191x255, index ranges: [576, 767]x[576, 766]x[512, 766]
+Rank 7: block 192x192x256, index ranges: [0, 191]x[384, 575]x[256, 511]
+Rank 10: block 192x191x256, index ranges: [0, 191]x[576, 766]x[256, 511]
+Rank 17: block 192x192x255, index ranges: [192, 383]x[192, 383]x[512, 766]
+Rank 20: block 192x192x255, index ranges: [192, 383]x[384, 575]x[512, 766]
+Rank 25: block 192x192x256, index ranges: [384, 575]x[0, 191]x[256, 511]
+MPI processes: 48
+Nitems: 768
+L: 1
+Check error: False
+Threads: 1
+Precision: Double
+Max error: 0.000000e+00
+Total time: 2.61276s
+DONE main-mpi N=768 L=1 ranks=48 check_error=0 repeat=3
+
+START main-mpi N=768 L=1 ranks=48 check_error=1 repeat=1
+Process grid: 4x4x3
+Rank 0: block 192x192x256, index ranges: [0, 191]x[0, 191]x[0, 255]
+Rank 1: block 192x192x256, index ranges: [0, 191]x[0, 191]x[256, 511]
+Rank 2: block 192x192x255, index ranges: [0, 191]x[0, 191]x[512, 766]
+Rank 4: block 192x192x256, index ranges: [0, 191]x[192, 383]x[256, 511]
+Rank 8: block 192x192x255, index ranges: [0, 191]x[384, 575]x[512, 766]
+Rank 9: block 192x191x256, index ranges: [0, 191]x[576, 766]x[0, 255]
+Rank 16: block 192x192x256, index ranges: [192, 383]x[192, 383]x[256, 511]
+Rank 19: block 192x192x256, index ranges: [192, 383]x[384, 575]x[256, 511]
+Rank 24: block 192x192x256, index ranges: [384, 575]x[0, 191]x[0, 255]
+Rank 30: block 192x192x256, index ranges: [384, 575]x[384, 575]x[0, 255]
+Rank 31: block 192x192x256, index ranges: [384, 575]x[384, 575]x[256, 511]
+Rank 40: block 192x192x256, index ranges: [576, 767]x[192, 383]x[256, 511]
+Rank 42: block 192x192x256, index ranges: [576, 767]x[384, 575]x[0, 255]
+Rank 3: block 192x192x256, index ranges: [0, 191]x[192, 383]x[0, 255]
+Rank 5: block 192x192x255, index ranges: [0, 191]x[192, 383]x[512, 766]
+Rank 6: block 192x192x256, index ranges: [0, 191]x[384, 575]x[0, 255]
+Rank 7: block 192x192x256, index ranges: [0, 191]x[384, 575]x[256, 511]
+Rank 10: block 192x191x256, index ranges: [0, 191]x[576, 766]x[256, 511]
+Rank 11: block 192x191x255, index ranges: [0, 191]x[576, 766]x[512, 766]
+Rank 12: block 192x192x256, index ranges: [192, 383]x[0, 191]x[0, 255]
+Rank 13: block 192x192x256, index ranges: [192, 383]x[0, 191]x[256, 511]
+Rank 14: block 192x192x255, index ranges: [192, 383]x[0, 191]x[512, 766]
+Rank 15: block 192x192x256, index ranges: [192, 383]x[192, 383]x[0, 255]
+Rank 17: block 192x192x255, index ranges: [192, 383]x[192, 383]x[512, 766]
+Rank 18: block 192x192x256, index ranges: [192, 383]x[384, 575]x[0, 255]
+Rank 20: block 192x192x255, index ranges: [192, 383]x[384, 575]x[512, 766]
+Rank 21: block 192x191x256, index ranges: [192, 383]x[576, 766]x[0, 255]
+Rank 22: block 192x191x256, index ranges: [192, 383]x[576, 766]x[256, 511]
+Rank 23: block 192x191x255, index ranges: [192, 383]x[576, 766]x[512, 766]
+Rank 25: block 192x192x256, index ranges: [384, 575]x[0, 191]x[256, 511]
+Rank 26: block 192x192x255, index ranges: [384, 575]x[0, 191]x[512, 766]
+Rank 27: block 192x192x256, index ranges: [384, 575]x[192, 383]x[0, 255]
+Rank 28: block 192x192x256, index ranges: [384, 575]x[192, 383]x[256, 511]
+Rank 29: block 192x192x255, index ranges: [384, 575]x[192, 383]x[512, 766]
+Rank 32: block 192x192x255, index ranges: [384, 575]x[384, 575]x[512, 766]
+Rank 33: block 192x191x256, index ranges: [384, 575]x[576, 766]x[0, 255]
+Rank 34: block 192x191x256, index ranges: [384, 575]x[576, 766]x[256, 511]
+Rank 35: block 192x191x255, index ranges: [384, 575]x[576, 766]x[512, 766]
+Rank 36: block 192x192x256, index ranges: [576, 767]x[0, 191]x[0, 255]
+Rank 37: block 192x192x256, index ranges: [576, 767]x[0, 191]x[256, 511]
+Rank 38: block 192x192x255, index ranges: [576, 767]x[0, 191]x[512, 766]
+Rank 39: block 192x192x256, index ranges: [576, 767]x[192, 383]x[0, 255]
+Rank 41: block 192x192x255, index ranges: [576, 767]x[192, 383]x[512, 766]
+Rank 43: block 192x192x256, index ranges: [576, 767]x[384, 575]x[256, 511]
+Rank 44: block 192x192x255, index ranges: [576, 767]x[384, 575]x[512, 766]
+Rank 45: block 192x191x256, index ranges: [576, 767]x[576, 766]x[0, 255]
+Rank 46: block 192x191x256, index ranges: [576, 767]x[576, 766]x[256, 511]
+Rank 47: block 192x191x255, index ranges: [576, 767]x[576, 766]x[512, 766]
+MPI processes: 48
+Nitems: 768
+L: 1
+Check error: True
+Threads: 1
+Precision: Double
+Max error: 4.850040e-08
+Total time: 2.6098s
+DONE main-mpi N=768 L=1 ranks=48 check_error=1 repeat=1
+
+START main-mpi N=768 L=1 ranks=48 check_error=1 repeat=2
+Process grid: 4x4x3
+Rank 0: block 192x192x256, index ranges: [0, 191]x[0, 191]x[0, 255]
+Rank 29: block 192x192x255, index ranges: [384, 575]x[192, 383]x[512, 766]
+Rank 1: block 192x192x256, index ranges: [0, 191]x[0, 191]x[256, 511]
+Rank 2: block 192x192x255, index ranges: [0, 191]x[0, 191]x[512, 766]
+Rank 3: block 192x192x256, index ranges: [0, 191]x[192, 383]x[0, 255]
+Rank 4: block 192x192x256, index ranges: [0, 191]x[192, 383]x[256, 511]
+Rank 5: block 192x192x255, index ranges: [0, 191]x[192, 383]x[512, 766]
+Rank 6: block 192x192x256, index ranges: [0, 191]x[384, 575]x[0, 255]
+Rank 7: block 192x192x256, index ranges: [0, 191]x[384, 575]x[256, 511]
+Rank 8: block 192x192x255, index ranges: [0, 191]x[384, 575]x[512, 766]
+Rank 9: block 192x191x256, index ranges: [0, 191]x[576, 766]x[0, 255]
+Rank 10: block 192x191x256, index ranges: [0, 191]x[576, 766]x[256, 511]
+Rank 11: block 192x191x255, index ranges: [0, 191]x[576, 766]x[512, 766]
+Rank 12: block 192x192x256, index ranges: [192, 383]x[0, 191]x[0, 255]
+Rank 13: block 192x192x256, index ranges: [192, 383]x[0, 191]x[256, 511]
+Rank 14: block 192x192x255, index ranges: [192, 383]x[0, 191]x[512, 766]
+Rank 15: block 192x192x256, index ranges: [192, 383]x[192, 383]x[0, 255]
+Rank 16: block 192x192x256, index ranges: [192, 383]x[192, 383]x[256, 511]
+Rank 17: block 192x192x255, index ranges: [192, 383]x[192, 383]x[512, 766]
+Rank 18: block 192x192x256, index ranges: [192, 383]x[384, 575]x[0, 255]
+Rank 19: block 192x192x256, index ranges: [192, 383]x[384, 575]x[256, 511]
+Rank 20: block 192x192x255, index ranges: [192, 383]x[384, 575]x[512, 766]
+Rank 21: block 192x191x256, index ranges: [192, 383]x[576, 766]x[0, 255]
+Rank 22: block 192x191x256, index ranges: [192, 383]x[576, 766]x[256, 511]
+Rank 23: block 192x191x255, index ranges: [192, 383]x[576, 766]x[512, 766]
+Rank 24: block 192x192x256, index ranges: [384, 575]x[0, 191]x[0, 255]
+Rank 25: block 192x192x256, index ranges: [384, 575]x[0, 191]x[256, 511]
+Rank 26: block 192x192x255, index ranges: [384, 575]x[0, 191]x[512, 766]
+Rank 27: block 192x192x256, index ranges: [384, 575]x[192, 383]x[0, 255]
+Rank 28: block 192x192x256, index ranges: [384, 575]x[192, 383]x[256, 511]
+Rank 30: block 192x192x256, index ranges: [384, 575]x[384, 575]x[0, 255]
+Rank 31: block 192x192x256, index ranges: [384, 575]x[384, 575]x[256, 511]
+Rank 32: block 192x192x255, index ranges: [384, 575]x[384, 575]x[512, 766]
+Rank 33: block 192x191x256, index ranges: [384, 575]x[576, 766]x[0, 255]
+Rank 34: block 192x191x256, index ranges: [384, 575]x[576, 766]x[256, 511]
+Rank 35: block 192x191x255, index ranges: [384, 575]x[576, 766]x[512, 766]
+Rank 36: block 192x192x256, index ranges: [576, 767]x[0, 191]x[0, 255]
+Rank 37: block 192x192x256, index ranges: [576, 767]x[0, 191]x[256, 511]
+Rank 38: block 192x192x255, index ranges: [576, 767]x[0, 191]x[512, 766]
+Rank 39: block 192x192x256, index ranges: [576, 767]x[192, 383]x[0, 255]
+Rank 40: block 192x192x256, index ranges: [576, 767]x[192, 383]x[256, 511]
+Rank 41: block 192x192x255, index ranges: [576, 767]x[192, 383]x[512, 766]
+Rank 42: block 192x192x256, index ranges: [576, 767]x[384, 575]x[0, 255]
+Rank 43: block 192x192x256, index ranges: [576, 767]x[384, 575]x[256, 511]
+Rank 44: block 192x192x255, index ranges: [576, 767]x[384, 575]x[512, 766]
+Rank 45: block 192x191x256, index ranges: [576, 767]x[576, 766]x[0, 255]
+Rank 46: block 192x191x256, index ranges: [576, 767]x[576, 766]x[256, 511]
+Rank 47: block 192x191x255, index ranges: [576, 767]x[576, 766]x[512, 766]
+MPI processes: 48
+Nitems: 768
+L: 1
+Check error: True
+Threads: 1
+Precision: Double
+Max error: 4.850040e-08
+Total time: 2.62513s
+DONE main-mpi N=768 L=1 ranks=48 check_error=1 repeat=2
+
+START main-mpi N=768 L=1 ranks=48 check_error=1 repeat=3
+Process grid: 4x4x3
+Rank 0: block 192x192x256, index ranges: [0, 191]x[0, 191]x[0, 255]
+Rank 1: block 192x192x256, index ranges: [0, 191]x[0, 191]x[256, 511]
+Rank 2: block 192x192x255, index ranges: [0, 191]x[0, 191]x[512, 766]
+Rank 3: block 192x192x256, index ranges: [0, 191]x[192, 383]x[0, 255]
+Rank 4: block 192x192x256, index ranges: [0, 191]x[192, 383]x[256, 511]
+Rank 5: block 192x192x255, index ranges: [0, 191]x[192, 383]x[512, 766]
+Rank 6: block 192x192x256, index ranges: [0, 191]x[384, 575]x[0, 255]
+Rank 7: block 192x192x256, index ranges: [0, 191]x[384, 575]x[256, 511]
+Rank 8: block 192x192x255, index ranges: [0, 191]x[384, 575]x[512, 766]
+Rank 9: block 192x191x256, index ranges: [0, 191]x[576, 766]x[0, 255]
+Rank 10: block 192x191x256, index ranges: [0, 191]x[576, 766]x[256, 511]
+Rank 11: block 192x191x255, index ranges: [0, 191]x[576, 766]x[512, 766]
+Rank 12: block 192x192x256, index ranges: [192, 383]x[0, 191]x[0, 255]
+Rank 13: block 192x192x256, index ranges: [192, 383]x[0, 191]x[256, 511]
+Rank 14: block 192x192x255, index ranges: [192, 383]x[0, 191]x[512, 766]
+Rank 15: block 192x192x256, index ranges: [192, 383]x[192, 383]x[0, 255]
+Rank 16: block 192x192x256, index ranges: [192, 383]x[192, 383]x[256, 511]
+Rank 17: block 192x192x255, index ranges: [192, 383]x[192, 383]x[512, 766]
+Rank 18: block 192x192x256, index ranges: [192, 383]x[384, 575]x[0, 255]
+Rank 19: block 192x192x256, index ranges: [192, 383]x[384, 575]x[256, 511]
+Rank 20: block 192x192x255, index ranges: [192, 383]x[384, 575]x[512, 766]
+Rank 21: block 192x191x256, index ranges: [192, 383]x[576, 766]x[0, 255]
+Rank 22: block 192x191x256, index ranges: [192, 383]x[576, 766]x[256, 511]
+Rank 23: block 192x191x255, index ranges: [192, 383]x[576, 766]x[512, 766]
+Rank 24: block 192x192x256, index ranges: [384, 575]x[0, 191]x[0, 255]
+Rank 25: block 192x192x256, index ranges: [384, 575]x[0, 191]x[256, 511]
+Rank 26: block 192x192x255, index ranges: [384, 575]x[0, 191]x[512, 766]
+Rank 27: block 192x192x256, index ranges: [384, 575]x[192, 383]x[0, 255]
+Rank 28: block 192x192x256, index ranges: [384, 575]x[192, 383]x[256, 511]
+Rank 29: block 192x192x255, index ranges: [384, 575]x[192, 383]x[512, 766]
+Rank 30: block 192x192x256, index ranges: [384, 575]x[384, 575]x[0, 255]
+Rank 31: block 192x192x256, index ranges: [384, 575]x[384, 575]x[256, 511]
+Rank 32: block 192x192x255, index ranges: [384, 575]x[384, 575]x[512, 766]
+Rank 33: block 192x191x256, index ranges: [384, 575]x[576, 766]x[0, 255]
+Rank 34: block 192x191x256, index ranges: [384, 575]x[576, 766]x[256, 511]
+Rank 35: block 192x191x255, index ranges: [384, 575]x[576, 766]x[512, 766]
+Rank 36: block 192x192x256, index ranges: [576, 767]x[0, 191]x[0, 255]
+Rank 37: block 192x192x256, index ranges: [576, 767]x[0, 191]x[256, 511]
+Rank 38: block 192x192x255, index ranges: [576, 767]x[0, 191]x[512, 766]
+Rank 39: block 192x192x256, index ranges: [576, 767]x[192, 383]x[0, 255]
+Rank 40: block 192x192x256, index ranges: [576, 767]x[192, 383]x[256, 511]
+Rank 41: block 192x192x255, index ranges: [576, 767]x[192, 383]x[512, 766]
+Rank 42: block 192x192x256, index ranges: [576, 767]x[384, 575]x[0, 255]
+Rank 43: block 192x192x256, index ranges: [576, 767]x[384, 575]x[256, 511]
+Rank 44: block 192x192x255, index ranges: [576, 767]x[384, 575]x[512, 766]
+Rank 45: block 192x191x256, index ranges: [576, 767]x[576, 766]x[0, 255]
+Rank 46: block 192x191x256, index ranges: [576, 767]x[576, 766]x[256, 511]
+Rank 47: block 192x191x255, index ranges: [576, 767]x[576, 766]x[512, 766]
+MPI processes: 48
+Nitems: 768
+L: 1
+Check error: True
+Threads: 1
+Precision: Double
+Max error: 4.850040e-08
+Total time: 2.72274s
+DONE main-mpi N=768 L=1 ranks=48 check_error=1 repeat=3
+
+START main-mpi N=1024 L=1 ranks=48 check_error=0 repeat=1
+Process grid: 4x4x3
+Rank 0: block 256x256x341, index ranges: [0, 255]x[0, 255]x[0, 340]
+Rank 1: block 256x256x341, index ranges: [0, 255]x[0, 255]x[341, 681]
+Rank 2: block 256x256x341, index ranges: [0, 255]x[0, 255]x[682, 1022]
+Rank 3: block 256x256x341, index ranges: [0, 255]x[256, 511]x[0, 340]
+Rank 4: block 256x256x341, index ranges: [0, 255]x[256, 511]x[341, 681]
+Rank 5: block 256x256x341, index ranges: [0, 255]x[256, 511]x[682, 1022]
+Rank 6: block 256x256x341, index ranges: [0, 255]x[512, 767]x[0, 340]
+Rank 7: block 256x256x341, index ranges: [0, 255]x[512, 767]x[341, 681]
+Rank 8: block 256x256x341, index ranges: [0, 255]x[512, 767]x[682, 1022]
+Rank 9: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[0, 340]
+Rank 10: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[341, 681]
+Rank 11: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[682, 1022]
+Rank 12: block 256x256x341, index ranges: [256, 511]x[0, 255]x[0, 340]
+Rank 13: block 256x256x341, index ranges: [256, 511]x[0, 255]x[341, 681]
+Rank 14: block 256x256x341, index ranges: [256, 511]x[0, 255]x[682, 1022]
+Rank 15: block 256x256x341, index ranges: [256, 511]x[256, 511]x[0, 340]
+Rank 16: block 256x256x341, index ranges: [256, 511]x[256, 511]x[341, 681]
+Rank 17: block 256x256x341, index ranges: [256, 511]x[256, 511]x[682, 1022]
+Rank 18: block 256x256x341, index ranges: [256, 511]x[512, 767]x[0, 340]
+Rank 19: block 256x256x341, index ranges: [256, 511]x[512, 767]x[341, 681]
+Rank 20: block 256x256x341, index ranges: [256, 511]x[512, 767]x[682, 1022]
+Rank 21: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[0, 340]
+Rank 22: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[341, 681]
+Rank 23: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[682, 1022]
+Rank 24: block 256x256x341, index ranges: [512, 767]x[0, 255]x[0, 340]
+Rank 25: block 256x256x341, index ranges: [512, 767]x[0, 255]x[341, 681]
+Rank 26: block 256x256x341, index ranges: [512, 767]x[0, 255]x[682, 1022]
+Rank 27: block 256x256x341, index ranges: [512, 767]x[256, 511]x[0, 340]
+Rank 28: block 256x256x341, index ranges: [512, 767]x[256, 511]x[341, 681]
+Rank 29: block 256x256x341, index ranges: [512, 767]x[256, 511]x[682, 1022]
+Rank 30: block 256x256x341, index ranges: [512, 767]x[512, 767]x[0, 340]
+Rank 31: block 256x256x341, index ranges: [512, 767]x[512, 767]x[341, 681]
+Rank 32: block 256x256x341, index ranges: [512, 767]x[512, 767]x[682, 1022]
+Rank 33: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[0, 340]
+Rank 34: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[341, 681]
+Rank 35: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[682, 1022]
+Rank 36: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[0, 340]
+Rank 37: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[341, 681]
+Rank 38: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[682, 1022]
+Rank 39: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[0, 340]
+Rank 40: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[341, 681]
+Rank 41: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[682, 1022]
+Rank 42: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[0, 340]
+Rank 43: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[341, 681]
+Rank 44: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[682, 1022]
+Rank 45: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[0, 340]
+Rank 46: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[341, 681]
+Rank 47: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[682, 1022]
+MPI processes: 48
+Nitems: 1024
+L: 1
+Check error: False
+Threads: 1
+Precision: Double
+Max error: 0.000000e+00
+Total time: 6.4869s
+DONE main-mpi N=1024 L=1 ranks=48 check_error=0 repeat=1
+
+START main-mpi N=1024 L=1 ranks=48 check_error=0 repeat=2
+Process grid: 4x4x3
+Rank 0: block 256x256x341, index ranges: [0, 255]x[0, 255]x[0, 340]
+Rank 1: block 256x256x341, index ranges: [0, 255]x[0, 255]x[341, 681]
+Rank 3: block 256x256x341, index ranges: [0, 255]x[256, 511]x[0, 340]
+Rank 4: block 256x256x341, index ranges: [0, 255]x[256, 511]x[341, 681]
+Rank 6: block 256x256x341, index ranges: [0, 255]x[512, 767]x[0, 340]
+Rank 7: block 256x256x341, index ranges: [0, 255]x[512, 767]x[341, 681]
+Rank 9: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[0, 340]
+Rank 10: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[341, 681]
+Rank 11: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[682, 1022]
+Rank 12: block 256x256x341, index ranges: [256, 511]x[0, 255]x[0, 340]
+Rank 14: block 256x256x341, index ranges: [256, 511]x[0, 255]x[682, 1022]
+Rank 15: block 256x256x341, index ranges: [256, 511]x[256, 511]x[0, 340]
+Rank 17: block 256x256x341, index ranges: [256, 511]x[256, 511]x[682, 1022]
+Rank 18: block 256x256x341, index ranges: [256, 511]x[512, 767]x[0, 340]
+Rank 20: block 256x256x341, index ranges: [256, 511]x[512, 767]x[682, 1022]
+Rank 21: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[0, 340]
+Rank 22: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[341, 681]
+Rank 23: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[682, 1022]
+Rank 25: block 256x256x341, index ranges: [512, 767]x[0, 255]x[341, 681]
+Rank 26: block 256x256x341, index ranges: [512, 767]x[0, 255]x[682, 1022]
+Rank 27: block 256x256x341, index ranges: [512, 767]x[256, 511]x[0, 340]
+Rank 29: block 256x256x341, index ranges: [512, 767]x[256, 511]x[682, 1022]
+Rank 33: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[0, 340]
+Rank 34: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[341, 681]
+Rank 35: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[682, 1022]
+Rank 36: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[0, 340]
+Rank 37: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[341, 681]
+Rank 38: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[682, 1022]
+Rank 39: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[0, 340]
+Rank 42: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[0, 340]
+Rank 2: block 256x256x341, index ranges: [0, 255]x[0, 255]x[682, 1022]
+Rank 5: block 256x256x341, index ranges: [0, 255]x[256, 511]x[682, 1022]
+Rank 8: block 256x256x341, index ranges: [0, 255]x[512, 767]x[682, 1022]
+Rank 13: block 256x256x341, index ranges: [256, 511]x[0, 255]x[341, 681]
+Rank 16: block 256x256x341, index ranges: [256, 511]x[256, 511]x[341, 681]
+Rank 19: block 256x256x341, index ranges: [256, 511]x[512, 767]x[341, 681]
+Rank 24: block 256x256x341, index ranges: [512, 767]x[0, 255]x[0, 340]
+Rank 28: block 256x256x341, index ranges: [512, 767]x[256, 511]x[341, 681]
+Rank 30: block 256x256x341, index ranges: [512, 767]x[512, 767]x[0, 340]
+Rank 31: block 256x256x341, index ranges: [512, 767]x[512, 767]x[341, 681]
+Rank 32: block 256x256x341, index ranges: [512, 767]x[512, 767]x[682, 1022]
+Rank 40: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[341, 681]
+Rank 41: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[682, 1022]
+Rank 43: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[341, 681]
+Rank 44: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[682, 1022]
+Rank 45: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[0, 340]
+Rank 46: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[341, 681]
+Rank 47: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[682, 1022]
+MPI processes: 48
+Nitems: 1024
+L: 1
+Check error: False
+Threads: 1
+Precision: Double
+Max error: 0.000000e+00
+Total time: 6.65958s
+DONE main-mpi N=1024 L=1 ranks=48 check_error=0 repeat=2
+
+START main-mpi N=1024 L=1 ranks=48 check_error=0 repeat=3
+Process grid: 4x4x3
+Rank 0: block 256x256x341, index ranges: [0, 255]x[0, 255]x[0, 340]
+Rank 1: block 256x256x341, index ranges: [0, 255]x[0, 255]x[341, 681]
+Rank 2: block 256x256x341, index ranges: [0, 255]x[0, 255]x[682, 1022]
+Rank 4: block 256x256x341, index ranges: [0, 255]x[256, 511]x[341, 681]
+Rank 5: block 256x256x341, index ranges: [0, 255]x[256, 511]x[682, 1022]
+Rank 6: block 256x256x341, index ranges: [0, 255]x[512, 767]x[0, 340]
+Rank 7: block 256x256x341, index ranges: [0, 255]x[512, 767]x[341, 681]
+Rank 8: block 256x256x341, index ranges: [0, 255]x[512, 767]x[682, 1022]
+Rank 9: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[0, 340]
+Rank 10: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[341, 681]
+Rank 12: block 256x256x341, index ranges: [256, 511]x[0, 255]x[0, 340]
+Rank 14: block 256x256x341, index ranges: [256, 511]x[0, 255]x[682, 1022]
+Rank 15: block 256x256x341, index ranges: [256, 511]x[256, 511]x[0, 340]
+Rank 16: block 256x256x341, index ranges: [256, 511]x[256, 511]x[341, 681]
+Rank 17: block 256x256x341, index ranges: [256, 511]x[256, 511]x[682, 1022]
+Rank 18: block 256x256x341, index ranges: [256, 511]x[512, 767]x[0, 340]
+Rank 19: block 256x256x341, index ranges: [256, 511]x[512, 767]x[341, 681]
+Rank 20: block 256x256x341, index ranges: [256, 511]x[512, 767]x[682, 1022]
+Rank 21: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[0, 340]
+Rank 23: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[682, 1022]
+Rank 24: block 256x256x341, index ranges: [512, 767]x[0, 255]x[0, 340]
+Rank 25: block 256x256x341, index ranges: [512, 767]x[0, 255]x[341, 681]
+Rank 26: block 256x256x341, index ranges: [512, 767]x[0, 255]x[682, 1022]
+Rank 27: block 256x256x341, index ranges: [512, 767]x[256, 511]x[0, 340]
+Rank 28: block 256x256x341, index ranges: [512, 767]x[256, 511]x[341, 681]
+Rank 29: block 256x256x341, index ranges: [512, 767]x[256, 511]x[682, 1022]
+Rank 30: block 256x256x341, index ranges: [512, 767]x[512, 767]x[0, 340]
+Rank 31: block 256x256x341, index ranges: [512, 767]x[512, 767]x[341, 681]
+Rank 32: block 256x256x341, index ranges: [512, 767]x[512, 767]x[682, 1022]
+Rank 33: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[0, 340]
+Rank 34: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[341, 681]
+Rank 35: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[682, 1022]
+Rank 36: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[0, 340]
+Rank 37: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[341, 681]
+Rank 38: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[682, 1022]
+Rank 39: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[0, 340]
+Rank 40: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[341, 681]
+Rank 41: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[682, 1022]
+Rank 42: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[0, 340]
+Rank 43: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[341, 681]
+Rank 44: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[682, 1022]
+Rank 45: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[0, 340]
+Rank 46: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[341, 681]
+Rank 47: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[682, 1022]
+Rank 3: block 256x256x341, index ranges: [0, 255]x[256, 511]x[0, 340]
+Rank 11: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[682, 1022]
+Rank 13: block 256x256x341, index ranges: [256, 511]x[0, 255]x[341, 681]
+Rank 22: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[341, 681]
+MPI processes: 48
+Nitems: 1024
+L: 1
+Check error: False
+Threads: 1
+Precision: Double
+Max error: 0.000000e+00
+Total time: 6.14963s
+DONE main-mpi N=1024 L=1 ranks=48 check_error=0 repeat=3
+
+START main-mpi N=1024 L=1 ranks=48 check_error=1 repeat=1
+Process grid: 4x4x3
+Rank 0: block 256x256x341, index ranges: [0, 255]x[0, 255]x[0, 340]
+Rank 29: block 256x256x341, index ranges: [512, 767]x[256, 511]x[682, 1022]
+Rank 34: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[341, 681]
+Rank 42: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[0, 340]
+Rank 1: block 256x256x341, index ranges: [0, 255]x[0, 255]x[341, 681]
+Rank 2: block 256x256x341, index ranges: [0, 255]x[0, 255]x[682, 1022]
+Rank 3: block 256x256x341, index ranges: [0, 255]x[256, 511]x[0, 340]
+Rank 4: block 256x256x341, index ranges: [0, 255]x[256, 511]x[341, 681]
+Rank 5: block 256x256x341, index ranges: [0, 255]x[256, 511]x[682, 1022]
+Rank 6: block 256x256x341, index ranges: [0, 255]x[512, 767]x[0, 340]
+Rank 7: block 256x256x341, index ranges: [0, 255]x[512, 767]x[341, 681]
+Rank 8: block 256x256x341, index ranges: [0, 255]x[512, 767]x[682, 1022]
+Rank 9: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[0, 340]
+Rank 10: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[341, 681]
+Rank 11: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[682, 1022]
+Rank 12: block 256x256x341, index ranges: [256, 511]x[0, 255]x[0, 340]
+Rank 13: block 256x256x341, index ranges: [256, 511]x[0, 255]x[341, 681]
+Rank 14: block 256x256x341, index ranges: [256, 511]x[0, 255]x[682, 1022]
+Rank 15: block 256x256x341, index ranges: [256, 511]x[256, 511]x[0, 340]
+Rank 16: block 256x256x341, index ranges: [256, 511]x[256, 511]x[341, 681]
+Rank 17: block 256x256x341, index ranges: [256, 511]x[256, 511]x[682, 1022]
+Rank 18: block 256x256x341, index ranges: [256, 511]x[512, 767]x[0, 340]
+Rank 19: block 256x256x341, index ranges: [256, 511]x[512, 767]x[341, 681]
+Rank 20: block 256x256x341, index ranges: [256, 511]x[512, 767]x[682, 1022]
+Rank 21: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[0, 340]
+Rank 22: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[341, 681]
+Rank 23: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[682, 1022]
+Rank 24: block 256x256x341, index ranges: [512, 767]x[0, 255]x[0, 340]
+Rank 25: block 256x256x341, index ranges: [512, 767]x[0, 255]x[341, 681]
+Rank 26: block 256x256x341, index ranges: [512, 767]x[0, 255]x[682, 1022]
+Rank 27: block 256x256x341, index ranges: [512, 767]x[256, 511]x[0, 340]
+Rank 28: block 256x256x341, index ranges: [512, 767]x[256, 511]x[341, 681]
+Rank 30: block 256x256x341, index ranges: [512, 767]x[512, 767]x[0, 340]
+Rank 31: block 256x256x341, index ranges: [512, 767]x[512, 767]x[341, 681]
+Rank 32: block 256x256x341, index ranges: [512, 767]x[512, 767]x[682, 1022]
+Rank 33: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[0, 340]
+Rank 35: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[682, 1022]
+Rank 36: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[0, 340]
+Rank 37: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[341, 681]
+Rank 38: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[682, 1022]
+Rank 39: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[0, 340]
+Rank 40: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[341, 681]
+Rank 41: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[682, 1022]
+Rank 43: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[341, 681]
+Rank 44: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[682, 1022]
+Rank 45: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[0, 340]
+Rank 46: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[341, 681]
+Rank 47: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[682, 1022]
+MPI processes: 48
+Nitems: 1024
+L: 1
+Check error: True
+Threads: 1
+Precision: Double
+Max error: 1.445949e-08
+Total time: 6.56497s
+DONE main-mpi N=1024 L=1 ranks=48 check_error=1 repeat=1
+
+START main-mpi N=1024 L=1 ranks=48 check_error=1 repeat=2
+Process grid: 4x4x3
+Rank 0: block 256x256x341, index ranges: [0, 255]x[0, 255]x[0, 340]
+Rank 1: block 256x256x341, index ranges: [0, 255]x[0, 255]x[341, 681]
+Rank 3: block 256x256x341, index ranges: [0, 255]x[256, 511]x[0, 340]
+Rank 4: block 256x256x341, index ranges: [0, 255]x[256, 511]x[341, 681]
+Rank 5: block 256x256x341, index ranges: [0, 255]x[256, 511]x[682, 1022]
+Rank 6: block 256x256x341, index ranges: [0, 255]x[512, 767]x[0, 340]
+Rank 7: block 256x256x341, index ranges: [0, 255]x[512, 767]x[341, 681]
+Rank 8: block 256x256x341, index ranges: [0, 255]x[512, 767]x[682, 1022]
+Rank 9: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[0, 340]
+Rank 10: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[341, 681]
+Rank 11: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[682, 1022]
+Rank 12: block 256x256x341, index ranges: [256, 511]x[0, 255]x[0, 340]
+Rank 13: block 256x256x341, index ranges: [256, 511]x[0, 255]x[341, 681]
+Rank 15: block 256x256x341, index ranges: [256, 511]x[256, 511]x[0, 340]
+Rank 16: block 256x256x341, index ranges: [256, 511]x[256, 511]x[341, 681]
+Rank 17: block 256x256x341, index ranges: [256, 511]x[256, 511]x[682, 1022]
+Rank 18: block 256x256x341, index ranges: [256, 511]x[512, 767]x[0, 340]
+Rank 19: block 256x256x341, index ranges: [256, 511]x[512, 767]x[341, 681]
+Rank 20: block 256x256x341, index ranges: [256, 511]x[512, 767]x[682, 1022]
+Rank 21: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[0, 340]
+Rank 23: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[682, 1022]
+Rank 24: block 256x256x341, index ranges: [512, 767]x[0, 255]x[0, 340]
+Rank 25: block 256x256x341, index ranges: [512, 767]x[0, 255]x[341, 681]
+Rank 26: block 256x256x341, index ranges: [512, 767]x[0, 255]x[682, 1022]
+Rank 27: block 256x256x341, index ranges: [512, 767]x[256, 511]x[0, 340]
+Rank 28: block 256x256x341, index ranges: [512, 767]x[256, 511]x[341, 681]
+Rank 29: block 256x256x341, index ranges: [512, 767]x[256, 511]x[682, 1022]
+Rank 30: block 256x256x341, index ranges: [512, 767]x[512, 767]x[0, 340]
+Rank 31: block 256x256x341, index ranges: [512, 767]x[512, 767]x[341, 681]
+Rank 32: block 256x256x341, index ranges: [512, 767]x[512, 767]x[682, 1022]
+Rank 33: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[0, 340]
+Rank 34: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[341, 681]
+Rank 35: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[682, 1022]
+Rank 36: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[0, 340]
+Rank 37: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[341, 681]
+Rank 38: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[682, 1022]
+Rank 39: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[0, 340]
+Rank 40: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[341, 681]
+Rank 41: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[682, 1022]
+Rank 42: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[0, 340]
+Rank 43: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[341, 681]
+Rank 44: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[682, 1022]
+Rank 45: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[0, 340]
+Rank 46: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[341, 681]
+Rank 47: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[682, 1022]
+Rank 2: block 256x256x341, index ranges: [0, 255]x[0, 255]x[682, 1022]
+Rank 14: block 256x256x341, index ranges: [256, 511]x[0, 255]x[682, 1022]
+Rank 22: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[341, 681]
+MPI processes: 48
+Nitems: 1024
+L: 1
+Check error: True
+Threads: 1
+Precision: Double
+Max error: 1.445949e-08
+Total time: 6.42831s
+DONE main-mpi N=1024 L=1 ranks=48 check_error=1 repeat=2
+
+START main-mpi N=1024 L=1 ranks=48 check_error=1 repeat=3
+Process grid: 4x4x3
+Rank 0: block 256x256x341, index ranges: [0, 255]x[0, 255]x[0, 340]
+Rank 2: block 256x256x341, index ranges: [0, 255]x[0, 255]x[682, 1022]
+Rank 3: block 256x256x341, index ranges: [0, 255]x[256, 511]x[0, 340]
+Rank 4: block 256x256x341, index ranges: [0, 255]x[256, 511]x[341, 681]
+Rank 5: block 256x256x341, index ranges: [0, 255]x[256, 511]x[682, 1022]
+Rank 6: block 256x256x341, index ranges: [0, 255]x[512, 767]x[0, 340]
+Rank 7: block 256x256x341, index ranges: [0, 255]x[512, 767]x[341, 681]
+Rank 8: block 256x256x341, index ranges: [0, 255]x[512, 767]x[682, 1022]
+Rank 9: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[0, 340]
+Rank 10: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[341, 681]
+Rank 11: block 256x255x341, index ranges: [0, 255]x[768, 1022]x[682, 1022]
+Rank 12: block 256x256x341, index ranges: [256, 511]x[0, 255]x[0, 340]
+Rank 13: block 256x256x341, index ranges: [256, 511]x[0, 255]x[341, 681]
+Rank 14: block 256x256x341, index ranges: [256, 511]x[0, 255]x[682, 1022]
+Rank 15: block 256x256x341, index ranges: [256, 511]x[256, 511]x[0, 340]
+Rank 16: block 256x256x341, index ranges: [256, 511]x[256, 511]x[341, 681]
+Rank 17: block 256x256x341, index ranges: [256, 511]x[256, 511]x[682, 1022]
+Rank 18: block 256x256x341, index ranges: [256, 511]x[512, 767]x[0, 340]
+Rank 20: block 256x256x341, index ranges: [256, 511]x[512, 767]x[682, 1022]
+Rank 21: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[0, 340]
+Rank 22: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[341, 681]
+Rank 23: block 256x255x341, index ranges: [256, 511]x[768, 1022]x[682, 1022]
+Rank 24: block 256x256x341, index ranges: [512, 767]x[0, 255]x[0, 340]
+Rank 25: block 256x256x341, index ranges: [512, 767]x[0, 255]x[341, 681]
+Rank 26: block 256x256x341, index ranges: [512, 767]x[0, 255]x[682, 1022]
+Rank 27: block 256x256x341, index ranges: [512, 767]x[256, 511]x[0, 340]
+Rank 28: block 256x256x341, index ranges: [512, 767]x[256, 511]x[341, 681]
+Rank 29: block 256x256x341, index ranges: [512, 767]x[256, 511]x[682, 1022]
+Rank 30: block 256x256x341, index ranges: [512, 767]x[512, 767]x[0, 340]
+Rank 31: block 256x256x341, index ranges: [512, 767]x[512, 767]x[341, 681]
+Rank 32: block 256x256x341, index ranges: [512, 767]x[512, 767]x[682, 1022]
+Rank 33: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[0, 340]
+Rank 34: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[341, 681]
+Rank 36: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[0, 340]
+Rank 37: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[341, 681]
+Rank 38: block 256x256x341, index ranges: [768, 1023]x[0, 255]x[682, 1022]
+Rank 39: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[0, 340]
+Rank 40: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[341, 681]
+Rank 41: block 256x256x341, index ranges: [768, 1023]x[256, 511]x[682, 1022]
+Rank 42: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[0, 340]
+Rank 43: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[341, 681]
+Rank 44: block 256x256x341, index ranges: [768, 1023]x[512, 767]x[682, 1022]
+Rank 45: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[0, 340]
+Rank 46: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[341, 681]
+Rank 47: block 256x255x341, index ranges: [768, 1023]x[768, 1022]x[682, 1022]
+Rank 1: block 256x256x341, index ranges: [0, 255]x[0, 255]x[341, 681]
+Rank 19: block 256x256x341, index ranges: [256, 511]x[512, 767]x[341, 681]
+Rank 35: block 256x255x341, index ranges: [512, 767]x[768, 1022]x[682, 1022]
+MPI processes: 48
+Nitems: 1024
+L: 1
+Check error: True
+Threads: 1
+Precision: Double
+Max error: 1.445949e-08
+Total time: 7.17071s
+DONE main-mpi N=1024 L=1 ranks=48 check_error=1 repeat=3

@@ -1,0 +1,808 @@
+******************************************************************************
+**                                                                          **
+**            Welcome to the MSU Technical Computing Cluster                **
+**                                                                          **
+******************************************************************************
+
+Welcome edu-cmc-skmodel26-622-09 to cluster login node polus (Sun Dec 13 20:22:37 MSK 2026).
+
+Server Model:  8335-GTB
+
+RedHat Release: Red Hat Enterprise Linux Server release 7.5 (Maipo).
+
+RedHat Kernel version 3.10.0-693.1.1.el7.ppc64le.
+
+System Load:	0.00, 0.04, 0.21	System Uptime:		116 days 3 hours 30 min 14 sec
+Memory Usage:	0.0%			Swap Usage:		0.0%
+Usage On /:	555G			Access Rights on /:	
+Local Users:	14			
+Processes:	2742			
+
+POLUS usage:
+ POLUS is our login node where you can compile your application.
+ This is also where you can submit Platform LSF jobs.
+ Please do not run heavy jobs locally on this server.
+
+Platform LSF information:
+ Platform LSF is our scheduler. Unless told otherwise please use the LSF normal queue.
+ There is detailed information on how to run applications with LSF on our cluster
+ at this web link: /polusfs/setenv/UseLSF.txt or public documentation on IBM Site.
+ If your application requires more then 256Gb memory than you should use
+ LSF queue largeq to sumit your job.
+
+Cuda 9.1:
+ Cuda 9.1 has been installed on all nodes in the LSF normal queue. 
+ By default PATH and LD_LIBRARY_PATH set automaticaly after login.
+ 
+IBM Spectrum MPI available:
+ We have installed the new Spectrum MPI. 
+ Run 'source /polusfs/setenv/setup.SMPI' to set environment variables.
+
+OpenMPI:
+ OpenMPI installed and integrated with LSF.
+ Run 'source /polusfs/setenv/setup.OpenMPI' to set environment variables.
+
+IBM ESSL/PESSL:
+ IBM Engineering and Science Subroutine Library (ESSL) and Parallel ESSL are installed on cluster.
+ Details see in '/polusfs/setenv' folder.
+
+For more documentation see http://hpc.cs.msu.ru/polus
+
+*****************************************************************************
+
+START main-cuda N=128 ranks=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0550133s
+Total compute time: 0.00654386s
+STAGES TIMES:
+* Initialization: 48.2905 ms
+* Interior computation: 2.40845 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 0.259133 ms
+* Error check: 3.68607 ms
+* Cleanup: 0.154824 ms
+DONE main-cuda N=128 ranks=1 repeat=1
+START main-cuda-atomic N=128 ranks=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0540789s
+Total compute time: 0.00805098s
+STAGES TIMES:
+* Initialization: 45.888 ms
+* Interior computation: 2.39162 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 0.260411 ms
+* Error check: 5.16862 ms
+* Cleanup: 0.151734 ms
+DONE main-cuda-atomic N=128 ranks=1 repeat=1
+START main-cuda-atomic N=128 ranks=1 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0537308s
+Total compute time: 0.00804027s
+STAGES TIMES:
+* Initialization: 45.5503 ms
+* Interior computation: 2.3912 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 0.257641 ms
+* Error check: 5.16347 ms
+* Cleanup: 0.149951 ms
+DONE main-cuda-atomic N=128 ranks=1 repeat=2
+START main-cuda N=128 ranks=1 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0519685s
+Total compute time: 0.00650068s
+STAGES TIMES:
+* Initialization: 45.2911 ms
+* Interior computation: 2.3961 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 0.259663 ms
+* Error check: 3.64996 ms
+* Cleanup: 0.151844 ms
+DONE main-cuda N=128 ranks=1 repeat=2
+START main-cuda N=128 ranks=1 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0518874s
+Total compute time: 0.00650538s
+STAGES TIMES:
+* Initialization: 45.2044 ms
+* Interior computation: 2.39142 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 0.261923 ms
+* Error check: 3.65545 ms
+* Cleanup: 0.151726 ms
+DONE main-cuda N=128 ranks=1 repeat=3
+START main-cuda-atomic N=128 ranks=1 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0535229s
+Total compute time: 0.00806013s
+STAGES TIMES:
+* Initialization: 45.3235 ms
+* Interior computation: 2.39286 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 0.259581 ms
+* Error check: 5.17776 ms
+* Cleanup: 0.149963 ms
+DONE main-cuda-atomic N=128 ranks=1 repeat=3
+START main-cuda N=128 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0749759s
+Total compute time: 0.00467536s
+STAGES TIMES:
+* Initialization: 70.3877 ms
+* Interior computation: 1.27629 ms
+* Boundary exchange (rank average): 1.48589 ms
+* Boundary exchange stall (rank average): 0.414544 ms
+* Boundary computation: 0.2836 ms
+* Error check: 1.91952 ms
+* Cleanup: 0.377902 ms
+DONE main-cuda N=128 ranks=2 repeat=1
+START main-cuda-atomic N=128 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0747102s
+Total compute time: 0.00502606s
+STAGES TIMES:
+* Initialization: 69.3127 ms
+* Interior computation: 1.27392 ms
+* Boundary exchange (rank average): 1.26379 ms
+* Boundary exchange stall (rank average): 0.177168 ms
+* Boundary computation: 0.281223 ms
+* Error check: 2.72718 ms
+* Cleanup: 0.381078 ms
+DONE main-cuda-atomic N=128 ranks=2 repeat=1
+START main-cuda-atomic N=128 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0743623s
+Total compute time: 0.00531483s
+STAGES TIMES:
+* Initialization: 68.9577 ms
+* Interior computation: 1.27901 ms
+* Boundary exchange (rank average): 1.37659 ms
+* Boundary exchange stall (rank average): 0.303984 ms
+* Boundary computation: 0.286128 ms
+* Error check: 2.72635 ms
+* Cleanup: 0.373918 ms
+DONE main-cuda-atomic N=128 ranks=2 repeat=2
+START main-cuda N=128 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0734356s
+Total compute time: 0.00424741s
+STAGES TIMES:
+* Initialization: 68.7832 ms
+* Interior computation: 1.28448 ms
+* Boundary exchange (rank average): 1.28376 ms
+* Boundary exchange stall (rank average): 0.17992 ms
+* Boundary computation: 0.283517 ms
+* Error check: 1.93163 ms
+* Cleanup: 0.383021 ms
+DONE main-cuda N=128 ranks=2 repeat=2
+START main-cuda N=128 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0730942s
+Total compute time: 0.00422482s
+STAGES TIMES:
+* Initialization: 68.4708 ms
+* Interior computation: 1.29194 ms
+* Boundary exchange (rank average): 1.27266 ms
+* Boundary exchange stall (rank average): 0.174512 ms
+* Boundary computation: 0.286077 ms
+* Error check: 1.92158 ms
+* Cleanup: 0.377514 ms
+DONE main-cuda N=128 ranks=2 repeat=3
+START main-cuda-atomic N=128 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.0741667s
+Total compute time: 0.00533453s
+STAGES TIMES:
+* Initialization: 68.7753 ms
+* Interior computation: 1.28032 ms
+* Boundary exchange (rank average): 1.38978 ms
+* Boundary exchange stall (rank average): 0.324608 ms
+* Boundary computation: 0.284848 ms
+* Error check: 2.72739 ms
+* Cleanup: 0.377467 ms
+DONE main-cuda-atomic N=128 ranks=2 repeat=3
+START main-cuda N=512 ranks=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.476677s
+Total compute time: 0.423948s
+STAGES TIMES:
+* Initialization: 51.6436 ms
+* Interior computation: 203.684 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.03154 ms
+* Error check: 216.803 ms
+* Cleanup: 3.29057 ms
+DONE main-cuda N=512 ranks=1 repeat=1
+START main-cuda-atomic N=512 ranks=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.491507s
+Total compute time: 0.439702s
+STAGES TIMES:
+* Initialization: 50.9185 ms
+* Interior computation: 204.115 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.02766 ms
+* Error check: 231.999 ms
+* Cleanup: 3.21995 ms
+DONE main-cuda-atomic N=512 ranks=1 repeat=1
+START main-cuda-atomic N=512 ranks=1 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.491425s
+Total compute time: 0.439612s
+STAGES TIMES:
+* Initialization: 50.9144 ms
+* Interior computation: 204.024 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.03084 ms
+* Error check: 231.997 ms
+* Cleanup: 3.2298 ms
+DONE main-cuda-atomic N=512 ranks=1 repeat=2
+START main-cuda N=512 ranks=1 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.472225s
+Total compute time: 0.419325s
+STAGES TIMES:
+* Initialization: 51.5332 ms
+* Interior computation: 204.1 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.02831 ms
+* Error check: 212.041 ms
+* Cleanup: 3.29953 ms
+DONE main-cuda N=512 ranks=1 repeat=2
+START main-cuda N=512 ranks=1 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.471642s
+Total compute time: 0.419225s
+STAGES TIMES:
+* Initialization: 51.057 ms
+* Interior computation: 204.072 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.02664 ms
+* Error check: 211.971 ms
+* Cleanup: 3.29523 ms
+DONE main-cuda N=512 ranks=1 repeat=3
+START main-cuda-atomic N=512 ranks=1 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.491512s
+Total compute time: 0.439601s
+STAGES TIMES:
+* Initialization: 51.0224 ms
+* Interior computation: 204.065 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.02824 ms
+* Error check: 231.949 ms
+* Cleanup: 3.22064 ms
+DONE main-cuda-atomic N=512 ranks=1 repeat=3
+START main-cuda N=512 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.291864s
+Total compute time: 0.215837s
+STAGES TIMES:
+* Initialization: 73.3831 ms
+* Interior computation: 102.587 ms
+* Boundary exchange (rank average): 48.0357 ms
+* Boundary exchange stall (rank average): 0.329968 ms
+* Boundary computation: 1.13149 ms
+* Error check: 111.076 ms
+* Cleanup: 3.73294 ms
+DONE main-cuda N=512 ranks=2 repeat=1
+START main-cuda-atomic N=512 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.300344s
+Total compute time: 0.223642s
+STAGES TIMES:
+* Initialization: 74.1683 ms
+* Interior computation: 102.602 ms
+* Boundary exchange (rank average): 13.8008 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.15358 ms
+* Error check: 118.919 ms
+* Cleanup: 3.69265 ms
+DONE main-cuda-atomic N=512 ranks=2 repeat=1
+START main-cuda-atomic N=512 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.298429s
+Total compute time: 0.223956s
+STAGES TIMES:
+* Initialization: 72.8973 ms
+* Interior computation: 102.574 ms
+* Boundary exchange (rank average): 43.0036 ms
+* Boundary exchange stall (rank average): 0.167696 ms
+* Boundary computation: 1.16421 ms
+* Error check: 120.92 ms
+* Cleanup: 3.66151 ms
+DONE main-cuda-atomic N=512 ranks=2 repeat=2
+START main-cuda N=512 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.287199s
+Total compute time: 0.211367s
+STAGES TIMES:
+* Initialization: 73.0257 ms
+* Interior computation: 102.596 ms
+* Boundary exchange (rank average): 12.5293 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.16419 ms
+* Error check: 106.801 ms
+* Cleanup: 3.75917 ms
+DONE main-cuda N=512 ranks=2 repeat=2
+START main-cuda N=512 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.28726s
+Total compute time: 0.211318s
+STAGES TIMES:
+* Initialization: 73.1651 ms
+* Interior computation: 102.593 ms
+* Boundary exchange (rank average): 19.0323 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.1554 ms
+* Error check: 107.505 ms
+* Cleanup: 3.72998 ms
+DONE main-cuda N=512 ranks=2 repeat=3
+START main-cuda-atomic N=512 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.298773s
+Total compute time: 0.223578s
+STAGES TIMES:
+* Initialization: 72.6484 ms
+* Interior computation: 102.585 ms
+* Boundary exchange (rank average): 14.0805 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 1.15714 ms
+* Error check: 118.831 ms
+* Cleanup: 3.70399 ms
+DONE main-cuda-atomic N=512 ranks=2 repeat=3
+START main-cuda N=768 ranks=1 repeat=1
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.49086s
+Total compute time: 1.42188s
+STAGES TIMES:
+* Initialization: 64.7403 ms
+* Interior computation: 687.24 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.0256 ms
+* Error check: 725.729 ms
+* Cleanup: 10.8891 ms
+DONE main-cuda N=768 ranks=1 repeat=1
+START main-cuda-atomic N=768 ranks=1 repeat=1
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.83642s
+Total compute time: 1.76212s
+STAGES TIMES:
+* Initialization: 71.5397 ms
+* Interior computation: 686.967 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.04351 ms
+* Error check: 1064.96 ms
+* Cleanup: 10.6628 ms
+DONE main-cuda-atomic N=768 ranks=1 repeat=1
+START main-cuda-atomic N=768 ranks=1 repeat=2
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.83698s
+Total compute time: 1.76288s
+STAGES TIMES:
+* Initialization: 71.3597 ms
+* Interior computation: 686.832 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.04149 ms
+* Error check: 1065.85 ms
+* Cleanup: 10.6517 ms
+DONE main-cuda-atomic N=768 ranks=1 repeat=2
+START main-cuda N=768 ranks=1 repeat=2
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.49877s
+Total compute time: 1.42273s
+STAGES TIMES:
+* Initialization: 71.7967 ms
+* Interior computation: 686.81 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.02276 ms
+* Error check: 727.012 ms
+* Cleanup: 10.8875 ms
+DONE main-cuda N=768 ranks=1 repeat=2
+START main-cuda N=768 ranks=1 repeat=3
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.49836s
+Total compute time: 1.42274s
+STAGES TIMES:
+* Initialization: 71.3656 ms
+* Interior computation: 686.753 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.02723 ms
+* Error check: 727.077 ms
+* Cleanup: 10.8908 ms
+DONE main-cuda N=768 ranks=1 repeat=3
+START main-cuda-atomic N=768 ranks=1 repeat=3
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.84196s
+Total compute time: 1.76802s
+STAGES TIMES:
+* Initialization: 71.201 ms
+* Interior computation: 686.691 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.03943 ms
+* Error check: 1071.13 ms
+* Cleanup: 10.6585 ms
+DONE main-cuda-atomic N=768 ranks=1 repeat=3
+START main-cuda N=768 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.817002s
+Total compute time: 0.714812s
+STAGES TIMES:
+* Initialization: 94.0014 ms
+* Interior computation: 343.924 ms
+* Boundary exchange (rank average): 39.822 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.23341 ms
+* Error check: 366.06 ms
+* Cleanup: 11.635 ms
+DONE main-cuda N=768 ranks=2 repeat=1
+START main-cuda-atomic N=768 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.836617s
+Total compute time: 0.74382s
+STAGES TIMES:
+* Initialization: 85.4734 ms
+* Interior computation: 343.879 ms
+* Boundary exchange (rank average): 38.9859 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.21952 ms
+* Error check: 394.51 ms
+* Cleanup: 11.3692 ms
+DONE main-cuda-atomic N=768 ranks=2 repeat=1
+START main-cuda-atomic N=768 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.837604s
+Total compute time: 0.743829s
+STAGES TIMES:
+* Initialization: 86.3433 ms
+* Interior computation: 343.875 ms
+* Boundary exchange (rank average): 40.0843 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.21781 ms
+* Error check: 394.678 ms
+* Cleanup: 11.3914 ms
+DONE main-cuda-atomic N=768 ranks=2 repeat=2
+START main-cuda N=768 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.809561s
+Total compute time: 0.71474s
+STAGES TIMES:
+* Initialization: 86.5304 ms
+* Interior computation: 343.879 ms
+* Boundary exchange (rank average): 42.637 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.22986 ms
+* Error check: 366.185 ms
+* Cleanup: 11.6124 ms
+DONE main-cuda N=768 ranks=2 repeat=2
+START main-cuda N=768 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.805506s
+Total compute time: 0.714813s
+STAGES TIMES:
+* Initialization: 82.4791 ms
+* Interior computation: 343.935 ms
+* Boundary exchange (rank average): 58.761 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.2045 ms
+* Error check: 367.955 ms
+* Cleanup: 11.536 ms
+DONE main-cuda N=768 ranks=2 repeat=3
+START main-cuda-atomic N=768 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.837061s
+Total compute time: 0.743889s
+STAGES TIMES:
+* Initialization: 85.8273 ms
+* Interior computation: 343.927 ms
+* Boundary exchange (rank average): 39.3169 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 2.23494 ms
+* Error check: 394.552 ms
+* Cleanup: 11.3896 ms
+DONE main-cuda-atomic N=768 ranks=2 repeat=3
+START main-cuda N=1024 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 1.81647s
+Total compute time: 1.68887s
+STAGES TIMES:
+* Initialization: 108.922 ms
+* Interior computation: 819.069 ms
+* Boundary exchange (rank average): 54.4218 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 3.66884 ms
+* Error check: 857.838 ms
+* Cleanup: 26.7829 ms
+DONE main-cuda N=1024 ranks=2 repeat=1
+START main-cuda-atomic N=1024 ranks=2 repeat=1
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 2.1987s
+Total compute time: 2.05962s
+STAGES TIMES:
+* Initialization: 122.269 ms
+* Interior computation: 819.058 ms
+* Boundary exchange (rank average): 304.711 ms
+* Boundary exchange stall (rank average): 5.72194 ms
+* Boundary computation: 3.67922 ms
+* Error check: 1226.97 ms
+* Cleanup: 26.1817 ms
+DONE main-cuda-atomic N=1024 ranks=2 repeat=1
+START main-cuda-atomic N=1024 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 2.19848s
+Total compute time: 2.05943s
+STAGES TIMES:
+* Initialization: 122.383 ms
+* Interior computation: 818.967 ms
+* Boundary exchange (rank average): 301.191 ms
+* Boundary exchange stall (rank average): 5.30223 ms
+* Boundary computation: 3.6931 ms
+* Error check: 1226.87 ms
+* Cleanup: 26.1948 ms
+DONE main-cuda-atomic N=1024 ranks=2 repeat=2
+START main-cuda N=1024 ranks=2 repeat=2
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 1.83103s
+Total compute time: 1.68883s
+STAGES TIMES:
+* Initialization: 123.558 ms
+* Interior computation: 818.949 ms
+* Boundary exchange (rank average): 54.036 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 3.66142 ms
+* Error check: 858.015 ms
+* Cleanup: 26.7806 ms
+DONE main-cuda N=1024 ranks=2 repeat=2
+START main-cuda N=1024 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 1.83162s
+Total compute time: 1.68877s
+STAGES TIMES:
+* Initialization: 124.25 ms
+* Interior computation: 819.038 ms
+* Boundary exchange (rank average): 54.1636 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary computation: 3.65998 ms
+* Error check: 857.863 ms
+* Cleanup: 26.7426 ms
+DONE main-cuda N=1024 ranks=2 repeat=3
+START main-cuda-atomic N=1024 ranks=2 repeat=3
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 2.19905s
+Total compute time: 2.05997s
+STAGES TIMES:
+* Initialization: 122.388 ms
+* Interior computation: 818.964 ms
+* Boundary exchange (rank average): 326.794 ms
+* Boundary exchange stall (rank average): 6.95854 ms
+* Boundary computation: 3.67839 ms
+* Error check: 1227.4 ms
+* Cleanup: 26.1027 ms
+DONE main-cuda-atomic N=1024 ranks=2 repeat=3

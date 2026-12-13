@@ -1,0 +1,1080 @@
+******************************************************************************
+**                                                                          **
+**            Welcome to the MSU Technical Computing Cluster                **
+**                                                                          **
+******************************************************************************
+
+Welcome edu-cmc-skmodel26-622-09 to cluster login node polus (Sun Dec 13 15:29:49 MSK 2026).
+
+Server Model:  8335-GTB
+
+RedHat Release: Red Hat Enterprise Linux Server release 7.5 (Maipo).
+
+RedHat Kernel version 3.10.0-693.1.1.el7.ppc64le.
+
+System Load:	0.29, 0.30, 0.27	System Uptime:		115 days 22 hours 37 min 26 sec
+Memory Usage:	0.0%			Swap Usage:		0.0%
+Usage On /:	555G			Access Rights on /:	
+Local Users:	10			
+Processes:	1474			
+
+POLUS usage:
+ POLUS is our login node where you can compile your application.
+ This is also where you can submit Platform LSF jobs.
+ Please do not run heavy jobs locally on this server.
+
+Platform LSF information:
+ Platform LSF is our scheduler. Unless told otherwise please use the LSF normal queue.
+ There is detailed information on how to run applications with LSF on our cluster
+ at this web link: /polusfs/setenv/UseLSF.txt or public documentation on IBM Site.
+ If your application requires more then 256Gb memory than you should use
+ LSF queue largeq to sumit your job.
+
+Cuda 9.1:
+ Cuda 9.1 has been installed on all nodes in the LSF normal queue. 
+ By default PATH and LD_LIBRARY_PATH set automaticaly after login.
+ 
+IBM Spectrum MPI available:
+ We have installed the new Spectrum MPI. 
+ Run 'source /polusfs/setenv/setup.SMPI' to set environment variables.
+
+OpenMPI:
+ OpenMPI installed and integrated with LSF.
+ Run 'source /polusfs/setenv/setup.OpenMPI' to set environment variables.
+
+IBM ESSL/PESSL:
+ IBM Engineering and Science Subroutine Library (ESSL) and Parallel ESSL are installed on cluster.
+ Details see in '/polusfs/setenv' folder.
+
+For more documentation see http://hpc.cs.msu.ru/polus
+
+*****************************************************************************
+
+
+START main-cuda2 N=128 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.112473s
+Host to device time: 2.2135e-05s
+Total time: 0.00293867s
+Initial layer time: 6.1563e-05s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.00241242s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000258345s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000157772s
+MPI finalize wall time on rank 0: 0.0381672s
+Program wall time on rank 0: 0.153813s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 50331632 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=128 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=128 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.105992s
+Host to device time: 1.8998e-05s
+Total time: 0.00467186s
+Initial layer time: 5.0981e-05s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.00238416s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00025796s
+Error accumulation time: 0.0017605s
+Final error reduction GPU time: 2.1351e-05s
+Device to host time: 1.8342e-05s
+Final error reduction MPI time: 3.2486e-05s
+Cleanup wall time: 0.000162554s
+MPI finalize wall time on rank 0: 0.0384784s
+Program wall time on rank 0: 0.14942s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 50863896 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=128 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=128 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.247236s
+Host to device time: 3.0171e-05s
+Total time: 0.00199678s
+Initial layer time: 4.5231e-05s
+Halo download and MPI posting time: 0.000521938s
+Internal compute time: 0.00128752s
+MPI wait time: 0.000456938s
+Halo exchange window: 0.00136787s
+Boundary compute time: 0.000279617s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000368297s
+MPI finalize wall time on rank 0: 0.200762s
+Program wall time on rank 0: 0.450467s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 25752056 B
+MPI host payload sent per rank: 5201920 B
+DONE main-cuda2 N=128 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=128 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Setup wall time: 0.241725s
+Host to device time: 2.0905e-05s
+Total time: 0.00305549s
+Initial layer time: 3.7074e-05s
+Halo download and MPI posting time: 0.000525255s
+Internal compute time: 0.00127565s
+MPI wait time: 0.00048314s
+Halo exchange window: 0.00139424s
+Boundary compute time: 0.000283336s
+Error accumulation time: 0.00101043s
+Final error reduction GPU time: 2.16e-05s
+Device to host time: 1.4531e-05s
+Final error reduction MPI time: 3.4577e-05s
+Cleanup wall time: 0.000371255s
+MPI finalize wall time on rank 0: 0.137035s
+Program wall time on rank 0: 0.382438s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 26020280 B
+MPI host payload sent per rank: 5201920 B
+DONE main-cuda2 N=128 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.100524s
+Host to device time: 2.0434e-05s
+Total time: 0.00291941s
+Initial layer time: 5.9797e-05s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.00239654s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000258658s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00014858s
+MPI finalize wall time on rank 0: 0.0405516s
+Program wall time on rank 0: 0.144218s
+Rank 0: GPU 0, peak GPU allocations 50331632 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 50331632 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.10563s
+Host to device time: 1.8698e-05s
+Total time: 0.00469054s
+Initial layer time: 5.15e-05s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.00238349s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000264458s
+Error accumulation time: 0.00176597s
+Final error reduction GPU time: 2.1606e-05s
+Device to host time: 1.7822e-05s
+Final error reduction MPI time: 3.4264e-05s
+Cleanup wall time: 0.000159746s
+MPI finalize wall time on rank 0: 0.0389819s
+Program wall time on rank 0: 0.149578s
+Rank 0: GPU 0, peak GPU allocations 50863896 B, peak host RSS 186176 KiB
+Max GPU allocation per rank: 50863896 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.244718s
+Host to device time: 2.3484e-05s
+Total time: 0.00198802s
+Initial layer time: 4.5023e-05s
+Halo download and MPI posting time: 0.000513954s
+Internal compute time: 0.00128954s
+MPI wait time: 0.000453378s
+Halo exchange window: 0.00135641s
+Boundary compute time: 0.000279868s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000372933s
+MPI finalize wall time on rank 0: 0.137453s
+Program wall time on rank 0: 0.384627s
+Rank 0: GPU 0, peak GPU allocations 25752056 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 25361904 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 25752056 B
+MPI host payload sent per rank: 5201920 B
+DONE main-cuda2 N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Setup wall time: 0.243656s
+Host to device time: 1.9605e-05s
+Total time: 0.003012s
+Initial layer time: 3.7207e-05s
+Halo download and MPI posting time: 0.000513378s
+Internal compute time: 0.00127942s
+MPI wait time: 0.000483451s
+Halo exchange window: 0.00138961s
+Boundary compute time: 0.000279128s
+Error accumulation time: 0.00100524s
+Final error reduction GPU time: 1.7621e-05s
+Device to host time: 1.4479e-05s
+Final error reduction MPI time: 2.2764e-05s
+Cleanup wall time: 0.000375322s
+MPI finalize wall time on rank 0: 0.135004s
+Program wall time on rank 0: 0.382603s
+Rank 0: GPU 0, peak GPU allocations 26020280 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 25625944 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 26020280 B
+MPI host payload sent per rank: 5201920 B
+DONE main-cuda2 N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=256 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.101719s
+Host to device time: 2.2477e-05s
+Total time: 0.0190896s
+Initial layer time: 0.000317691s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.0181853s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000378523s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000489653s
+MPI finalize wall time on rank 0: 0.033938s
+Program wall time on rank 0: 0.155314s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 402653168 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=256 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=256 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.103353s
+Host to device time: 1.8511e-05s
+Total time: 0.0316518s
+Initial layer time: 0.000309793s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.0181778s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000382953s
+Error accumulation time: 0.012561s
+Final error reduction GPU time: 2.5955e-05s
+Device to host time: 2.0446e-05s
+Final error reduction MPI time: 3.1957e-05s
+Cleanup wall time: 0.000505008s
+MPI finalize wall time on rank 0: 0.0411493s
+Program wall time on rank 0: 0.176779s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 186176 KiB
+Max GPU allocation per rank: 406944824 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=256 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=256 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.242233s
+Host to device time: 2.4756e-05s
+Total time: 0.00997493s
+Initial layer time: 0.000174797s
+Halo download and MPI posting time: 0.00125121s
+Internal compute time: 0.0091559s
+MPI wait time: 0.00153692s
+Halo exchange window: 0.00370742s
+Boundary compute time: 0.00042979s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000709219s
+MPI finalize wall time on rank 0: 0.132418s
+Program wall time on rank 0: 0.385944s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 203678712 B
+MPI host payload sent per rank: 20889600 B
+DONE main-cuda2 N=256 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=256 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Setup wall time: 0.24329s
+Host to device time: 2.1e-05s
+Total time: 0.0163517s
+Initial layer time: 0.000164793s
+Halo download and MPI posting time: 0.0012788s
+Internal compute time: 0.00914461s
+MPI wait time: 0.00116217s
+Halo exchange window: 0.00346291s
+Boundary compute time: 0.000433226s
+Error accumulation time: 0.00642303s
+Final error reduction GPU time: 2.1227e-05s
+Device to host time: 1.4713e-05s
+Final error reduction MPI time: 2.1064e-05s
+Cleanup wall time: 0.0007584s
+MPI finalize wall time on rank 0: 0.138614s
+Program wall time on rank 0: 0.399172s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 205832952 B
+MPI host payload sent per rank: 20889600 B
+DONE main-cuda2 N=256 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.106533s
+Host to device time: 2.3314e-05s
+Total time: 0.0193694s
+Initial layer time: 0.00031748s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.0184625s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000380213s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000489551s
+MPI finalize wall time on rank 0: 0.033419s
+Program wall time on rank 0: 0.159888s
+Rank 0: GPU 0, peak GPU allocations 402653168 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 402653168 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.104035s
+Host to device time: 1.951e-05s
+Total time: 0.0319304s
+Initial layer time: 0.000310215s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.0184554s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.000381589s
+Error accumulation time: 0.0125587s
+Final error reduction GPU time: 2.5959e-05s
+Device to host time: 1.9039e-05s
+Final error reduction MPI time: 3.4012e-05s
+Cleanup wall time: 0.000507686s
+MPI finalize wall time on rank 0: 0.0406919s
+Program wall time on rank 0: 0.177286s
+Rank 0: GPU 0, peak GPU allocations 406944824 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 406944824 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.244491s
+Host to device time: 2.4973e-05s
+Total time: 0.010124s
+Initial layer time: 0.00017467s
+Halo download and MPI posting time: 0.0012358s
+Internal compute time: 0.0092967s
+MPI wait time: 0.00175208s
+Halo exchange window: 0.00385764s
+Boundary compute time: 0.000434955s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.000710521s
+MPI finalize wall time on rank 0: 0.131252s
+Program wall time on rank 0: 0.386699s
+Rank 0: GPU 0, peak GPU allocations 203678712 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 202111984 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 203678712 B
+MPI host payload sent per rank: 20889600 B
+DONE main-cuda2 N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Setup wall time: 0.245786s
+Host to device time: 1.9703e-05s
+Total time: 0.0164879s
+Initial layer time: 0.000165953s
+Halo download and MPI posting time: 0.00127292s
+Internal compute time: 0.00927715s
+MPI wait time: 0.00120266s
+Halo exchange window: 0.00341671s
+Boundary compute time: 0.000432188s
+Error accumulation time: 0.00642303s
+Final error reduction GPU time: 2.1252e-05s
+Device to host time: 1.4455e-05s
+Final error reduction MPI time: 2.2575e-05s
+Cleanup wall time: 0.000754191s
+MPI finalize wall time on rank 0: 0.135847s
+Program wall time on rank 0: 0.399036s
+Rank 0: GPU 0, peak GPU allocations 205832952 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 204249400 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 205832952 B
+MPI host payload sent per rank: 20889600 B
+DONE main-cuda2 N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=512 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.111247s
+Host to device time: 2.5609e-05s
+Total time: 0.206966s
+Initial layer time: 0.00239215s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.203332s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00102987s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00322915s
+MPI finalize wall time on rank 0: 0.0402556s
+Program wall time on rank 0: 0.361778s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 186112 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=512 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=512 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.106807s
+Host to device time: 1.9112e-05s
+Total time: 0.296848s
+Initial layer time: 0.00216065s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.203743s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00101743s
+Error accumulation time: 0.0897074s
+Final error reduction GPU time: 8.5908e-05s
+Device to host time: 1.8902e-05s
+Final error reduction MPI time: 3.232e-05s
+Cleanup wall time: 0.00326076s
+MPI finalize wall time on rank 0: 0.0401151s
+Program wall time on rank 0: 0.447209s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 186240 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=512 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=512 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.249002s
+Host to device time: 3.238e-05s
+Total time: 0.104901s
+Initial layer time: 0.00120934s
+Halo download and MPI posting time: 0.00431258s
+Internal compute time: 0.102475s
+MPI wait time: 0.00754755s
+Halo exchange window: 0.0151987s
+Boundary compute time: 0.00115076s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00339725s
+MPI finalize wall time on rank 0: 0.131443s
+Program wall time on rank 0: 0.488865s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI host payload sent per rank: 83722240 B
+DONE main-cuda2 N=512 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=512 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Setup wall time: 0.252797s
+Host to device time: 2.7049e-05s
+Total time: 0.149767s
+Initial layer time: 0.00109277s
+Halo download and MPI posting time: 0.00433597s
+Internal compute time: 0.102465s
+MPI wait time: 0.00841157s
+Halo exchange window: 0.0161258s
+Boundary compute time: 0.00117092s
+Error accumulation time: 0.0450614s
+Final error reduction GPU time: 5.5017e-05s
+Device to host time: 1.9033e-05s
+Final error reduction MPI time: 0.000504791s
+Cleanup wall time: 0.00371714s
+MPI finalize wall time on rank 0: 0.131098s
+Program wall time on rank 0: 0.537624s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI host payload sent per rank: 83722240 B
+DONE main-cuda2 N=512 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.105544s
+Host to device time: 2.3746e-05s
+Total time: 0.207218s
+Initial layer time: 0.00214885s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.203838s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00102005s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00321865s
+MPI finalize wall time on rank 0: 0.0397334s
+Program wall time on rank 0: 0.355793s
+Rank 0: GPU 0, peak GPU allocations 3221225456 B, peak host RSS 186880 KiB
+Max GPU allocation per rank: 3221225456 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.105211s
+Host to device time: 1.957e-05s
+Total time: 0.296331s
+Initial layer time: 0.00213938s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.203784s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00102426s
+Error accumulation time: 0.0891646s
+Final error reduction GPU time: 8.7279e-05s
+Device to host time: 2.0128e-05s
+Final error reduction MPI time: 3.3537e-05s
+Cleanup wall time: 0.0032631s
+MPI finalize wall time on rank 0: 0.0409429s
+Program wall time on rank 0: 0.445931s
+Rank 0: GPU 0, peak GPU allocations 3255693432 B, peak host RSS 186048 KiB
+Max GPU allocation per rank: 3255693432 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.245817s
+Host to device time: 2.998e-05s
+Total time: 0.1049s
+Initial layer time: 0.00109976s
+Halo download and MPI posting time: 0.00432602s
+Internal compute time: 0.102492s
+MPI wait time: 0.0096549s
+Halo exchange window: 0.0172891s
+Boundary compute time: 0.00112136s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.00321292s
+MPI finalize wall time on rank 0: 0.199232s
+Program wall time on rank 0: 0.553283s
+Rank 0: GPU 0, peak GPU allocations 1620035576 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 1613756400 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 1620035576 B
+MPI host payload sent per rank: 83722240 B
+DONE main-cuda2 N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Setup wall time: 0.247147s
+Host to device time: 2.7529e-05s
+Total time: 0.149754s
+Initial layer time: 0.00108622s
+Halo download and MPI posting time: 0.00432024s
+Internal compute time: 0.102449s
+MPI wait time: 0.0109355s
+Halo exchange window: 0.0186619s
+Boundary compute time: 0.00116564s
+Error accumulation time: 0.0448443s
+Final error reduction GPU time: 5.4367e-05s
+Device to host time: 1.7387e-05s
+Final error reduction MPI time: 0.000834595s
+Cleanup wall time: 0.00370739s
+MPI finalize wall time on rank 0: 0.136143s
+Program wall time on rank 0: 0.536992s
+Rank 0: GPU 0, peak GPU allocations 1637303288 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 1630956664 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 1637303288 B
+MPI host payload sent per rank: 83722240 B
+DONE main-cuda2 N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=864 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.118735s
+Host to device time: 2.4789e-05s
+Total time: 0.992807s
+Initial layer time: 0.0102487s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.979813s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00251415s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0151094s
+MPI finalize wall time on rank 0: 0.0404578s
+Program wall time on rank 0: 1.16719s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 186176 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=864 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=864 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.166163s
+Host to device time: 2.0722e-05s
+Total time: 1.42044s
+Initial layer time: 0.0102399s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.979532s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00253367s
+Error accumulation time: 0.427877s
+Final error reduction GPU time: 0.000343588s
+Device to host time: 2.6653e-05s
+Final error reduction MPI time: 4.4815e-05s
+Cleanup wall time: 0.123411s
+MPI finalize wall time on rank 0: 0.0391441s
+Program wall time on rank 0: 1.74962s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 186176 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=864 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=864 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.263172s
+Host to device time: 3.4612e-05s
+Total time: 0.497905s
+Initial layer time: 0.00578243s
+Halo download and MPI posting time: 0.0114494s
+Internal compute time: 0.489846s
+MPI wait time: 0.0210843s
+Halo exchange window: 0.0399851s
+Boundary compute time: 0.00268346s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.015388s
+MPI finalize wall time on rank 0: 0.134581s
+Program wall time on rank 0: 0.912101s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI host payload sent per rank: 238602240 B
+DONE main-cuda2 N=864 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=864 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 1
+Check error: True
+Precision: Double
+Max error: 3.216635e-08
+Setup wall time: 0.263632s
+Host to device time: 3.2664e-05s
+Total time: 0.712136s
+Initial layer time: 0.00514213s
+Halo download and MPI posting time: 0.0115428s
+Internal compute time: 0.489736s
+MPI wait time: 0.0241443s
+Halo exchange window: 0.0446387s
+Boundary compute time: 0.00271977s
+Error accumulation time: 0.214376s
+Final error reduction GPU time: 0.000182564s
+Device to host time: 1.9367e-05s
+Final error reduction MPI time: 0.000905181s
+Cleanup wall time: 0.016158s
+MPI finalize wall time on rank 0: 0.136291s
+Program wall time on rank 0: 1.12854s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 293888 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI host payload sent per rank: 238602240 B
+DONE main-cuda2 N=864 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.121791s
+Host to device time: 2.4973e-05s
+Total time: 0.992684s
+Initial layer time: 0.0102472s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.979685s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.0025197s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0151229s
+MPI finalize wall time on rank 0: 0.0402901s
+Program wall time on rank 0: 1.16997s
+Rank 0: GPU 0, peak GPU allocations 15479341040 B, peak host RSS 186176 KiB
+Max GPU allocation per rank: 15479341040 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=864 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda2 N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.164704s
+Host to device time: 2.3183e-05s
+Total time: 1.42006s
+Initial layer time: 0.0102403s
+Halo download and MPI posting time: 0s
+Internal compute time: 0.979684s
+MPI wait time: 0s
+Halo exchange window: 0s
+Boundary compute time: 0.00252368s
+Error accumulation time: 0.42737s
+Final error reduction GPU time: 0.000345883s
+Device to host time: 2.9785e-05s
+Final error reduction MPI time: 4.2014e-05s
+Cleanup wall time: 0.123365s
+MPI finalize wall time on rank 0: 0.0390119s
+Program wall time on rank 0: 1.74761s
+Rank 0: GPU 0, peak GPU allocations 15645238336 B, peak host RSS 186176 KiB
+Max GPU allocation per rank: 15645238336 B
+MPI host payload sent per rank: 0 B
+DONE main-cuda2 N=864 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda2 N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.261995s
+Host to device time: 3.4434e-05s
+Total time: 0.497804s
+Initial layer time: 0.00518697s
+Halo download and MPI posting time: 0.0115104s
+Internal compute time: 0.489807s
+MPI wait time: 0.0226414s
+Halo exchange window: 0.0431074s
+Boundary compute time: 0.00272501s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0155015s
+MPI finalize wall time on rank 0: 0.131788s
+Program wall time on rank 0: 0.907214s
+Rank 0: GPU 0, peak GPU allocations 7766520184 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 7748625008 B, peak host RSS 293888 KiB
+Max GPU allocation per rank: 7766520184 B
+MPI host payload sent per rank: 238602240 B
+DONE main-cuda2 N=864 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 864
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 5.936667e-09
+Setup wall time: 0.26426s
+Host to device time: 2.7068e-05s
+Total time: 0.712159s
+Initial layer time: 0.00514098s
+Halo download and MPI posting time: 0.0114999s
+Internal compute time: 0.489742s
+MPI wait time: 0.0244433s
+Halo exchange window: 0.0449004s
+Boundary compute time: 0.00271546s
+Error accumulation time: 0.2144s
+Final error reduction GPU time: 0.000183947s
+Device to host time: 2.0795e-05s
+Final error reduction MPI time: 0.000956824s
+Cleanup wall time: 0.0160236s
+MPI finalize wall time on rank 0: 0.136966s
+Program wall time on rank 0: 1.12973s
+Rank 0: GPU 0, peak GPU allocations 7849564952 B, peak host RSS 293952 KiB
+Rank 1: GPU 1, peak GPU allocations 7831477544 B, peak host RSS 293824 KiB
+Max GPU allocation per rank: 7849564952 B
+MPI host payload sent per rank: 238602240 B
+DONE main-cuda2 N=864 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=1088 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.279405s
+Host to device time: 3.3819e-05s
+Total time: 0.997995s
+Initial layer time: 0.0102807s
+Halo download and MPI posting time: 0.0179509s
+Internal compute time: 0.983495s
+MPI wait time: 0.0403259s
+Halo exchange window: 0.072122s
+Boundary compute time: 0.0040719s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0300084s
+MPI finalize wall time on rank 0: 0.200054s
+Program wall time on rank 0: 1.5076s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 297536 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 297536 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI host payload sent per rank: 378449920 B
+DONE main-cuda2 N=1088 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=1088 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 1
+Check error: True
+Precision: Double
+Max error: 9.464998e-09
+Setup wall time: 0.302586s
+Host to device time: 3.2445e-05s
+Total time: 1.42541s
+Initial layer time: 0.0102471s
+Halo download and MPI posting time: 0.0179641s
+Internal compute time: 0.983393s
+MPI wait time: 0.039329s
+Halo exchange window: 0.0710618s
+Boundary compute time: 0.00406713s
+Error accumulation time: 0.42814s
+Final error reduction GPU time: 0.000350205s
+Device to host time: 2.4754e-05s
+Final error reduction MPI time: 0.00141234s
+Cleanup wall time: 0.0315604s
+MPI finalize wall time on rank 0: 0.136853s
+Program wall time on rank 0: 1.89712s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 297536 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 297536 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI host payload sent per rank: 378449920 B
+DONE main-cuda2 N=1088 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda2 N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Setup wall time: 0.301695s
+Host to device time: 3.7209e-05s
+Total time: 0.997992s
+Initial layer time: 0.0102834s
+Halo download and MPI posting time: 0.0179432s
+Internal compute time: 0.98349s
+MPI wait time: 0.040785s
+Halo exchange window: 0.0725511s
+Boundary compute time: 0.00406853s
+Error accumulation time: 0s
+Final error reduction GPU time: 0s
+Device to host time: 0s
+Final error reduction MPI time: 0s
+Cleanup wall time: 0.0300077s
+MPI finalize wall time on rank 0: 0.13933s
+Program wall time on rank 0: 1.46937s
+Rank 0: GPU 0, peak GPU allocations 15497545976 B, peak host RSS 297536 KiB
+Rank 1: GPU 1, peak GPU allocations 15469162224 B, peak host RSS 297472 KiB
+Max GPU allocation per rank: 15497545976 B
+MPI host payload sent per rank: 378449920 B
+DONE main-cuda2 N=1088 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda2 N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 1088
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 3.630767e-09
+Setup wall time: 0.301131s
+Host to device time: 3.0096e-05s
+Total time: 1.42576s
+Initial layer time: 0.0102796s
+Halo download and MPI posting time: 0.0179059s
+Internal compute time: 0.982854s
+MPI wait time: 0.0485784s
+Halo exchange window: 0.0802697s
+Boundary compute time: 0.00408355s
+Error accumulation time: 0.428395s
+Final error reduction GPU time: 0.000349421s
+Device to host time: 2.5883e-05s
+Final error reduction MPI time: 0.00267632s
+Cleanup wall time: 0.0315561s
+MPI finalize wall time on rank 0: 0.133253s
+Program wall time on rank 0: 1.89242s
+Rank 0: GPU 0, peak GPU allocations 15663413480 B, peak host RSS 297600 KiB
+Rank 1: GPU 1, peak GPU allocations 15634724832 B, peak host RSS 297536 KiB
+Max GPU allocation per rank: 15663413480 B
+MPI host payload sent per rank: 378449920 B
+DONE main-cuda2 N=1088 L=3.141592653589793 ranks=2 check_error=1 repeat=1

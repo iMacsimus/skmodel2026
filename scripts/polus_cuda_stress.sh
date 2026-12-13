@@ -14,7 +14,7 @@ module load OpenMPI/4.0.0
 ulimit -s 10240
 
 nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv
-mpi_args=(--mca pml ob1 --mca btl self,smcuda --mca btl_smcuda_use_cuda_ipc 0)
+mpi_args=(--mca pml ob1 --mca btl self,vader --mca mpi_cuda_support 0)
 grids=(864 1088)  # About 14.6 GiB per GPU with the error buffers allocated.
 for ranks in 1 2; do
   grid=${grids[ranks - 1]}

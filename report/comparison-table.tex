@@ -1,0 +1,33 @@
+\begingroup\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|r|r|l|r|r|r|r|r|}
+\caption{Время расчёта и ускорение GPU относительно лучшей конфигурации CPU, $L=1$} \\
+\hline\multicolumn{1}{|c|}{$N$} & \multicolumn{1}{|c|}{Расчёт ошибки} & \multicolumn{1}{|c|}{Лучший CPU ($p/t$)} & \multicolumn{1}{|c|}{CPU} & \multicolumn{1}{|c|}{1 GPU} & \multicolumn{1}{|c|}{2 GPU} & \multicolumn{1}{|c|}{$S_{1}$} & \multicolumn{1}{|c|}{$S_{2}$} \\
+\hline
+\endfirsthead
+\caption[]{Время расчёта и ускорение GPU относительно лучшей конфигурации CPU, $L=1$ (продолжение)} \\
+\hline\multicolumn{1}{|c|}{$N$} & \multicolumn{1}{|c|}{Расчёт ошибки} & \multicolumn{1}{|c|}{Лучший CPU ($p/t$)} & \multicolumn{1}{|c|}{CPU} & \multicolumn{1}{|c|}{1 GPU} & \multicolumn{1}{|c|}{2 GPU} & \multicolumn{1}{|c|}{$S_{1}$} & \multicolumn{1}{|c|}{$S_{2}$} \\
+\hline
+\endhead
+\endfoot
+128 & нет & MPI (48 / 1) & 11{,}3~мс & 2{,}94~мс & 2{,}87~мс & 3{,}83 & 3{,}93 \\
+\hline
+128 & да & MPI (48 / 1) & 13{,}1~мс & 6{,}5~мс & 4{,}6~мс & 2{,}02 & 2{,}85 \\
+\hline
+256 & нет & MPI (48 / 1) & 98{,}9~мс & 19{,}2~мс & 10{,}8~мс & 5{,}16 & 9{,}16 \\
+\hline
+256 & да & MPI (48 / 1) & 0{,}103~с & 47{,}1~мс & 24{,}4~мс & 2{,}19 & 4{,}21 \\
+\hline
+512 & нет & MPI (48 / 1) & 0{,}788~с & 0{,}208~с & 0{,}105~с & 3{,}79 & 7{,}46 \\
+\hline
+512 & да & MPI (48 / 1) & 0{,}818~с & 0{,}419~с & 0{,}211~с & 1{,}95 & 3{,}87 \\
+\hline
+768 & нет & MPI (48 / 1) & 2{,}71~с & 0{,}697~с & 0{,}351~с & 3{,}88 & 7{,}71 \\
+\hline
+768 & да & MPI (48 / 1) & 2{,}63~с & 1{,}42~с & 0{,}715~с & 1{,}85 & 3{,}67 \\
+\hline
+1024 & нет & MPI (48 / 1) & 6{,}49~с & -- & 0{,}833~с & -- & 7{,}79 \\
+\hline
+1024 & да & MPI (48 / 1) & 6{,}56~с & -- & 1{,}69~с & -- & 3{,}89 \\
+\hline
+\end{longtable}\endgroup
