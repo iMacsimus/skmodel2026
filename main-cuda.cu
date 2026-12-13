@@ -113,7 +113,7 @@ enum Phase {
   BoundaryExchangeStall,
   BoundaryComputation,
   ErrorCheck,
-  Finalize,
+  Cleanup,
   PhaseCount
 };
 const char *PhaseStr[] = {"Initialization",
@@ -122,7 +122,7 @@ const char *PhaseStr[] = {"Initialization",
                           "Boundary exchange stall (rank average)",
                           "Boundary computation",
                           "Error check",
-                          "Finalize"};
+                          "Cleanup"};
 
 void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
   const size_t layer_size = (size_t)grid.plane_size * (grid.sizes[2] + 2);
@@ -295,14 +295,16 @@ double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stre
 }
 
 void print_results(const Grid& grid, bool compute_error, double max_error,
-                   const double (&times)[PhaseCount], double total_time) {
+                   const double (&times)[PhaseCount], double total_time, double compute_time) {
   std::cout << "MPI processes: " << size << '\n'
             << "Nitems: " << grid.sizes[0] << '\n'
             << "L: " << L << '\n'
             << "Check error: " << (compute_error ? "True" : "False") << '\n'
             << "Precision: Double\n"
-            << "Max error: " << std::scientific << max_error << '\n'
-            << "Total time: " << std::defaultfloat << total_time << "s\n"
+            << "Max error: " << std::scientific << max_error << '\n';
+  std::cout.unsetf(std::ios_base::floatfield);
+  std::cout << "Total time: " << total_time << "s\n"
+            << "Total compute time: " << compute_time << "s\n"
             << "STAGES TIMES:\n";
   for (int phase = 0; phase < PhaseCount; ++phase) {
     std::cout << "* " << PhaseStr[phase] << ": " << times[phase] * 1000.0 << " ms\n";
@@ -310,8 +312,8 @@ void print_results(const Grid& grid, bool compute_error, double max_error,
 }
 
 int main(int argc, char* argv[]) {
-  const auto program_start = Clock::now();
   MPI_Init(&argc, &argv);
+  const auto calculation_start = Clock::now();
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &size);
 
@@ -345,12 +347,14 @@ int main(int argc, char* argv[]) {
   CUDA_CALL(cudaEventCreate(&data.internal_end));
   double times[PhaseCount] = {};
   upload_components(grid, data, stream);
-  times[Initialization] = elapsed(program_start);
+  times[Initialization] = elapsed(calculation_start);
 
+  const auto compute_start = Clock::now();
   solve(grid, data, compute_error, stream, times);
+  const double local_compute_time = elapsed(compute_start);
   const double max_error = compute_error ? collect_error(grid, data, stream, times) : 0.0;
 
-  const auto finalize_start = Clock::now();
+  const auto cleanup_start = Clock::now();
   CUDA_CALL(cudaEventDestroy(data.internal_end));
   CUDA_CALL(cudaEventDestroy(data.internal_start));
   if (size == 2) {
@@ -362,8 +366,11 @@ int main(int argc, char* argv[]) {
   }
   CUDA_CALL(cudaFree(data.storage));
   CUDA_CALL(cudaStreamDestroy(stream));
+  times[Cleanup] = elapsed(cleanup_start);
   double max_times[PhaseCount] = {};
-  MPI_Reduce(times, max_times, Finalize, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+  double compute_time = 0.0;
+  MPI_Reduce(times, max_times, PhaseCount, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+  MPI_Reduce(&local_compute_time, &compute_time, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
   if (size == 2) {
     double exchange_sums[2] = {};
     MPI_Reduce(times + BoundaryExchange, exchange_sums, 2, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
@@ -373,12 +380,10 @@ int main(int argc, char* argv[]) {
     }
   }
 
+  const double total_time = elapsed(calculation_start);
   MPI_Finalize();
-  const auto program_end = Clock::now();
   if (rank == 0) {
-    max_times[Finalize] = std::chrono::duration<double>(program_end - finalize_start).count();
-    const double total_time = std::chrono::duration<double>(program_end - program_start).count();
-    print_results(grid, compute_error, max_error, max_times, total_time);
+    print_results(grid, compute_error, max_error, max_times, total_time, compute_time);
   }
   return EXIT_SUCCESS;
 }
