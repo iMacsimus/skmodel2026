@@ -39,43 +39,43 @@ __global__ void next_layer(Grid grid, int iter, int first_plane, int plane_step,
   next[center] = next_value(iter, u, old, lap);
 }
 
-__device__ double block_max(double value, double* scratch) {
-  const unsigned int lane = threadIdx.x;
-  scratch[lane] = value;
-  for (unsigned int stride = BLOCK_THREADS / 2; stride > 0; stride /= 2) {
-    __syncthreads();
-    if (lane < stride) {
-      scratch[lane] = fmax(scratch[lane], scratch[lane + stride]);
-    }
-  }
-  return lane == 0 ? scratch[0] : 0.0;
-}
-
-__global__ void error_per_block(Grid grid, size_t owned, const double* layer,
+__global__ void accumulate_error(Grid grid, size_t owned, const double* layer,
                                const double* x, const double* y, const double* z,
                                double time_comp, double* output) {
-  const size_t index = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-  double error = 0;
-  if (index < owned) {
-    const int cell = index % grid.plane_size;
-    const int i = cell % grid.sizes[0];
-    const int j = cell / grid.sizes[0];
-    const int k = index / grid.plane_size;
-    const double analytical = x[i] * (z[k] * y[j] * time_comp);
-    error = fabs(layer[grid.plane_size + index] - analytical);
+  const size_t tid = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+  const size_t base = tid * REDUCE_PER_THREAD;
+  if (base >= owned) {
+    return;
   }
-  __shared__ double scratch[BLOCK_THREADS];
-  const double maximum = block_max(error, scratch);
-  if (threadIdx.x == 0) {
-    output[blockIdx.x] = fmax(output[blockIdx.x], maximum);
+  double maximum = 0.0;
+  #pragma unroll
+  for (int offset = 0; offset < REDUCE_PER_THREAD; ++offset) {
+    const size_t index = base + offset;
+    if (index < owned) {
+      const int cell = index % grid.plane_size;
+      const int i = cell % grid.sizes[0];
+      const int j = cell / grid.sizes[0];
+      const int k = index / grid.plane_size;
+      const double analytical = x[i] * (z[k] * y[j] * time_comp);
+      maximum = fmax(maximum, fabs(layer[grid.plane_size + index] - analytical));
+    }
   }
+  output[tid] = fmax(output[tid], maximum);
 }
 
 __global__ void reduce_max(const double* input, size_t count, double* output) {
-  const size_t index = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-  __shared__ double scratch[BLOCK_THREADS];
-  const double maximum = block_max(index < count ? input[index] : 0.0, scratch);
-  if (threadIdx.x == 0) {
-    output[blockIdx.x] = maximum;
+  const size_t tid = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
+  const size_t base = tid * REDUCE_PER_THREAD;
+  if (base >= count) {
+    return;
   }
+  double maximum = 0.0;
+  #pragma unroll
+  for (int offset = 0; offset < REDUCE_PER_THREAD; ++offset) {
+    const size_t index = base + offset;
+    if (index < count) {
+      maximum = fmax(maximum, input[index]);
+    }
+  }
+  output[tid] = maximum;
 }

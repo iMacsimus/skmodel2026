@@ -4,6 +4,7 @@
 #include <cstddef>
 
 constexpr int BLOCK_THREADS = 256;
+constexpr int REDUCE_PER_THREAD = 16;
 
 struct Grid {
   int sizes[3];
@@ -16,7 +17,7 @@ extern __global__ void next_layer(Grid grid, int iter, int first_plane, int plan
                                  double* next, const double* current, const double* previous,
                                  const double* x, const double* y, const double* z, double time_comp);
 
-extern __global__ void error_per_block(Grid grid, size_t owned, const double* layer,
+extern __global__ void accumulate_error(Grid grid, size_t owned, const double* layer,
                                const double* x, const double* y, const double* z,
                                double time_comp, double* output);
 

@@ -112,7 +112,7 @@ enum Phase {
   BoundaryExchange,
   BoundaryExchangeStall,
   BoundaryComputation,
-  ErrorCheck,
+  ErrorReduction,
   Cleanup,
   PhaseCount
 };
@@ -121,14 +121,14 @@ const char *PhaseStr[] = {"Initialization",
                           "Boundary exchange (rank average)",
                           "Boundary exchange stall (rank average)",
                           "Boundary computation",
-                          "Error check",
+                          "Error reduction",
                           "Cleanup"};
 
 void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
   const size_t layer_size = (size_t)grid.plane_size * (grid.sizes[2] + 2);
   const size_t owned = (size_t)grid.plane_size * grid.sizes[2];
-  const size_t first_pass = compute_error ? div_ceil(owned, BLOCK_THREADS) : 0;
-  const size_t second_pass = div_ceil(first_pass, BLOCK_THREADS);
+  const size_t first_pass = compute_error ? div_ceil(owned, REDUCE_PER_THREAD) : 0;
+  const size_t second_pass = div_ceil(first_pass, REDUCE_PER_THREAD);
   const size_t count = 3 * layer_size + grid.sizes[0] + grid.sizes[1] + grid.sizes[2] + first_pass + second_pass;
   CUDA_CALL(cudaMalloc(&data.storage, count * sizeof(double)));
   data.layers[0] = data.storage;
@@ -238,7 +238,8 @@ void compute_iter(const Grid& grid, DeviceData& data, int iter,
 void accumulate_error(const Grid& grid, const DeviceData& data, double time_comp,
                       cudaStream_t stream) {
   const size_t owned = (size_t)grid.plane_size * grid.sizes[2];
-  error_per_block<<<div_ceil(owned, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
+  const size_t threads = div_ceil(owned, REDUCE_PER_THREAD);
+  accumulate_error<<<div_ceil(threads, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
       grid, owned, data.layers[0], data.x_comp, data.y_comp, data.z_comp, time_comp, data.error_a);
   CUDA_CALL(cudaGetLastError());
   CUDA_CALL(cudaStreamSynchronize(stream));
@@ -260,7 +261,7 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
     if (compute_error) {
       const auto phase = Clock::now();
       accumulate_error(grid, data, time_comp, stream);
-      times[ErrorCheck] += elapsed(phase);
+      times[ErrorReduction] += elapsed(phase);
     }
 
     double* recycled = data.layers[2];
@@ -273,24 +274,25 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
 double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stream,
                      double (&times)[PhaseCount]) {
   const auto start = Clock::now();
+  double local_error = 0.0;
   double* input = data.error_a;
   double* output = data.error_b;
-  size_t count = div_ceil((size_t)grid.plane_size * grid.sizes[2], BLOCK_THREADS);
+  size_t count = div_ceil((size_t)grid.plane_size * grid.sizes[2], REDUCE_PER_THREAD);
   while (count > 1) {
-    const size_t block_count = div_ceil(count, BLOCK_THREADS);
+    const size_t output_count = div_ceil(count, REDUCE_PER_THREAD);
+    const size_t block_count = div_ceil(output_count, BLOCK_THREADS);
     reduce_max<<<block_count, BLOCK_THREADS, 0, stream>>>(input, count, output);
     CUDA_CALL(cudaGetLastError());
     std::swap(input, output);
-    count = block_count;
+    count = output_count;
   }
   CUDA_CALL(cudaStreamSynchronize(stream));
 
-  double local_error = 0.0;
   CUDA_CALL(cudaMemcpy(&local_error, input, sizeof(local_error), cudaMemcpyDeviceToHost));
 
   double max_error = 0.0;
   MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
-  times[ErrorCheck] += elapsed(start);
+  times[ErrorReduction] += elapsed(start);
   return max_error;
 }
 
