@@ -1,5 +1,4 @@
 #include <cuda_runtime.h>
-#include <math_constants.h>
 #include <mpi.h>
 
 #include <algorithm>
@@ -12,12 +11,11 @@
 #include <vector>
 
 #include "common.h"
+#include "cuda-kernels.cuh"
 
 int rank = 0;
 int size = 0;
 double L = 1.0;
-
-constexpr int BLOCK_THREADS = 256;
 
 bool parse_arguments(int argc, char* argv[], int& grid_size, double& length,
                      bool& compute_error) {
@@ -57,13 +55,6 @@ void check_cuda(cudaError_t status, const char* call, int line) {
 }
 #define CUDA_CALL(call) check_cuda((call), #call, __LINE__)
 
-struct Grid {
-  int sizes[3];
-  int offsets[3];
-  int plane_size;
-  double h;
-};
-
 struct DeviceData {
   double* layers[3] = {};
   double* x_comp = nullptr;
@@ -85,7 +76,7 @@ double elapsed(Clock::time_point start) {
   return std::chrono::duration<double>(Clock::now() - start).count();
 }
 
-size_t groups_for(size_t count, size_t width) {
+size_t div_ceil(size_t count, size_t width) {
   return (count + width - 1) / width;
 }
 
@@ -115,103 +106,29 @@ void select_device() {
   CUDA_CALL(cudaSetDevice(device));
 }
 
-__global__ void initial_layer(Grid grid, double* layer,
-                              const double* x, const double* y, const double* z,
-                              double time_comp) {
-  const unsigned int cell = blockIdx.x * blockDim.x + threadIdx.x;
-  if (cell >= (unsigned int)grid.plane_size) {
-    return;
-  }
-  const int i = cell % grid.sizes[0];
-  const int j = cell / grid.sizes[0];
-  const int k = blockIdx.y + 1;
-  const size_t center = (size_t)k * grid.plane_size + cell;
-  layer[center] = (i == 0 || i == grid.sizes[0] - 1)
-      ? 0.0 : x[i] * (z[k - 1] * y[j] * time_comp);
-}
-
-__global__ void next_layer(Grid grid, int iter, int first_plane, int plane_step, bool local_periodic_z,
-                              double* next, const double* current, const double* previous) {
-  const unsigned int cell = blockIdx.x * blockDim.x + threadIdx.x;
-  if (cell >= (unsigned int)grid.plane_size) {
-    return;
-  }
-  const int i = cell % grid.sizes[0];
-  const int j = cell / grid.sizes[0];
-  const int k = first_plane + blockIdx.y * plane_step;
-  const size_t center = (size_t)k * grid.plane_size + cell;
-  if (i == 0 || i == grid.sizes[0] - 1) {
-    next[center] = 0.0;
-    return;
-  }
-
-  const size_t y_prev = j == 0 ? center + (size_t)(grid.sizes[1] - 1) * grid.sizes[0] : center - grid.sizes[0];
-  const size_t y_next = j == grid.sizes[1] - 1 ? center - (size_t)(grid.sizes[1] - 1) * grid.sizes[0] : center + grid.sizes[0];
-  const size_t z_prev = local_periodic_z && k == 1
-      ? (size_t)grid.sizes[2] * grid.plane_size + cell : center - grid.plane_size;
-  const size_t z_next = local_periodic_z && k == grid.sizes[2]
-      ? grid.plane_size + cell : center + grid.plane_size;
-  const double u = current[center];
-  const double lap = laplacian(u, current[center - 1], current[center + 1],
-                              current[y_prev], current[y_next],
-                              current[z_prev], current[z_next],
-                              grid.h);
-  const double old = iter == 1 ? 0.0 : previous[center];
-  next[center] = next_value(iter, u, old, lap);
-}
-
-__device__ double block_max(double value, double* scratch) {
-  const unsigned int lane = threadIdx.x;
-  scratch[lane] = value;
-  for (unsigned int stride = BLOCK_THREADS / 2; stride > 0; stride /= 2) {
-    __syncthreads();
-    if (lane < stride) {
-      scratch[lane] = fmax(scratch[lane], scratch[lane + stride]);
-    }
-  }
-  return lane == 0 ? scratch[0] : 0.0;
-}
-
-__global__ void error_per_block(Grid grid, size_t owned, const double* layer,
-                               const double* x, const double* y, const double* z,
-                               double time_comp, double* output) {
-  const size_t index = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-  double error = 0;
-  if (index < owned) {
-    const int cell = index % grid.plane_size;
-    const int k = index / grid.plane_size;
-    const double analytical = x[cell % grid.sizes[0]] * (z[k] * y[cell / grid.sizes[0]] * time_comp);
-    error = fabs(layer[grid.plane_size + index] - analytical);
-    if (isnan(error)) {
-      error = CUDART_INF;
-    }
-  }
-  __shared__ double scratch[BLOCK_THREADS];
-  const double maximum = block_max(error, scratch);
-  if (threadIdx.x == 0) {
-    output[blockIdx.x] = fmax(output[blockIdx.x], maximum);
-  }
-}
-
-__global__ void reduce_max(const double* input, size_t count, double* output) {
-  const size_t index = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-  __shared__ double scratch[BLOCK_THREADS];
-  const double maximum = block_max(index < count ? input[index] : 0.0, scratch);
-  if (threadIdx.x == 0) {
-    output[blockIdx.x] = maximum;
-  }
-}
-
 enum Phase {
-  Initialization, InteriorComputation, BoundaryExchange, BoundaryExchangeStall,
-  BoundaryComputation, ErrorCheck, TotalTime, PhaseCount
+  Initialization,
+  InteriorComputation,
+  BoundaryExchange,
+  BoundaryExchangeStall,
+  BoundaryComputation,
+  ErrorCheck,
+  Finalize,
+  PhaseCount
 };
+const char *PhaseStr[] = {"Initialization",
+                          "Interior computation",
+                          "Boundary exchange (rank average)",
+                          "Boundary exchange stall (rank average)",
+                          "Boundary computation",
+                          "Error check",
+                          "Finalize"};
 
 void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
   const size_t layer_size = (size_t)grid.plane_size * (grid.sizes[2] + 2);
   const size_t owned = (size_t)grid.plane_size * grid.sizes[2];
-  const size_t first_pass = compute_error ? groups_for(owned, BLOCK_THREADS) : 0;
-  const size_t second_pass = groups_for(first_pass, BLOCK_THREADS);
+  const size_t first_pass = compute_error ? div_ceil(owned, BLOCK_THREADS) : 0;
+  const size_t second_pass = div_ceil(first_pass, BLOCK_THREADS);
   const size_t count = 3 * layer_size + grid.sizes[0] + grid.sizes[1] + grid.sizes[2] + first_pass + second_pass;
   CUDA_CALL(cudaMalloc(&data.storage, count * sizeof(double)));
   data.layers[0] = data.storage;
@@ -248,10 +165,11 @@ void upload_components(const Grid& grid, const DeviceData& data, cudaStream_t st
 }
 
 void compute_planes(const Grid& grid, const DeviceData& data, int iter, int first,
-                    int count, int step, cudaStream_t stream) {
-  const dim3 blocks(groups_for(grid.plane_size, BLOCK_THREADS), count);
+                    int count, int step, cudaStream_t stream, double time_comp = 0.0) {
+  const dim3 blocks(div_ceil(grid.plane_size, BLOCK_THREADS), count);
   next_layer<<<blocks, BLOCK_THREADS, 0, stream>>>(
-      grid, iter, first, step, size == 1, data.layers[0], data.layers[1], data.layers[2]);
+      grid, iter, first, step, size == 1, data.layers[0], data.layers[1], data.layers[2],
+      data.x_comp, data.y_comp, data.z_comp, time_comp);
   CUDA_CALL(cudaGetLastError());
 }
 
@@ -320,7 +238,7 @@ void compute_iter(const Grid& grid, DeviceData& data, int iter,
 void accumulate_error(const Grid& grid, const DeviceData& data, double time_comp,
                       cudaStream_t stream) {
   const size_t owned = (size_t)grid.plane_size * grid.sizes[2];
-  error_per_block<<<groups_for(owned, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
+  error_per_block<<<div_ceil(owned, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
       grid, owned, data.layers[0], data.x_comp, data.y_comp, data.z_comp, time_comp, data.error_a);
   CUDA_CALL(cudaGetLastError());
   CUDA_CALL(cudaStreamSynchronize(stream));
@@ -328,15 +246,11 @@ void accumulate_error(const Grid& grid, const DeviceData& data, double time_comp
 
 void solve(const Grid& grid, DeviceData& data, bool compute_error,
            cudaStream_t stream, double (&times)[PhaseCount]) {
-  const auto start = Clock::now();
   for (int iter = 0; iter <= K; ++iter) {
     const double time_comp = (iter == 0 || compute_error) ? u_analytical_t_comp(iter * tau) : 0.0;
     if (iter == 0) {
       const auto phase = Clock::now();
-      const dim3 blocks(groups_for(grid.plane_size, BLOCK_THREADS), grid.sizes[2]);
-      initial_layer<<<blocks, BLOCK_THREADS, 0, stream>>>(
-          grid, data.layers[0], data.x_comp, data.y_comp, data.z_comp, time_comp);
-      CUDA_CALL(cudaGetLastError());
+      compute_planes(grid, data, iter, 1, grid.sizes[2], 1, stream, time_comp);
       CUDA_CALL(cudaStreamSynchronize(stream));
       times[Initialization] += elapsed(phase);
     } else {
@@ -354,7 +268,6 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
     data.layers[1] = data.layers[0];
     data.layers[0] = recycled;
   }
-  times[TotalTime] = elapsed(start);
 }
 
 double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stream,
@@ -362,11 +275,13 @@ double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stre
   const auto start = Clock::now();
   double* input = data.error_a;
   double* output = data.error_b;
-  for (size_t count = groups_for((size_t)grid.plane_size * grid.sizes[2], BLOCK_THREADS); count > 1;
-       count = groups_for(count, BLOCK_THREADS)) {
-    reduce_max<<<groups_for(count, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(input, count, output);
+  size_t count = div_ceil((size_t)grid.plane_size * grid.sizes[2], BLOCK_THREADS);
+  while (count > 1) {
+    const size_t block_count = div_ceil(count, BLOCK_THREADS);
+    reduce_max<<<block_count, BLOCK_THREADS, 0, stream>>>(input, count, output);
     CUDA_CALL(cudaGetLastError());
     std::swap(input, output);
+    count = block_count;
   }
   CUDA_CALL(cudaStreamSynchronize(stream));
 
@@ -380,22 +295,18 @@ double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stre
 }
 
 void print_results(const Grid& grid, bool compute_error, double max_error,
-                   const double (&times)[PhaseCount]) {
-  const char* labels[] = {
-      "Initialization", "Interior computation", "Boundary exchange (rank average)", "Boundary exchange stall (rank average)",
-      "Boundary computation", "Error check"};
+                   const double (&times)[PhaseCount], double total_time) {
   std::cout << "MPI processes: " << size << '\n'
             << "Nitems: " << grid.sizes[0] << '\n'
             << "L: " << L << '\n'
             << "Check error: " << (compute_error ? "True" : "False") << '\n'
             << "Precision: Double\n"
             << "Max error: " << std::scientific << max_error << '\n'
-            << "Total time: " << std::defaultfloat << times[TotalTime] << "s\n"
+            << "Total time: " << std::defaultfloat << total_time << "s\n"
             << "STAGES TIMES:\n";
-  for (int phase = 0; phase < TotalTime; ++phase) {
-    std::cout << "* " << labels[phase] << ": " << times[phase] * 1000.0 << " ms\n";
+  for (int phase = 0; phase < PhaseCount; ++phase) {
+    std::cout << "* " << PhaseStr[phase] << ": " << times[phase] * 1000.0 << " ms\n";
   }
-
 }
 
 int main(int argc, char* argv[]) {
@@ -439,6 +350,7 @@ int main(int argc, char* argv[]) {
   solve(grid, data, compute_error, stream, times);
   const double max_error = compute_error ? collect_error(grid, data, stream, times) : 0.0;
 
+  const auto finalize_start = Clock::now();
   CUDA_CALL(cudaEventDestroy(data.internal_end));
   CUDA_CALL(cudaEventDestroy(data.internal_start));
   if (size == 2) {
@@ -451,7 +363,7 @@ int main(int argc, char* argv[]) {
   CUDA_CALL(cudaFree(data.storage));
   CUDA_CALL(cudaStreamDestroy(stream));
   double max_times[PhaseCount] = {};
-  MPI_Reduce(times, max_times, PhaseCount, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+  MPI_Reduce(times, max_times, Finalize, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
   if (size == 2) {
     double exchange_sums[2] = {};
     MPI_Reduce(times + BoundaryExchange, exchange_sums, 2, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
@@ -462,8 +374,11 @@ int main(int argc, char* argv[]) {
   }
 
   MPI_Finalize();
+  const auto program_end = Clock::now();
   if (rank == 0) {
-    print_results(grid, compute_error, max_error, max_times);
+    max_times[Finalize] = std::chrono::duration<double>(program_end - finalize_start).count();
+    const double total_time = std::chrono::duration<double>(program_end - program_start).count();
+    print_results(grid, compute_error, max_error, max_times, total_time);
   }
   return EXIT_SUCCESS;
 }
