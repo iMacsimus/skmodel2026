@@ -15,8 +15,8 @@ double h = 0.0;
 std::vector<double> u_x_comp, u_y_comp, u_z_comp;
 double u_comp_t;
 
-int map_idx(int k, int j, int i) {
-  return k * NItems * NItems + j * NItems + i;
+size_t map_idx(int k, int j, int i) {
+  return (static_cast<size_t>(k) * (NItems - 1) + j) * NItems + i;
 }
 
 double compute_error_element(int j, int k, int i, double yzt_coeff) {
@@ -28,14 +28,11 @@ double compute_error_element(int j, int k, int i, double yzt_coeff) {
 double laplacian_closed(const double *u_cur,
                                    int j, int k,
                                    int i) {
-  const int last = NItems - 1;
-  j = (j == last) ? 0 : j;
-  k = (k == last) ? 0 : k;
-
-  int j_prev = (j == 0) ? last - 1 : j - 1;
-  int j_next = j + 1;
-  int k_prev = (k == 0) ? last - 1 : k - 1;
-  int k_next = k + 1;
+  const int last = NItems - 2;
+  int j_prev = (j == 0) ? last : j - 1;
+  int j_next = (j == last) ? 0 : j + 1;
+  int k_prev = (k == 0) ? last : k - 1;
+  int k_next = (k == last) ? 0 : k + 1;
 
   int i_prev = i - 1;
   int i_next = i + 1;
@@ -53,7 +50,7 @@ double laplacian_closed(const double *u_cur,
 }
 
 void compute_element(int j, int k, int i, int iter, double yzt_coeff) {
-  int center = map_idx(k, j, i);
+  size_t center = map_idx(k, j, i);
 
   double *u_new = layers[0];
   double *u_cur = layers[1];
@@ -77,8 +74,10 @@ void precompute_u_components(int iter, int threads_count) {
 #endif
   for (int i = 0; i < NItems; ++i) {
     u_x_comp[i] = u_analytical_x_comp(i * h);
-    u_y_comp[i] = u_analytical_y_comp(i * h);
-    u_z_comp[i] = u_analytical_z_comp(i * h);
+    if (i < NItems - 1) {
+      u_y_comp[i] = u_analytical_y_comp(i * h);
+      u_z_comp[i] = u_analytical_z_comp(i * h);
+    }
   }
 }
 
@@ -91,9 +90,9 @@ double compute_iter(int iter, int threads_count, bool compute_error) {
 #ifdef USE_OPENMP
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
 #endif
-  for (int k = 0; k < NItems; ++k) {
+  for (int k = 0; k < NItems - 1; ++k) {
     double uz = u_z_comp[k];
-    for (int j = 0; j < NItems; ++j) {
+    for (int j = 0; j < NItems - 1; ++j) {
       double uy = u_y_comp[j];
       double yzt_coeff = uz * uy * u_comp_t;
       for (int i = 0; i < NItems; ++i) {
@@ -140,13 +139,13 @@ int main(int argc, char *argv[]) {
 
   h = L / (NItems - 1);
 
-  size_t bufSz = (size_t)NItems * NItems * NItems;
+  size_t bufSz = static_cast<size_t>(NItems) * (NItems - 1) * (NItems - 1);
   std::vector<double> layer0(bufSz);
   std::vector<double> layer1(bufSz);
   std::vector<double> layer2(bufSz);
   u_x_comp.resize(NItems);
-  u_y_comp.resize(NItems);
-  u_z_comp.resize(NItems);
+  u_y_comp.resize(NItems - 1);
+  u_z_comp.resize(NItems - 1);
   layers[0] = layer0.data();
   layers[1] = layer1.data();
   layers[2] = layer2.data();
