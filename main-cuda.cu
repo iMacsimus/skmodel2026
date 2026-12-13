@@ -19,7 +19,6 @@ int size = 0;
 double L = 1.0;
 
 constexpr int BLOCK_THREADS = 256;
-constexpr int WARP_THREADS = 32;
 
 bool parse_arguments(int argc, char* argv[], int& grid_size, double& length,
                      bool& compute_error) {
@@ -75,6 +74,13 @@ struct DeviceData {
   double* error_b = nullptr;
   double* storage = nullptr;
   size_t bytes = 0;
+  double* host_planes = nullptr;
+  cudaStream_t transfer_stream;
+  cudaEvent_t internal_start, internal_end;
+  cudaEvent_t exchange_begin, halos_ready;
+  double exchange_seconds = 0.0;
+  double overlap_seconds = 0.0;
+  double boundary_wait_seconds = 0.0;
 };
 
 using Clock = std::chrono::steady_clock;
@@ -159,14 +165,19 @@ __global__ void advance_layer(Grid grid, int iter, int first_plane, int plane_st
   next[center] = next_value(iter, u, old, lap);
 }
 
-__device__ double warp_max(double value) {
-  for (int offset = WARP_THREADS / 2; offset > 0; offset /= 2) {
-    value = fmax(value, __shfl_down_sync(0xffffffffu, value, offset));
+__device__ double block_max(double value, double* scratch) {
+  const unsigned int lane = threadIdx.x;
+  scratch[lane] = value;
+  for (unsigned int stride = BLOCK_THREADS / 2; stride > 0; stride /= 2) {
+    __syncthreads();
+    if (lane < stride) {
+      scratch[lane] = fmax(scratch[lane], scratch[lane + stride]);
+    }
   }
-  return value;
+  return lane == 0 ? scratch[0] : 0.0;
 }
 
-__global__ void error_per_warp(Grid grid, size_t owned, const double* layer,
+__global__ void error_per_block(Grid grid, size_t owned, const double* layer,
                                const double* x, const double* y, const double* z,
                                double time_comp, double* output) {
   const size_t index = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
@@ -180,18 +191,19 @@ __global__ void error_per_warp(Grid grid, size_t owned, const double* layer,
       error = CUDART_INF;
     }
   }
-  error = warp_max(error);
-  if (index < owned && threadIdx.x % WARP_THREADS == 0) {
-    const size_t warp = index / WARP_THREADS;
-    output[warp] = fmax(output[warp], error);
+  __shared__ double scratch[BLOCK_THREADS];
+  const double maximum = block_max(error, scratch);
+  if (threadIdx.x == 0) {
+    output[blockIdx.x] = fmax(output[blockIdx.x], maximum);
   }
 }
 
 __global__ void reduce_max(const double* input, size_t count, double* output) {
   const size_t index = (size_t)blockIdx.x * blockDim.x + threadIdx.x;
-  const double maximum = warp_max(index < count ? input[index] : 0.0);
-  if (index < count && threadIdx.x % WARP_THREADS == 0) {
-    output[index / WARP_THREADS] = maximum;
+  __shared__ double scratch[BLOCK_THREADS];
+  const double maximum = block_max(index < count ? input[index] : 0.0, scratch);
+  if (threadIdx.x == 0) {
+    output[blockIdx.x] = maximum;
   }
 }
 
@@ -203,8 +215,8 @@ enum Phase {
 void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
   const size_t layer_size = (size_t)grid.plane_size * (grid.nz + 2);
   const size_t owned = (size_t)grid.plane_size * grid.nz;
-  const size_t first_pass = compute_error ? groups_for(owned, WARP_THREADS) : 0;
-  const size_t second_pass = groups_for(first_pass, WARP_THREADS);
+  const size_t first_pass = compute_error ? groups_for(owned, BLOCK_THREADS) : 0;
+  const size_t second_pass = groups_for(first_pass, BLOCK_THREADS);
   const size_t count = 3 * layer_size + grid.nx + grid.ny + grid.nz + first_pass + second_pass;
   data.bytes = count * sizeof(double);
   CUDA_CALL(cudaMalloc(&data.storage, data.bytes));
@@ -243,38 +255,6 @@ double upload_components(const Grid& grid, const DeviceData& data, cudaStream_t 
   return elapsed(start);
 }
 
-void post_exchange(const Grid& grid, double* current, MPI_Request (&requests)[4]) {
-  const int peer = 1 - rank;
-  const int plane = grid.plane_size;
-  MPI_Irecv(current, plane, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[0]);
-  MPI_Irecv(current + (size_t)(grid.nz + 1) * plane, plane, MPI_DOUBLE, peer, 0,
-            MPI_COMM_WORLD, &requests[1]);
-  MPI_Isend(current + plane, plane, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[2]);
-  MPI_Isend(current + (size_t)grid.nz * plane, plane, MPI_DOUBLE, peer, 1,
-            MPI_COMM_WORLD, &requests[3]);
-}
-
-Clock::time_point finish_internal(cudaStream_t stream, MPI_Request (&requests)[4]) {
-  Clock::time_point exchange_done;
-  if (size == 2) {
-    int exchanged = 0;
-    while (!exchanged) {
-      const cudaError_t status = cudaStreamQuery(stream);
-      if (status != cudaErrorNotReady) {
-        CUDA_CALL(status);
-        break;
-      }
-      // Drive MPI progress while the GPU processes the internal planes.
-      MPI_Testall(4, requests, &exchanged, MPI_STATUSES_IGNORE);
-    }
-    if (exchanged) {
-      exchange_done = Clock::now();
-    }
-  }
-  CUDA_CALL(cudaStreamSynchronize(stream));
-  return exchange_done;
-}
-
 void compute_planes(const Grid& grid, const DeviceData& data, int iter, int first,
                     int count, int step, cudaStream_t stream) {
   const dim3 blocks(groups_for(grid.plane_size, BLOCK_THREADS), count);
@@ -283,43 +263,89 @@ void compute_planes(const Grid& grid, const DeviceData& data, int iter, int firs
   CUDA_CALL(cudaGetLastError());
 }
 
-void compute_iter(const Grid& grid, const DeviceData& data, int iter,
+double event_seconds(cudaEvent_t begin, cudaEvent_t end) {
+  float milliseconds = 0.0f;
+  CUDA_CALL(cudaEventElapsedTime(&milliseconds, begin, end));
+  return milliseconds / 1000.0;
+}
+
+void compute_iter(const Grid& grid, DeviceData& data, int iter,
                   cudaStream_t stream, double (&times)[PhaseCount]) {
-  MPI_Request requests[4];
-  const auto exchange_start = Clock::now();
-  Clock::time_point exchange_done;
+  if (grid.nz > 2) {
+    CUDA_CALL(cudaEventRecord(data.internal_start, stream));
+    compute_planes(grid, data, iter, 2, grid.nz - 2, 1, stream);
+    CUDA_CALL(cudaEventRecord(data.internal_end, stream));
+  }
+
   if (size == 2) {
-    post_exchange(grid, data.layers[1], requests);
+    const auto exchange_start = Clock::now();
+    if (grid.nz > 2) {
+      CUDA_CALL(cudaStreamWaitEvent(data.transfer_stream, data.internal_start, 0));
+    }
+    CUDA_CALL(cudaEventRecord(data.exchange_begin, data.transfer_stream));
+    const int peer = 1 - rank;
+    const size_t plane = grid.plane_size;
+    const size_t bytes = plane * sizeof(double);
+    double* const current = data.layers[1];
+    double* const recv_low = data.host_planes;
+    double* const recv_high = recv_low + plane;
+    double* const send_low = recv_high + plane;
+    double* const send_high = send_low + plane;
+    MPI_Request requests[4];
+    MPI_Irecv(recv_low, grid.plane_size, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[0]);
+    MPI_Irecv(recv_high, grid.plane_size, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[1]);
+    // Both streams read the owned planes. Only the transfer stream writes the halos.
+    CUDA_CALL(cudaMemcpyAsync(send_low, current + plane, bytes,
+                              cudaMemcpyDeviceToHost, data.transfer_stream));
+    CUDA_CALL(cudaMemcpyAsync(send_high, current + grid.nz * plane, bytes,
+                              cudaMemcpyDeviceToHost, data.transfer_stream));
+    CUDA_CALL(cudaStreamSynchronize(data.transfer_stream));
+    MPI_Isend(send_low, grid.plane_size, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[2]);
+    MPI_Isend(send_high, grid.plane_size, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[3]);
     times[ExchangePost] += elapsed(exchange_start);
+
+    const auto wait_start = Clock::now();
+    MPI_Waitall(4, requests, MPI_STATUSES_IGNORE);
+    times[ExchangeWait] += elapsed(wait_start);
+    CUDA_CALL(cudaMemcpyAsync(current, recv_low, bytes,
+                              cudaMemcpyHostToDevice, data.transfer_stream));
+    CUDA_CALL(cudaMemcpyAsync(current + (grid.nz + 1) * plane, recv_high, bytes,
+                              cudaMemcpyHostToDevice, data.transfer_stream));
+    CUDA_CALL(cudaEventRecord(data.halos_ready, data.transfer_stream));
+    CUDA_CALL(cudaStreamSynchronize(data.transfer_stream));
+    times[ExchangeWindow] += elapsed(exchange_start);
   }
 
   if (grid.nz > 2) {
-    const auto start = Clock::now();
-    compute_planes(grid, data, iter, 2, grid.nz - 2, 1, stream);
-    exchange_done = finish_internal(stream, requests);
-    times[Internal] += elapsed(start);
+    CUDA_CALL(cudaEventSynchronize(data.internal_end));
   }
-
-  if (size == 2) {
-    if (exchange_done == Clock::time_point{}) {
-      const auto wait_start = Clock::now();
-      MPI_Waitall(4, requests, MPI_STATUSES_IGNORE);
-      exchange_done = Clock::now();
-      times[ExchangeWait] += std::chrono::duration<double>(exchange_done - wait_start).count();
-    }
-    times[ExchangeWindow] += std::chrono::duration<double>(exchange_done - exchange_start).count();
-  }
-
   const auto start = Clock::now();
   compute_planes(grid, data, iter, 1, std::min(2, grid.nz), grid.nz - 1, stream);
   CUDA_CALL(cudaStreamSynchronize(stream));
   times[Boundary] += elapsed(start);
+
+  double internal_seconds = 0.0;
+  if (grid.nz > 2) {
+    internal_seconds = event_seconds(data.internal_start, data.internal_end);
+    times[Internal] += internal_seconds;
+  }
+  if (size == 2) {
+    const double exchange_seconds = event_seconds(data.exchange_begin, data.halos_ready);
+    double overlap_seconds = 0.0;
+    if (grid.nz > 2) {
+      const double exchange_offset = event_seconds(data.internal_start, data.exchange_begin);
+      overlap_seconds = std::min(exchange_seconds, std::max(0.0, internal_seconds - exchange_offset));
+    }
+    data.exchange_seconds += exchange_seconds;
+    data.overlap_seconds += overlap_seconds;
+    data.boundary_wait_seconds += exchange_seconds - overlap_seconds;
+  }
 }
 
 void accumulate_error(const Grid& grid, const DeviceData& data, double time_comp,
                       cudaStream_t stream) {
   const size_t owned = (size_t)grid.plane_size * grid.nz;
-  error_per_warp<<<groups_for(owned, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
+  error_per_block<<<groups_for(owned, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(
       grid, owned, data.layers[0], data.x_comp, data.y_comp, data.z_comp, time_comp, data.error_a);
   CUDA_CALL(cudaGetLastError());
   CUDA_CALL(cudaStreamSynchronize(stream));
@@ -362,8 +388,8 @@ double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stre
   auto start = Clock::now();
   double* input = data.error_a;
   double* output = data.error_b;
-  for (size_t count = groups_for((size_t)grid.plane_size * grid.nz, WARP_THREADS); count > 1;
-       count = groups_for(count, WARP_THREADS)) {
+  for (size_t count = groups_for((size_t)grid.plane_size * grid.nz, BLOCK_THREADS); count > 1;
+       count = groups_for(count, BLOCK_THREADS)) {
     reduce_max<<<groups_for(count, BLOCK_THREADS), BLOCK_THREADS, 0, stream>>>(input, count, output);
     CUDA_CALL(cudaGetLastError());
     std::swap(input, output);
@@ -385,11 +411,12 @@ double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stre
 
 void print_results(const Grid& grid, bool compute_error, double max_error,
                    const double (&times)[PhaseCount], const unsigned long long (&memory)[2][3],
+                   const double (&exchange)[2][3],
                    double finalize, double program) {
   const char* labels[PhaseCount] = {
       "Setup wall time", "Host to device time", "Total time", "Initial layer time",
-      "Async MPI exchange start time", "Internal compute time", "MPI wait after internal time",
-      "MPI exchange window", "Boundary compute time", "Error accumulation time", "Final error reduction GPU time",
+      "Halo download and MPI posting time", "Internal compute time", "MPI wait time",
+      "Halo exchange window", "Boundary compute time", "Error accumulation time", "Final error reduction GPU time",
       "Device to host time", "Final error reduction MPI time", "Cleanup wall time"};
   std::cout << "MPI processes: " << size << '\n'
             << "Nitems: " << grid.nx << '\n'
@@ -409,9 +436,16 @@ void print_results(const Grid& grid, bool compute_error, double max_error,
     std::cout << "Rank " << process << ": GPU " << memory[process][2]
               << ", peak GPU allocations " << memory[process][0] << " B"
               << ", peak host RSS " << memory[process][1] << " KiB\n";
+    if (size == 2) {
+      const double total = exchange[process][0];
+      const double hidden = exchange[process][1];
+      std::cout << "Rank " << process << ": timed halo exchange " << total << " s"
+                << ", overlapped " << hidden << " s (" << (total > 0.0 ? 100.0 * hidden / total : 0.0)
+                << "%), halo exchange after internal compute " << exchange[process][2] << " s\n";
+    }
   }
   std::cout << "Max GPU allocation per rank: " << peak_device_bytes << " B\n"
-            << "MPI GPU payload sent per rank: "
+            << "MPI host payload sent per rank: "
             << (size == 2 ? 2ULL * K * grid.plane_size * sizeof(double) : 0) << " B\n";
 }
 
@@ -447,6 +481,16 @@ int main(int argc, char* argv[]) {
   CUDA_CALL(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
   DeviceData data;
   allocate_data(grid, compute_error, data);
+  if (size == 2) {
+    CUDA_CALL(cudaMallocHost(&data.host_planes, 4 * (size_t)grid.plane_size * sizeof(double)));
+    CUDA_CALL(cudaStreamCreateWithFlags(&data.transfer_stream, cudaStreamNonBlocking));
+    CUDA_CALL(cudaEventCreate(&data.exchange_begin));
+    CUDA_CALL(cudaEventCreate(&data.halos_ready));
+  }
+  if (grid.nz > 2) {
+    CUDA_CALL(cudaEventCreate(&data.internal_start));
+    CUDA_CALL(cudaEventCreate(&data.internal_end));
+  }
   double times[PhaseCount] = {};
   times[Upload] = upload_components(grid, data, stream);
   times[Setup] = elapsed(program_start) - times[Upload];
@@ -455,6 +499,16 @@ int main(int argc, char* argv[]) {
   const double max_error = compute_error ? collect_error(grid, data, stream, times) : 0.0;
 
   const auto cleanup = Clock::now();
+  if (grid.nz > 2) {
+    CUDA_CALL(cudaEventDestroy(data.internal_end));
+    CUDA_CALL(cudaEventDestroy(data.internal_start));
+  }
+  if (size == 2) {
+    CUDA_CALL(cudaEventDestroy(data.halos_ready));
+    CUDA_CALL(cudaEventDestroy(data.exchange_begin));
+    CUDA_CALL(cudaStreamDestroy(data.transfer_stream));
+    CUDA_CALL(cudaFreeHost(data.host_planes));
+  }
   CUDA_CALL(cudaFree(data.storage));
   CUDA_CALL(cudaStreamDestroy(stream));
   times[Cleanup] = elapsed(cleanup);
@@ -468,10 +522,14 @@ int main(int argc, char* argv[]) {
   unsigned long long memory[2][3] = {};
   MPI_Gather(local_memory, 3, MPI_UNSIGNED_LONG_LONG, memory, 3,
              MPI_UNSIGNED_LONG_LONG, 0, MPI_COMM_WORLD);
+  const double local_exchange[] = {data.exchange_seconds, data.overlap_seconds,
+                                   data.boundary_wait_seconds};
+  double exchange[2][3] = {};
+  MPI_Gather(local_exchange, 3, MPI_DOUBLE, exchange, 3, MPI_DOUBLE, 0, MPI_COMM_WORLD);
   const auto finalize = Clock::now();
   MPI_Finalize();
   if (rank == 0) {
-    print_results(grid, compute_error, max_error, max_times, memory,
+    print_results(grid, compute_error, max_error, max_times, memory, exchange,
                   elapsed(finalize), elapsed(program_start));
   }
   return EXIT_SUCCESS;
