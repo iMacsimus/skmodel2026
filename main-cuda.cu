@@ -151,8 +151,10 @@ void upload_components(const Grid& grid, const DeviceData& data, cudaStream_t st
 
 void compute_planes(const Grid& grid, const DeviceData& data, int iter, int first,
                     int count, int step, cudaStream_t stream, double time_comp = 0.0) {
-  const dim3 blocks(div_ceil(grid.plane_size, BLOCK_THREADS), count);
-  next_layer<<<blocks, BLOCK_THREADS, 0, stream>>>(
+  const dim3 threads(32, 8, 1);
+  const dim3 blocks(div_ceil(grid.sizes[0], threads.x),
+                    div_ceil(grid.sizes[1], threads.y), count);
+  next_layer<<<blocks, threads, 0, stream>>>(
       grid, iter, first, step, size == 1, data.layers[0], data.layers[1], data.layers[2],
       data.x_comp, data.y_comp, data.z_comp, time_comp);
   CUDA_CALL(cudaGetLastError());

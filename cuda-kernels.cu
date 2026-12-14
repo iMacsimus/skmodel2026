@@ -6,14 +6,15 @@
 __global__ void next_layer(Grid grid, int iter, int first_plane, int plane_step, bool local_periodic_z,
                            double* next, const double* current, const double* previous,
                            const double* x, const double* y, const double* z, double time_comp) {
-  const unsigned int cell = blockIdx.x * blockDim.x + threadIdx.x;
-  if (cell >= (unsigned int)grid.plane_size) {
+  const int i = blockIdx.x * blockDim.x + threadIdx.x;
+  const int j = blockIdx.y * blockDim.y + threadIdx.y;
+  if (i >= grid.sizes[0] || j >= grid.sizes[1]) {
     return;
   }
-  const int i = cell % grid.sizes[0];
-  const int j = cell / grid.sizes[0];
-  const int k = first_plane + blockIdx.y * plane_step;
-  const size_t center = (size_t)k * grid.plane_size + cell;
+  const int plane = blockIdx.z * blockDim.z + threadIdx.z;
+  const int k = first_plane + plane * plane_step;
+  const int cell = j * grid.sizes[0] + i;
+  const size_t center = static_cast<size_t>(k) * grid.plane_size + cell;
   if (i == 0 || i == grid.sizes[0] - 1) {
     next[center] = 0.0;
     return;
