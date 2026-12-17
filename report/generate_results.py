@@ -176,27 +176,22 @@ def cpu_mpi_comparison_plot():
     save(fig, "cpu-mpi-comparison")
 
 def gpu_plot():
-    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.35), layout="constrained")
+    fig, ax = plt.subplots(figsize=(9.2, 3.35), layout="constrained")
     length = LENGTHS[1]
     sizes = GRIDS[:3]
     variants = [(devices, error) for devices in (1, 2) for error in (0, 1)]
-    for col, ax in enumerate(axes):
-        for series, (devices, error) in enumerate(variants):
-            speedups = [value("seq", n, length, error, 1) /
-                        value("cuda", n, length, error, devices) for n in sizes]
-            heights = [speedup / devices for speedup in speedups] if col else speedups
-            color = "#275598" if devices == 1 else "#007F86"
-            bars = ax.bar([i + (series - 1.5) * .19 for i in range(len(sizes))], heights,
-                          width=.17, color="white" if error else color, edgecolor=color,
-                          hatch="////" if error else None, label=f"{devices} GPU, {error_mode(error)}")
-            ax.bar_label(bars, fmt="%.0f", padding=2, fontsize=9)
-        ax.set(title="В расчёте на одну GPU" if col else "Относительно последовательного CPU",
-               xlabel="N", ylabel="Ускорение, ×", xticks=range(len(sizes)), xticklabels=sizes)
-        ax.set_ylim(0, 155 if col else 295)
-        grid(ax)
-    handles, labels = axes[0].get_legend_handles_labels()
-    axes[0].legend(handles, labels, loc="upper left", bbox_to_anchor=(-.03, -.22),
-                   ncol=2, fontsize=9)
+    for series, (devices, error) in enumerate(variants):
+        speedups = [value("seq", n, length, error, 1) /
+                    value("cuda", n, length, error, devices) for n in sizes]
+        color = "#275598" if devices == 1 else "#007F86"
+        bars = ax.bar([i + (series - 1.5) * .19 for i in range(len(sizes))], speedups,
+                      width=.17, color="white" if error else color, edgecolor=color,
+                      hatch="////" if error else None, label=f"{devices} GPU, {error_mode(error)}")
+        ax.bar_label(bars, fmt="%.0f", padding=2, fontsize=9)
+    ax.set(xlabel="N", ylabel="Ускорение, ×", xticks=range(len(sizes)), xticklabels=sizes)
+    ax.set_ylim(0, 245)
+    grid(ax)
+    ax.legend(loc="upper center", bbox_to_anchor=(.5, -.18), ncol=2, fontsize=9)
     save(fig, "gpu-scaling")
 
 def comparison_plot():
