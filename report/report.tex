@@ -505,4 +505,65 @@ DDR4-3200 расчётное значение составляет 409{,}6 ГБ/
 
 \input{error-table}
 
+\clearpage
+\section*{Приложение. Сборка и запуск}
+\addcontentsline{toc}{section}{Приложение. Сборка и запуск}
+
+Все команды сборки выполняются из корня проекта. Один запуск программы
+соответствует одному набору параметров. Первые три аргумента задают
+размер сетки $N$, длину области $L$ и режим вычисления ошибки
+($0$~--- выключено, $1$~--- включено). Версии CPU принимают также
+число потоков на процесс. Для последовательной версии и версии MPI
+без OpenMP этот аргумент равен 1. В CUDA-версии число процессов MPI
+задаётся при запуске и определяет число используемых GPU.
+
+\topic{Локальная машина}
+Для сборки версий CPU нужны компилятор C++ с поддержкой OpenMP,
+библиотека MPI и CMake 3.19 или новее.
+\begin{verbatim}
+cmake -S . -B build-local -DCMAKE_BUILD_TYPE=Release
+cmake --build build-local --parallel
+\end{verbatim}
+Файлы \texttt{main-seq}, \texttt{main-openmp}, \texttt{main-mpi}
+и \texttt{main-mpi-openmp} появятся в каталоге \texttt{build-local}.
+Последовательную версию и OpenMP запускают напрямую из командной
+строки, версии MPI и MPI + OpenMP~--- через \texttt{mpirun}.
+
+Для локальной сборки CUDA-версии нужны CUDA Toolkit с компилятором
+\texttt{nvcc} и обычная библиотека MPI с обёрткой компилятора
+\texttt{mpicxx}. Поддержка CUDA в MPI не требуется, поскольку обмен
+между процессами идёт через буферы в оперативной памяти.
+\begin{verbatim}
+make main-cuda
+\end{verbatim}
+По умолчанию Makefile задаёт \texttt{ARCH=sm\_60} для Tesla P100.
+Для другой видеокарты при сборке передают подходящее значение
+\texttt{ARCH}. Программу запускают через \texttt{mpirun} с одним
+или двумя процессами, по одному на GPU.
+
+\topic{Starling}
+Для сборки с той же реализацией MPI, что использовалась в замерах,
+указывают компилятор MPICH со Starling.
+\begin{verbatim}
+cmake -S . -B build-starling-check -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=/usr/lib/a3net/mpich/bin/mpicxx
+cmake --build build-starling-check --parallel
+\end{verbatim}
+Задание подают в очередь Slurm через \texttt{sbatch}. В сценарии
+задают один вычислительный узел, число процессов MPI и число ядер
+на процесс. Для запуска программы внутри задания используется
+\texttt{srun} с интерфейсом \texttt{pmi2} для MPI.
+
+\topic{Polus}
+На узле компиляции загружают модуль Open MPI и собирают программу
+для Tesla P100.
+\begin{verbatim}
+module load OpenMPI/4.0.0
+make main-cuda ARCH=sm_60 HOST_COMP=mpicxx
+\end{verbatim}
+Задание подают в очередь LSF через \texttt{bsub}, передавая ему
+сценарий задания. В нём запрашивают один вычислительный узел и одну
+или две GPU. На вычислительном узле программу запускают через
+\texttt{mpirun}, по одному процессу на GPU.
+
 \end{document}
