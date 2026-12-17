@@ -240,10 +240,9 @@ void solve(int threads_count, bool compute_error, const Face (&faces)[6]) {
     buffers[layer].resize(buffer_size);
     layers[layer] = buffers[layer].data();
   }
-  precompute_u_components();
-
   MPI_Barrier(cart);
   const auto start = std::chrono::steady_clock::now();
+  precompute_u_components();
   double local_error = 0.0;
   for (int iter = 0; iter <= K; ++iter) {
     local_error = std::max(local_error, compute_iter(iter, threads_count, compute_error, faces));
