@@ -17,20 +17,18 @@ DATA = REPORT / "data"
 FIGURES = REPORT / "figures"
 CPU_ARCHIVE = ROOT / "current_results/starling/raw-results.tar.gz"
 CPU_LARGE = DATA / "starling-mpi-large-53691.out"
-GPU_LOG = ROOT / "current_results/polus/cuda-reduce-final-MUB091Rq.log"
+GPU_LOG = ROOT / "current_results/polus/cuda-sweep-1666595.out"
 LENGTHS = ("1", "3.141592653589793")
 CONDITIONS = [(length, error) for length in LENGTHS for error in (0, 1)]
 GRIDS = (128, 256, 512, 768, 1024)
 NAMES = {"seq": "Последовательная", "openmp": "OpenMP", "mpi": "MPI",
          "mpi-openmp": "MPI + OpenMP", "cuda": "MPI + CUDA"}
 PHASES = {
-    "Initialization": "initialization_ms",
     "Interior computation": "interior_ms",
     "Boundary exchange (rank average)": "exchange_ms",
     "Boundary exchange stall (rank average)": "stall_ms",
     "Boundary computation": "boundary_ms",
     "Error reduction": "error_ms",
-    "Cleanup": "cleanup_ms",
 }
 NUMBER = r"[\d.eE+-]+"
 
@@ -40,13 +38,15 @@ def result(text):
     compute = re.search(rf"^Total compute time: ({NUMBER})s$", text, re.M)
     assert error and total
     values = {"max_error": float(error[1]), "compute_s": float((compute or total)[1])}
-    if compute:
-        values["total_s"] = float(total[1])
+    if re.search(r"^STAGES TIMES:$", text, re.M):
         for label, field in PHASES.items():
             label_pattern = r"Error (?:reduction|check)" if label == "Error reduction" else re.escape(label)
             phase = re.search(rf"^\* {label_pattern}: ({NUMBER}) ms$", text, re.M)
             assert phase, label
             values[field] = float(phase[1])
+        error_computation = re.search(rf"^\* Error computation: ({NUMBER}) ms$", text, re.M)
+        if error_computation:
+            values["error_ms"] += float(error_computation[1])
     return values
 
 def read_batch(path, executable, mode, cluster):
@@ -98,9 +98,9 @@ def best_cpu(n, length, error):
 
 def write_csv():
     keys = ["cluster", "mode", "N", "L", "check_error", "ranks", "threads", "repeat"]
-    fields = ["compute_s", "total_s", "max_error", *PHASES.values()]
+    fields = ["compute_s", "max_error", *PHASES.values()]
     with (DATA / "runs.csv").open("w", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(keys + fields)
         for key, row in sorted(RUNS.items()):
             writer.writerow([*key, *(row.get(field, "") for field in fields)])
@@ -214,14 +214,14 @@ def comparison_plot():
     axes[0].legend(fontsize=9)
     save(fig, "cpu-gpu-comparison")
 
-def comparison_speedup_plot(field, name):
+def comparison_speedup_plot():
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.4), sharey=True, layout="constrained")
     for error, ax in enumerate(axes):
         ax.axhline(1, color="#888888", linestyle=":", linewidth=1)
         for devices, color, offset in [(1, "#275598", -.19), (2, "#007F86", .19)]:
             points = []
             for position, n in enumerate(GRIDS):
-                time = value("cuda", n, "1", error, devices, field=field)
+                time = value("cuda", n, "1", error, devices)
                 if time is not None:
                     points.append((position + offset, best_cpu(n, "1", error)[0] / time))
             x, speedups = zip(*points)
@@ -233,7 +233,7 @@ def comparison_speedup_plot(field, name):
         grid(ax)
     axes[0].set_ylabel("Ускорение относительно Starling")
     axes[1].legend(fontsize=9, loc="upper right")
-    save(fig, name)
+    save(fig, "cpu-gpu-speedup")
 
 def error_plot():
     fig, ax = plt.subplots(figsize=(8.5, 3.35), layout="constrained")
@@ -382,11 +382,10 @@ def write_tables():
                 time = value(*k)
                 if time is None:
                     continue
-                total = value(*k,field="total_s")
                 base = value("seq",n,length,error,1)
                 p1 = value("cuda",n,length,error,1)
                 prefix = (n, "$1$" if length == "1" else r"$\pi$", "да" if error else "нет", devices)
-                gpu.append(table_row(*prefix,fmt_time(time),fmt_time(total),fmt(base/time if base else None),
+                gpu.append(table_row(*prefix,fmt_time(time),fmt(base/time if base else None),
                                      fmt(base/time/devices if base else None),fmt(p1/time if p1 else None)))
                 phases.append(table_row(*prefix,*(fmt(value(*k, field=field)) for field in PHASES.values())))
     main = []
@@ -415,11 +414,11 @@ def write_tables():
     (REPORT/"error-table.tex").write_text(result_table("rrrr",r"Максимальная абсолютная ошибка MPI и MPI + CUDA. Звёздочкой отмечены значения CUDA, подставленные при отсутствии замера MPI",
         ["$N$","$L$","MPI, 48 процессов","MPI + CUDA, 2 GPU"],errors))
     (REPORT/"gpu-results-table.tex").write_text(
-        result_table("rrrrrrrrr","MPI + CUDA. Время цикла, полное время, ускорение и эффективность относительно последовательной версии",
-                   ["$N$","$L$",r"Расчёт ошибки","GPU","Расчёт","Всего","$S$","$E$","$S_{1\\to p}$"],gpu))
+        result_table("rrrrrrrr","MPI + CUDA. Время расчёта, ускорение и эффективность относительно последовательной версии",
+                   ["$N$","$L$",r"Расчёт ошибки","GPU","Время расчёта","$S$","$E$","$S_{1\\to p}$"],gpu))
     (REPORT/"gpu-phases-table.tex").write_text(
-        result_table("rrrrrrrrrrr","MPI + CUDA. Время этапов и ожидания данных после расчёта внутренних узлов, мс",
-                   ["$N$","$L$",r"Расчёт ошибки","GPU","Иниц.","Внутр.","Обмен","Простой","Граница","Ошибка","Очистка"],phases))
+        result_table("rrrrrrrrr","MPI + CUDA. Время этапов и ожидания данных после расчёта внутренних узлов, мс",
+                   ["$N$","$L$",r"Расчёт ошибки","GPU","Внутр.","Обмен","Простой","Граница","Ошибка"],phases))
 
 if __name__ == "__main__":
     FIGURES.mkdir(exist_ok=True)
@@ -430,8 +429,7 @@ if __name__ == "__main__":
     cpu_mpi_comparison_plot()
     gpu_plot()
     comparison_plot()
-    comparison_speedup_plot("compute_s", "cpu-gpu-speedup")
-    comparison_speedup_plot("total_s", "cpu-gpu-total-speedup")
+    comparison_speedup_plot()
     error_plot()
     phases_plot()
     gpu_stage_share_plot()
