@@ -49,7 +49,6 @@ __global__ void accumulate_error(Grid grid, size_t owned, const double* layer,
     return;
   }
   double maximum = 0.0;
-  #pragma unroll
   for (int offset = 0; offset < REDUCE_PER_THREAD; ++offset) {
     const size_t index = base + offset;
     if (index < owned) {
@@ -71,7 +70,6 @@ __global__ void reduce_max(const double* input, size_t count, double* output) {
     return;
   }
   double maximum = 0.0;
-  #pragma unroll
   for (int offset = 0; offset < REDUCE_PER_THREAD; ++offset) {
     const size_t index = base + offset;
     if (index < count) {
