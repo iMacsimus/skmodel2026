@@ -1,8 +1,0 @@
-MPI processes: 1
-Nitems: 128
-L: 1
-Check error: True
-Threads: 1
-Precision: Double
-Max error: 2.805291e-06
-Total time: 0.335322s
