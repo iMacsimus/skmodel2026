@@ -1,0 +1,3348 @@
+
+START main-cuda N=128 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00301053s
+Initialization time: 0.553694s
+Finalization time: 0.0406991s
+Total program time: 0.597404s
+STAGES TIMES:
+* Component preparation and upload: 0.095613 ms
+* Component precompute: 0.052006 ms
+* Components host to device: 0.034571 ms
+* Initial layer computation: 0.059625 ms
+* Interior computation: 2.39107 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.255858 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=128 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00297298s
+Initialization time: 0.105952s
+Finalization time: 0.041154s
+Total program time: 0.150079s
+STAGES TIMES:
+* Component preparation and upload: 0.081459 ms
+* Component precompute: 0.050698 ms
+* Components host to device: 0.021949 ms
+* Initial layer computation: 0.057851 ms
+* Interior computation: 2.37779 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.253289 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=128 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00296858s
+Initialization time: 0.105629s
+Finalization time: 0.0411842s
+Total program time: 0.149782s
+STAGES TIMES:
+* Component preparation and upload: 0.080519 ms
+* Component precompute: 0.050041 ms
+* Components host to device: 0.021595 ms
+* Initial layer computation: 0.058494 ms
+* Interior computation: 2.37549 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.248947 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=128 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.00653624s
+Initialization time: 0.105528s
+Finalization time: 0.0379493s
+Total program time: 0.150013s
+STAGES TIMES:
+* Component preparation and upload: 0.076959 ms
+* Component precompute: 0.050549 ms
+* Components host to device: 0.0179 ms
+* Initial layer computation: 0.050343 ms
+* Interior computation: 2.35661 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.252966 ms
+* Error computation: 3.49928 ms
+* Error reduction: 0.082063 ms
+* Error GPU reduction: 0.027002 ms
+* Error device to host: 0.018612 ms
+* Error MPI reduction: 0.035879 ms
+DONE main-cuda N=128 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=128 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.00653881s
+Initialization time: 0.105994s
+Finalization time: 0.0373023s
+Total program time: 0.149835s
+STAGES TIMES:
+* Component preparation and upload: 0.07767 ms
+* Component precompute: 0.049651 ms
+* Components host to device: 0.01921 ms
+* Initial layer computation: 0.050285 ms
+* Interior computation: 2.36 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.254837 ms
+* Error computation: 3.49755 ms
+* Error reduction: 0.082967 ms
+* Error GPU reduction: 0.026469 ms
+* Error device to host: 0.018248 ms
+* Error MPI reduction: 0.037678 ms
+DONE main-cuda N=128 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=128 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.00653208s
+Initialization time: 0.106s
+Finalization time: 0.0377125s
+Total program time: 0.150244s
+STAGES TIMES:
+* Component preparation and upload: 0.076238 ms
+* Component precompute: 0.050238 ms
+* Components host to device: 0.017408 ms
+* Initial layer computation: 0.049397 ms
+* Interior computation: 2.3607 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.250169 ms
+* Error computation: 3.49852 ms
+* Error reduction: 0.082385 ms
+* Error GPU reduction: 0.026832 ms
+* Error device to host: 0.018119 ms
+* Error MPI reduction: 0.036877 ms
+DONE main-cuda N=128 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=128 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00272237s
+Initialization time: 0.243138s
+Finalization time: 0.14034s
+Total program time: 0.386178s
+STAGES TIMES:
+* Component preparation and upload: 0.083824 ms
+* Component precompute: 0.050562 ms
+* Components host to device: 0.02362 ms
+* Initial layer computation: 0.04368 ms
+* Interior computation: 1.30438 ms
+* Boundary exchange (rank average): 1.43914 ms
+* Boundary exchange stall (rank average): 0.29352 ms
+* Boundary device to host (rank average): 0.350944 ms
+* Boundary MPI exchange (rank average): 0.553616 ms
+* Boundary MPI wait (rank average): 0.465243 ms
+* Boundary host to device (rank average): 0.321312 ms
+* Boundary computation: 0.275079 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=128 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.002828s
+Initialization time: 0.242394s
+Finalization time: 0.136285s
+Total program time: 0.381507s
+STAGES TIMES:
+* Component preparation and upload: 0.080975 ms
+* Component precompute: 0.048156 ms
+* Components host to device: 0.0235 ms
+* Initial layer computation: 0.042099 ms
+* Interior computation: 1.32726 ms
+* Boundary exchange (rank average): 1.46899 ms
+* Boundary exchange stall (rank average): 0.31528 ms
+* Boundary device to host (rank average): 0.343168 ms
+* Boundary MPI exchange (rank average): 0.603669 ms
+* Boundary MPI wait (rank average): 0.515829 ms
+* Boundary host to device (rank average): 0.314272 ms
+* Boundary computation: 0.275575 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=128 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00310901s
+Initialization time: 0.247885s
+Finalization time: 0.133627s
+Total program time: 0.384219s
+STAGES TIMES:
+* Component preparation and upload: 0.082092 ms
+* Component precompute: 0.048919 ms
+* Components host to device: 0.023532 ms
+* Initial layer computation: 0.043461 ms
+* Interior computation: 1.30502 ms
+* Boundary exchange (rank average): 1.62552 ms
+* Boundary exchange stall (rank average): 0.482304 ms
+* Boundary device to host (rank average): 0.386864 ms
+* Boundary MPI exchange (rank average): 0.705514 ms
+* Boundary MPI wait (rank average): 0.612881 ms
+* Boundary host to device (rank average): 0.319856 ms
+* Boundary computation: 0.281432 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=128 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.00463147s
+Initialization time: 0.249908s
+Finalization time: 0.136008s
+Total program time: 0.390525s
+STAGES TIMES:
+* Component preparation and upload: 0.07858 ms
+* Component precompute: 0.049086 ms
+* Components host to device: 0.01958 ms
+* Initial layer computation: 0.035103 ms
+* Interior computation: 1.29638 ms
+* Boundary exchange (rank average): 1.42123 ms
+* Boundary exchange stall (rank average): 0.289856 ms
+* Boundary device to host (rank average): 0.352432 ms
+* Boundary MPI exchange (rank average): 0.544929 ms
+* Boundary MPI wait (rank average): 0.457742 ms
+* Boundary host to device (rank average): 0.317152 ms
+* Boundary computation: 0.275602 ms
+* Error computation: 1.86446 ms
+* Error reduction: 0.067427 ms
+* Error GPU reduction: 0.024177 ms
+* Error device to host: 0.015696 ms
+* Error MPI reduction: 0.028375 ms
+DONE main-cuda N=128 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=128 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.00465234s
+Initialization time: 0.246036s
+Finalization time: 0.135046s
+Total program time: 0.385734s
+STAGES TIMES:
+* Component preparation and upload: 0.078502 ms
+* Component precompute: 0.048806 ms
+* Components host to device: 0.019908 ms
+* Initial layer computation: 0.035224 ms
+* Interior computation: 1.28758 ms
+* Boundary exchange (rank average): 1.42989 ms
+* Boundary exchange stall (rank average): 0.30048 ms
+* Boundary device to host (rank average): 0.350048 ms
+* Boundary MPI exchange (rank average): 0.555302 ms
+* Boundary MPI wait (rank average): 0.465107 ms
+* Boundary host to device (rank average): 0.31744 ms
+* Boundary computation: 0.272559 ms
+* Error computation: 1.86899 ms
+* Error reduction: 0.066959 ms
+* Error GPU reduction: 0.024979 ms
+* Error device to host: 0.01391 ms
+* Error MPI reduction: 0.027557 ms
+DONE main-cuda N=128 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=128 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 1
+Check error: True
+Precision: Double
+Max error: 2.805291e-06
+Total time: 0.00498263s
+Initialization time: 0.244213s
+Finalization time: 0.133006s
+Total program time: 0.381794s
+STAGES TIMES:
+* Component preparation and upload: 0.079174 ms
+* Component precompute: 0.048564 ms
+* Components host to device: 0.020563 ms
+* Initial layer computation: 0.034302 ms
+* Interior computation: 1.28899 ms
+* Boundary exchange (rank average): 1.58986 ms
+* Boundary exchange stall (rank average): 0.463584 ms
+* Boundary device to host (rank average): 0.356304 ms
+* Boundary MPI exchange (rank average): 0.709894 ms
+* Boundary MPI wait (rank average): 0.623334 ms
+* Boundary host to device (rank average): 0.315184 ms
+* Boundary computation: 0.27783 ms
+* Error computation: 1.86353 ms
+* Error reduction: 0.065592 ms
+* Error GPU reduction: 0.024282 ms
+* Error device to host: 0.014613 ms
+* Error MPI reduction: 0.026132 ms
+DONE main-cuda N=128 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00298679s
+Initialization time: 0.108156s
+Finalization time: 0.0407439s
+Total program time: 0.151887s
+STAGES TIMES:
+* Component preparation and upload: 0.086414 ms
+* Component precompute: 0.053082 ms
+* Components host to device: 0.023974 ms
+* Initial layer computation: 0.059686 ms
+* Interior computation: 2.37923 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.254051 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00297968s
+Initialization time: 0.105929s
+Finalization time: 0.0435372s
+Total program time: 0.152446s
+STAGES TIMES:
+* Component preparation and upload: 0.081748 ms
+* Component precompute: 0.050863 ms
+* Components host to device: 0.022104 ms
+* Initial layer computation: 0.058201 ms
+* Interior computation: 2.37862 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.255231 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0029811s
+Initialization time: 0.103498s
+Finalization time: 0.0414105s
+Total program time: 0.147889s
+STAGES TIMES:
+* Component preparation and upload: 0.082725 ms
+* Component precompute: 0.050073 ms
+* Components host to device: 0.022957 ms
+* Initial layer computation: 0.058947 ms
+* Interior computation: 2.37933 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.252864 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Total time: 0.00653157s
+Initialization time: 0.106455s
+Finalization time: 0.0376259s
+Total program time: 0.150613s
+STAGES TIMES:
+* Component preparation and upload: 0.077532 ms
+* Component precompute: 0.051154 ms
+* Components host to device: 0.017914 ms
+* Initial layer computation: 0.050389 ms
+* Interior computation: 2.36221 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.255072 ms
+* Error computation: 3.48681 ms
+* Error reduction: 0.0821 ms
+* Error GPU reduction: 0.02734 ms
+* Error device to host: 0.017516 ms
+* Error MPI reduction: 0.036648 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Total time: 0.00652936s
+Initialization time: 0.105799s
+Finalization time: 0.0379304s
+Total program time: 0.150259s
+STAGES TIMES:
+* Component preparation and upload: 0.076439 ms
+* Component precompute: 0.04942 ms
+* Components host to device: 0.018226 ms
+* Initial layer computation: 0.050418 ms
+* Interior computation: 2.35917 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.250625 ms
+* Error computation: 3.49721 ms
+* Error reduction: 0.081122 ms
+* Error GPU reduction: 0.02693 ms
+* Error device to host: 0.017098 ms
+* Error MPI reduction: 0.036524 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Total time: 0.00653682s
+Initialization time: 0.106316s
+Finalization time: 0.0377538s
+Total program time: 0.150606s
+STAGES TIMES:
+* Component preparation and upload: 0.077662 ms
+* Component precompute: 0.050633 ms
+* Components host to device: 0.01868 ms
+* Initial layer computation: 0.049344 ms
+* Interior computation: 2.36102 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.255708 ms
+* Error computation: 3.49482 ms
+* Error reduction: 0.080299 ms
+* Error GPU reduction: 0.027067 ms
+* Error device to host: 0.01757 ms
+* Error MPI reduction: 0.035068 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00277902s
+Initialization time: 0.249417s
+Finalization time: 0.139747s
+Total program time: 0.391921s
+STAGES TIMES:
+* Component preparation and upload: 0.084166 ms
+* Component precompute: 0.050017 ms
+* Components host to device: 0.02436 ms
+* Initial layer computation: 0.043717 ms
+* Interior computation: 1.3041 ms
+* Boundary exchange (rank average): 1.45944 ms
+* Boundary exchange stall (rank average): 0.319088 ms
+* Boundary device to host (rank average): 0.3224 ms
+* Boundary MPI exchange (rank average): 0.615334 ms
+* Boundary MPI wait (rank average): 0.523402 ms
+* Boundary host to device (rank average): 0.317152 ms
+* Boundary computation: 0.279534 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00271721s
+Initialization time: 0.247997s
+Finalization time: 0.136417s
+Total program time: 0.387131s
+STAGES TIMES:
+* Component preparation and upload: 0.082003 ms
+* Component precompute: 0.049056 ms
+* Components host to device: 0.023686 ms
+* Initial layer computation: 0.043366 ms
+* Interior computation: 1.3201 ms
+* Boundary exchange (rank average): 1.42298 ms
+* Boundary exchange stall (rank average): 0.278288 ms
+* Boundary device to host (rank average): 0.348544 ms
+* Boundary MPI exchange (rank average): 0.550324 ms
+* Boundary MPI wait (rank average): 0.462992 ms
+* Boundary host to device (rank average): 0.315872 ms
+* Boundary computation: 0.272914 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.00316016s
+Initialization time: 0.248896s
+Finalization time: 0.139424s
+Total program time: 0.390975s
+STAGES TIMES:
+* Component preparation and upload: 0.08255 ms
+* Component precompute: 0.049444 ms
+* Components host to device: 0.024041 ms
+* Initial layer computation: 0.04194 ms
+* Interior computation: 1.32211 ms
+* Boundary exchange (rank average): 1.62986 ms
+* Boundary exchange stall (rank average): 0.479616 ms
+* Boundary device to host (rank average): 0.350448 ms
+* Boundary MPI exchange (rank average): 0.754657 ms
+* Boundary MPI wait (rank average): 0.666842 ms
+* Boundary host to device (rank average): 0.314608 ms
+* Boundary computation: 0.273113 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Total time: 0.00481434s
+Initialization time: 0.247814s
+Finalization time: 0.140037s
+Total program time: 0.392665s
+STAGES TIMES:
+* Component preparation and upload: 0.084804 ms
+* Component precompute: 0.054186 ms
+* Components host to device: 0.021306 ms
+* Initial layer computation: 0.036559 ms
+* Interior computation: 1.30259 ms
+* Boundary exchange (rank average): 1.49854 ms
+* Boundary exchange stall (rank average): 0.379184 ms
+* Boundary device to host (rank average): 0.347584 ms
+* Boundary MPI exchange (rank average): 0.629499 ms
+* Boundary MPI wait (rank average): 0.541544 ms
+* Boundary host to device (rank average): 0.313408 ms
+* Boundary computation: 0.276181 ms
+* Error computation: 1.86257 ms
+* Error reduction: 0.066482 ms
+* Error GPU reduction: 0.023947 ms
+* Error device to host: 0.014438 ms
+* Error MPI reduction: 0.02775 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Total time: 0.00468673s
+Initialization time: 0.250867s
+Finalization time: 0.137466s
+Total program time: 0.39302s
+STAGES TIMES:
+* Component preparation and upload: 0.080845 ms
+* Component precompute: 0.051319 ms
+* Components host to device: 0.020207 ms
+* Initial layer computation: 0.036947 ms
+* Interior computation: 1.2863 ms
+* Boundary exchange (rank average): 1.4387 ms
+* Boundary exchange stall (rank average): 0.315232 ms
+* Boundary device to host (rank average): 0.332624 ms
+* Boundary MPI exchange (rank average): 0.583886 ms
+* Boundary MPI wait (rank average): 0.495114 ms
+* Boundary host to device (rank average): 0.314256 ms
+* Boundary computation: 0.282292 ms
+* Error computation: 1.86125 ms
+* Error reduction: 0.066544 ms
+* Error GPU reduction: 0.024239 ms
+* Error device to host: 0.014314 ms
+* Error MPI reduction: 0.027512 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 128
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 2.876179e-07
+Total time: 0.00548131s
+Initialization time: 0.245481s
+Finalization time: 0.139823s
+Total program time: 0.390785s
+STAGES TIMES:
+* Component preparation and upload: 0.077006 ms
+* Component precompute: 0.0479 ms
+* Components host to device: 0.02001 ms
+* Initial layer computation: 0.03425 ms
+* Interior computation: 1.28512 ms
+* Boundary exchange (rank average): 1.84299 ms
+* Boundary exchange stall (rank average): 0.71728 ms
+* Boundary device to host (rank average): 0.347328 ms
+* Boundary MPI exchange (rank average): 0.973658 ms
+* Boundary MPI wait (rank average): 0.890787 ms
+* Boundary host to device (rank average): 0.314624 ms
+* Boundary computation: 0.276108 ms
+* Error computation: 1.86226 ms
+* Error reduction: 0.065633 ms
+* Error GPU reduction: 0.024143 ms
+* Error device to host: 0.014209 ms
+* Error MPI reduction: 0.026709 ms
+DONE main-cuda N=128 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=256 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0190113s
+Initialization time: 0.101886s
+Finalization time: 0.034615s
+Total program time: 0.155512s
+STAGES TIMES:
+* Component preparation and upload: 0.101647 ms
+* Component precompute: 0.069267 ms
+* Components host to device: 0.023633 ms
+* Initial layer computation: 0.28652 ms
+* Interior computation: 18.0354 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.378267 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=256 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0190124s
+Initialization time: 0.105938s
+Finalization time: 0.034713s
+Total program time: 0.159663s
+STAGES TIMES:
+* Component preparation and upload: 0.10095 ms
+* Component precompute: 0.067855 ms
+* Components host to device: 0.024514 ms
+* Initial layer computation: 0.286428 ms
+* Interior computation: 18.037 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.378277 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=256 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0190098s
+Initialization time: 0.106463s
+Finalization time: 0.0347692s
+Total program time: 0.160242s
+STAGES TIMES:
+* Component preparation and upload: 0.102313 ms
+* Component precompute: 0.070035 ms
+* Components host to device: 0.023559 ms
+* Initial layer computation: 0.288098 ms
+* Interior computation: 18.0315 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.377714 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=256 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Total time: 0.0462214s
+Initialization time: 0.106238s
+Finalization time: 0.037534s
+Total program time: 0.189994s
+STAGES TIMES:
+* Component preparation and upload: 0.096087 ms
+* Component precompute: 0.068168 ms
+* Components host to device: 0.019324 ms
+* Initial layer computation: 0.278557 ms
+* Interior computation: 18.0298 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.377209 ms
+* Error computation: 27.0961 ms
+* Error reduction: 0.128334 ms
+* Error GPU reduction: 0.072896 ms
+* Error device to host: 0.018766 ms
+* Error MPI reduction: 0.036103 ms
+DONE main-cuda N=256 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=256 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Total time: 0.0462477s
+Initialization time: 0.105896s
+Finalization time: 0.0379156s
+Total program time: 0.19006s
+STAGES TIMES:
+* Component preparation and upload: 0.095736 ms
+* Component precompute: 0.068452 ms
+* Components host to device: 0.018988 ms
+* Initial layer computation: 0.278809 ms
+* Interior computation: 18.0234 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.380208 ms
+* Error computation: 27.1244 ms
+* Error reduction: 0.127232 ms
+* Error GPU reduction: 0.071695 ms
+* Error device to host: 0.018932 ms
+* Error MPI reduction: 0.036031 ms
+DONE main-cuda N=256 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=256 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Total time: 0.04625s
+Initialization time: 0.106274s
+Finalization time: 0.0377263s
+Total program time: 0.19025s
+STAGES TIMES:
+* Component preparation and upload: 0.094648 ms
+* Component precompute: 0.067992 ms
+* Components host to device: 0.018283 ms
+* Initial layer computation: 0.276904 ms
+* Interior computation: 18.0254 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.377147 ms
+* Error computation: 27.1291 ms
+* Error reduction: 0.129119 ms
+* Error GPU reduction: 0.073445 ms
+* Error device to host: 0.018588 ms
+* Error MPI reduction: 0.036504 ms
+DONE main-cuda N=256 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=256 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0105895s
+Initialization time: 0.246691s
+Finalization time: 0.130734s
+Total program time: 0.387868s
+STAGES TIMES:
+* Component preparation and upload: 0.098625 ms
+* Component precompute: 0.065039 ms
+* Components host to device: 0.023902 ms
+* Initial layer computation: 0.155674 ms
+* Interior computation: 9.14493 ms
+* Boundary exchange (rank average): 4.16072 ms
+* Boundary exchange stall (rank average): 0.028496 ms
+* Boundary device to host (rank average): 0.926656 ms
+* Boundary MPI exchange (rank average): 2.11605 ms
+* Boundary MPI wait (rank average): 2.02835 ms
+* Boundary host to device (rank average): 0.90368 ms
+* Boundary computation: 0.431058 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=256 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0106966s
+Initialization time: 0.249371s
+Finalization time: 0.133132s
+Total program time: 0.393199s
+STAGES TIMES:
+* Component preparation and upload: 0.099588 ms
+* Component precompute: 0.06427 ms
+* Components host to device: 0.025707 ms
+* Initial layer computation: 0.157916 ms
+* Interior computation: 9.14522 ms
+* Boundary exchange (rank average): 4.09763 ms
+* Boundary exchange stall (rank average): 0.13744 ms
+* Boundary device to host (rank average): 0.906816 ms
+* Boundary MPI exchange (rank average): 2.07985 ms
+* Boundary MPI wait (rank average): 1.99303 ms
+* Boundary host to device (rank average): 0.901136 ms
+* Boundary computation: 0.43289 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=256 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0105519s
+Initialization time: 0.24175s
+Finalization time: 0.136824s
+Total program time: 0.389022s
+STAGES TIMES:
+* Component preparation and upload: 0.098018 ms
+* Component precompute: 0.06432 ms
+* Components host to device: 0.023945 ms
+* Initial layer computation: 0.158088 ms
+* Interior computation: 9.13683 ms
+* Boundary exchange (rank average): 4.12637 ms
+* Boundary exchange stall (rank average): 0.037344 ms
+* Boundary device to host (rank average): 0.9288 ms
+* Boundary MPI exchange (rank average): 2.08427 ms
+* Boundary MPI wait (rank average): 1.99621 ms
+* Boundary host to device (rank average): 0.901632 ms
+* Boundary computation: 0.430059 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=256 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Total time: 0.0244932s
+Initialization time: 0.240314s
+Finalization time: 0.135036s
+Total program time: 0.399843s
+STAGES TIMES:
+* Component preparation and upload: 0.094359 ms
+* Component precompute: 0.062951 ms
+* Components host to device: 0.021903 ms
+* Initial layer computation: 0.152601 ms
+* Interior computation: 9.1337 ms
+* Boundary exchange (rank average): 3.564 ms
+* Boundary exchange stall (rank average): 0.158352 ms
+* Boundary device to host (rank average): 1.07 ms
+* Boundary MPI exchange (rank average): 1.37964 ms
+* Boundary MPI wait (rank average): 1.2915 ms
+* Boundary host to device (rank average): 0.899472 ms
+* Boundary computation: 0.430117 ms
+* Error computation: 13.6927 ms
+* Error reduction: 0.113504 ms
+* Error GPU reduction: 0.047783 ms
+* Error device to host: 0.014651 ms
+* Error MPI reduction: 0.050508 ms
+DONE main-cuda N=256 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=256 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Total time: 0.0242259s
+Initialization time: 0.244104s
+Finalization time: 0.133505s
+Total program time: 0.40181s
+STAGES TIMES:
+* Component preparation and upload: 0.097652 ms
+* Component precompute: 0.066322 ms
+* Components host to device: 0.021051 ms
+* Initial layer computation: 0.148767 ms
+* Interior computation: 9.12829 ms
+* Boundary exchange (rank average): 3.48942 ms
+* Boundary exchange stall (rank average): 0.026976 ms
+* Boundary device to host (rank average): 1.06888 ms
+* Boundary MPI exchange (rank average): 1.29706 ms
+* Boundary MPI wait (rank average): 1.20794 ms
+* Boundary host to device (rank average): 0.901776 ms
+* Boundary computation: 0.432717 ms
+* Error computation: 13.6963 ms
+* Error reduction: 0.127201 ms
+* Error GPU reduction: 0.047377 ms
+* Error device to host: 0.015008 ms
+* Error MPI reduction: 0.065099 ms
+DONE main-cuda N=256 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=256 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 1
+Check error: True
+Precision: Double
+Max error: 6.739444e-07
+Total time: 0.0242349s
+Initialization time: 0.256209s
+Finalization time: 0.134122s
+Total program time: 0.414544s
+STAGES TIMES:
+* Component preparation and upload: 0.098307 ms
+* Component precompute: 0.06692 ms
+* Components host to device: 0.022031 ms
+* Initial layer computation: 0.149052 ms
+* Interior computation: 9.13514 ms
+* Boundary exchange (rank average): 3.49518 ms
+* Boundary exchange stall (rank average): 0.027792 ms
+* Boundary device to host (rank average): 1.00765 ms
+* Boundary MPI exchange (rank average): 1.36242 ms
+* Boundary MPI wait (rank average): 1.27466 ms
+* Boundary host to device (rank average): 0.903472 ms
+* Boundary computation: 0.429802 ms
+* Error computation: 13.692 ms
+* Error reduction: 0.155858 ms
+* Error GPU reduction: 0.047849 ms
+* Error device to host: 0.014181 ms
+* Error MPI reduction: 0.09334 ms
+DONE main-cuda N=256 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0191499s
+Initialization time: 0.10827s
+Finalization time: 0.0346515s
+Total program time: 0.162071s
+STAGES TIMES:
+* Component preparation and upload: 0.101043 ms
+* Component precompute: 0.068223 ms
+* Components host to device: 0.023447 ms
+* Initial layer computation: 0.285865 ms
+* Interior computation: 18.179 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.379945 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0191556s
+Initialization time: 0.106018s
+Finalization time: 0.0347445s
+Total program time: 0.159918s
+STAGES TIMES:
+* Component preparation and upload: 0.100934 ms
+* Component precompute: 0.068389 ms
+* Components host to device: 0.023709 ms
+* Initial layer computation: 0.28741 ms
+* Interior computation: 18.1863 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.374659 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0191585s
+Initialization time: 0.106812s
+Finalization time: 0.0345309s
+Total program time: 0.160501s
+STAGES TIMES:
+* Component preparation and upload: 0.101364 ms
+* Component precompute: 0.067646 ms
+* Components host to device: 0.024924 ms
+* Initial layer computation: 0.285988 ms
+* Interior computation: 18.1817 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.383578 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Total time: 0.0463835s
+Initialization time: 0.105994s
+Finalization time: 0.0377435s
+Total program time: 0.190121s
+STAGES TIMES:
+* Component preparation and upload: 0.093615 ms
+* Component precompute: 0.066705 ms
+* Components host to device: 0.018454 ms
+* Initial layer computation: 0.277332 ms
+* Interior computation: 18.1807 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.378721 ms
+* Error computation: 27.107 ms
+* Error reduction: 0.130064 ms
+* Error GPU reduction: 0.073531 ms
+* Error device to host: 0.019635 ms
+* Error MPI reduction: 0.036338 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Total time: 0.046434s
+Initialization time: 0.106096s
+Finalization time: 0.0376438s
+Total program time: 0.190174s
+STAGES TIMES:
+* Component preparation and upload: 0.095779 ms
+* Component precompute: 0.068415 ms
+* Components host to device: 0.018863 ms
+* Initial layer computation: 0.278445 ms
+* Interior computation: 18.1708 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.380809 ms
+* Error computation: 27.1555 ms
+* Error reduction: 0.130383 ms
+* Error GPU reduction: 0.072658 ms
+* Error device to host: 0.019096 ms
+* Error MPI reduction: 0.03806 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Total time: 0.0464034s
+Initialization time: 0.105679s
+Finalization time: 0.0377718s
+Total program time: 0.189854s
+STAGES TIMES:
+* Component preparation and upload: 0.095985 ms
+* Component precompute: 0.068134 ms
+* Components host to device: 0.019354 ms
+* Initial layer computation: 0.276629 ms
+* Interior computation: 18.1757 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 0.37904 ms
+* Error computation: 27.1318 ms
+* Error reduction: 0.126912 ms
+* Error GPU reduction: 0.072865 ms
+* Error device to host: 0.018477 ms
+* Error MPI reduction: 0.034985 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.011157s
+Initialization time: 0.243694s
+Finalization time: 0.152448s
+Total program time: 0.407299s
+STAGES TIMES:
+* Component preparation and upload: 0.096522 ms
+* Component precompute: 0.062578 ms
+* Components host to device: 0.024539 ms
+* Initial layer computation: 0.158143 ms
+* Interior computation: 9.23869 ms
+* Boundary exchange (rank average): 4.4947 ms
+* Boundary exchange stall (rank average): 0.330384 ms
+* Boundary device to host (rank average): 0.906816 ms
+* Boundary MPI exchange (rank average): 2.47331 ms
+* Boundary MPI wait (rank average): 2.39046 ms
+* Boundary host to device (rank average): 0.900624 ms
+* Boundary computation: 0.436172 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0106403s
+Initialization time: 0.242108s
+Finalization time: 0.132192s
+Total program time: 0.384809s
+STAGES TIMES:
+* Component preparation and upload: 0.099039 ms
+* Component precompute: 0.06589 ms
+* Components host to device: 0.023442 ms
+* Initial layer computation: 0.159031 ms
+* Interior computation: 9.20403 ms
+* Boundary exchange (rank average): 4.02957 ms
+* Boundary exchange stall (rank average): 0.022448 ms
+* Boundary device to host (rank average): 0.931312 ms
+* Boundary MPI exchange (rank average): 1.9833 ms
+* Boundary MPI wait (rank average): 1.89473 ms
+* Boundary host to device (rank average): 0.902128 ms
+* Boundary computation: 0.43439 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.0105958s
+Initialization time: 0.240929s
+Finalization time: 0.198125s
+Total program time: 0.449594s
+STAGES TIMES:
+* Component preparation and upload: 0.097713 ms
+* Component precompute: 0.063062 ms
+* Components host to device: 0.024518 ms
+* Initial layer computation: 0.157046 ms
+* Interior computation: 9.20406 ms
+* Boundary exchange (rank average): 3.80192 ms
+* Boundary exchange stall (rank average): 0.029888 ms
+* Boundary device to host (rank average): 0.934864 ms
+* Boundary MPI exchange (rank average): 1.74948 ms
+* Boundary MPI wait (rank average): 1.66579 ms
+* Boundary host to device (rank average): 0.90448 ms
+* Boundary computation: 0.4337 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Total time: 0.0246014s
+Initialization time: 0.249963s
+Finalization time: 0.135011s
+Total program time: 0.409232s
+STAGES TIMES:
+* Component preparation and upload: 0.096559 ms
+* Component precompute: 0.065361 ms
+* Components host to device: 0.021437 ms
+* Initial layer computation: 0.151265 ms
+* Interior computation: 9.18883 ms
+* Boundary exchange (rank average): 3.70958 ms
+* Boundary exchange stall (rank average): 0.15384 ms
+* Boundary device to host (rank average): 0.918928 ms
+* Boundary MPI exchange (rank average): 1.67635 ms
+* Boundary MPI wait (rank average): 1.58867 ms
+* Boundary host to device (rank average): 0.899408 ms
+* Boundary computation: 0.430313 ms
+* Error computation: 13.6909 ms
+* Error reduction: 0.177311 ms
+* Error GPU reduction: 0.048059 ms
+* Error device to host: 0.014808 ms
+* Error MPI reduction: 0.113888 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Total time: 0.0250131s
+Initialization time: 0.241933s
+Finalization time: 0.139084s
+Total program time: 0.406031s
+STAGES TIMES:
+* Component preparation and upload: 0.09092 ms
+* Component precompute: 0.060147 ms
+* Components host to device: 0.021791 ms
+* Initial layer computation: 0.150797 ms
+* Interior computation: 9.19702 ms
+* Boundary exchange (rank average): 3.86288 ms
+* Boundary exchange stall (rank average): 0.372576 ms
+* Boundary device to host (rank average): 1.04128 ms
+* Boundary MPI exchange (rank average): 1.69868 ms
+* Boundary MPI wait (rank average): 1.61673 ms
+* Boundary host to device (rank average): 0.901552 ms
+* Boundary computation: 0.434867 ms
+* Error computation: 13.6819 ms
+* Error reduction: 0.133502 ms
+* Error GPU reduction: 0.048408 ms
+* Error device to host: 0.014342 ms
+* Error MPI reduction: 0.071689 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 256
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.112514e-08
+Total time: 0.025274s
+Initialization time: 0.239904s
+Finalization time: 0.134607s
+Total program time: 0.399786s
+STAGES TIMES:
+* Component preparation and upload: 0.091277 ms
+* Component precompute: 0.061301 ms
+* Components host to device: 0.020793 ms
+* Initial layer computation: 0.149611 ms
+* Interior computation: 9.19741 ms
+* Boundary exchange (rank average): 3.91872 ms
+* Boundary exchange stall (rank average): 0.499136 ms
+* Boundary device to host (rank average): 1.07406 ms
+* Boundary MPI exchange (rank average): 1.72003 ms
+* Boundary MPI wait (rank average): 1.63476 ms
+* Boundary host to device (rank average): 0.902064 ms
+* Boundary computation: 0.434479 ms
+* Error computation: 13.7043 ms
+* Error reduction: 0.116859 ms
+* Error GPU reduction: 0.048201 ms
+* Error device to host: 0.014692 ms
+* Error MPI reduction: 0.054981 ms
+DONE main-cuda N=256 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=512 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.207716s
+Initialization time: 0.108911s
+Finalization time: 0.0434024s
+Total program time: 0.360029s
+STAGES TIMES:
+* Component preparation and upload: 0.126984 ms
+* Component precompute: 0.093805 ms
+* Components host to device: 0.024363 ms
+* Initial layer computation: 2.07947 ms
+* Interior computation: 204.278 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.0249 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=512 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.207724s
+Initialization time: 0.107296s
+Finalization time: 0.0432198s
+Total program time: 0.35824s
+STAGES TIMES:
+* Component preparation and upload: 0.130127 ms
+* Component precompute: 0.096672 ms
+* Components host to device: 0.024916 ms
+* Initial layer computation: 1.88123 ms
+* Interior computation: 204.484 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01844 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=512 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.207741s
+Initialization time: 0.107119s
+Finalization time: 0.0432939s
+Total program time: 0.358154s
+STAGES TIMES:
+* Component preparation and upload: 0.13123 ms
+* Component precompute: 0.097834 ms
+* Components host to device: 0.024607 ms
+* Initial layer computation: 1.88422 ms
+* Interior computation: 204.493 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.02216 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=512 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.417352s
+Initialization time: 0.107717s
+Finalization time: 0.0688708s
+Total program time: 0.59394s
+STAGES TIMES:
+* Component preparation and upload: 0.12174 ms
+* Component precompute: 0.093103 ms
+* Components host to device: 0.020096 ms
+* Initial layer computation: 1.87045 ms
+* Interior computation: 204.529 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01468 ms
+* Error computation: 209.145 ms
+* Error reduction: 0.451378 ms
+* Error GPU reduction: 0.393351 ms
+* Error device to host: 0.019682 ms
+* Error MPI reduction: 0.037779 ms
+DONE main-cuda N=512 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=512 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.417278s
+Initialization time: 0.112163s
+Finalization time: 0.0436707s
+Total program time: 0.573112s
+STAGES TIMES:
+* Component preparation and upload: 0.12249 ms
+* Component precompute: 0.094055 ms
+* Components host to device: 0.019789 ms
+* Initial layer computation: 1.87166 ms
+* Interior computation: 204.505 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.0185 ms
+* Error computation: 209.091 ms
+* Error reduction: 0.446882 ms
+* Error GPU reduction: 0.389533 ms
+* Error device to host: 0.019115 ms
+* Error MPI reduction: 0.037679 ms
+DONE main-cuda N=512 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=512 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.41724s
+Initialization time: 0.107735s
+Finalization time: 0.0434064s
+Total program time: 0.568381s
+STAGES TIMES:
+* Component preparation and upload: 0.124166 ms
+* Component precompute: 0.09266 ms
+* Components host to device: 0.02283 ms
+* Initial layer computation: 1.87381 ms
+* Interior computation: 204.476 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01903 ms
+* Error computation: 209.075 ms
+* Error reduction: 0.451078 ms
+* Error GPU reduction: 0.392111 ms
+* Error device to host: 0.019918 ms
+* Error MPI reduction: 0.0385 ms
+DONE main-cuda N=512 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=512 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.105812s
+Initialization time: 0.246371s
+Finalization time: 0.140862s
+Total program time: 0.493045s
+STAGES TIMES:
+* Component preparation and upload: 0.128605 ms
+* Component precompute: 0.087051 ms
+* Components host to device: 0.030959 ms
+* Initial layer computation: 1.05848 ms
+* Interior computation: 102.87 ms
+* Boundary exchange (rank average): 18.6498 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.41136 ms
+* Boundary MPI exchange (rank average): 11.5672 ms
+* Boundary MPI wait (rank average): 11.457 ms
+* Boundary host to device (rank average): 3.35952 ms
+* Boundary computation: 1.16317 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=512 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.105708s
+Initialization time: 0.252732s
+Finalization time: 0.135454s
+Total program time: 0.493895s
+STAGES TIMES:
+* Component preparation and upload: 0.130006 ms
+* Component precompute: 0.090229 ms
+* Components host to device: 0.029764 ms
+* Initial layer computation: 0.957445 ms
+* Interior computation: 102.884 ms
+* Boundary exchange (rank average): 20.6996 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.40254 ms
+* Boundary MPI exchange (rank average): 13.65 ms
+* Boundary MPI wait (rank average): 13.543 ms
+* Boundary host to device (rank average): 3.35752 ms
+* Boundary computation: 1.15306 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=512 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.105783s
+Initialization time: 0.249818s
+Finalization time: 0.133665s
+Total program time: 0.489265s
+STAGES TIMES:
+* Component preparation and upload: 0.133701 ms
+* Component precompute: 0.09027 ms
+* Components host to device: 0.032617 ms
+* Initial layer computation: 0.956507 ms
+* Interior computation: 102.887 ms
+* Boundary exchange (rank average): 15.0017 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.53597 ms
+* Boundary MPI exchange (rank average): 7.74785 ms
+* Boundary MPI wait (rank average): 7.6361 ms
+* Boundary host to device (rank average): 3.39981 ms
+* Boundary computation: 1.14222 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=512 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.210846s
+Initialization time: 0.246948s
+Finalization time: 0.135858s
+Total program time: 0.593598s
+STAGES TIMES:
+* Component preparation and upload: 0.128781 ms
+* Component precompute: 0.090059 ms
+* Components host to device: 0.028001 ms
+* Initial layer computation: 0.949263 ms
+* Interior computation: 102.869 ms
+* Boundary exchange (rank average): 15.8318 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.53389 ms
+* Boundary MPI exchange (rank average): 8.65077 ms
+* Boundary MPI wait (rank average): 8.5369 ms
+* Boundary host to device (rank average): 3.33813 ms
+* Boundary computation: 1.14321 ms
+* Error computation: 104.778 ms
+* Error reduction: 1.18157 ms
+* Error GPU reduction: 0.209543 ms
+* Error device to host: 0.018058 ms
+* Error MPI reduction: 0.95341 ms
+DONE main-cuda N=512 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=512 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.210814s
+Initialization time: 0.245961s
+Finalization time: 0.139923s
+Total program time: 0.596641s
+STAGES TIMES:
+* Component preparation and upload: 0.126271 ms
+* Component precompute: 0.090643 ms
+* Components host to device: 0.025297 ms
+* Initial layer computation: 0.950441 ms
+* Interior computation: 102.832 ms
+* Boundary exchange (rank average): 14.5929 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.59456 ms
+* Boundary MPI exchange (rank average): 7.30903 ms
+* Boundary MPI wait (rank average): 7.20178 ms
+* Boundary host to device (rank average): 3.3725 ms
+* Boundary computation: 1.13099 ms
+* Error computation: 104.793 ms
+* Error reduction: 0.998328 ms
+* Error GPU reduction: 0.211844 ms
+* Error device to host: 0.017904 ms
+* Error MPI reduction: 0.768007 ms
+DONE main-cuda N=512 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=512 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.459049e-07
+Total time: 0.210812s
+Initialization time: 0.246044s
+Finalization time: 0.140994s
+Total program time: 0.59785s
+STAGES TIMES:
+* Component preparation and upload: 0.125697 ms
+* Component precompute: 0.086937 ms
+* Components host to device: 0.027024 ms
+* Initial layer computation: 0.952271 ms
+* Interior computation: 102.845 ms
+* Boundary exchange (rank average): 14.5448 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.62699 ms
+* Boundary MPI exchange (rank average): 7.28939 ms
+* Boundary MPI wait (rank average): 7.17858 ms
+* Boundary host to device (rank average): 3.32912 ms
+* Boundary computation: 1.12691 ms
+* Error computation: 104.834 ms
+* Error reduction: 1.01272 ms
+* Error GPU reduction: 0.212432 ms
+* Error device to host: 0.01794 ms
+* Error MPI reduction: 0.781787 ms
+DONE main-cuda N=512 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.207769s
+Initialization time: 0.103174s
+Finalization time: 0.0432276s
+Total program time: 0.354171s
+STAGES TIMES:
+* Component preparation and upload: 0.13204 ms
+* Component precompute: 0.09861 ms
+* Components host to device: 0.02447 ms
+* Initial layer computation: 1.8829 ms
+* Interior computation: 204.528 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01769 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.207794s
+Initialization time: 0.107289s
+Finalization time: 0.043233s
+Total program time: 0.358316s
+STAGES TIMES:
+* Component preparation and upload: 0.124514 ms
+* Component precompute: 0.092334 ms
+* Components host to device: 0.023571 ms
+* Initial layer computation: 1.88052 ms
+* Interior computation: 204.559 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.02138 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.2078s
+Initialization time: 0.107265s
+Finalization time: 0.0436281s
+Total program time: 0.358693s
+STAGES TIMES:
+* Component preparation and upload: 0.127307 ms
+* Component precompute: 0.093104 ms
+* Components host to device: 0.02491 ms
+* Initial layer computation: 1.88131 ms
+* Interior computation: 204.556 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.02221 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Total time: 0.41726s
+Initialization time: 0.107512s
+Finalization time: 0.0435382s
+Total program time: 0.568311s
+STAGES TIMES:
+* Component preparation and upload: 0.12099 ms
+* Component precompute: 0.092492 ms
+* Components host to device: 0.019729 ms
+* Initial layer computation: 1.86878 ms
+* Interior computation: 204.49 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01597 ms
+* Error computation: 209.099 ms
+* Error reduction: 0.445605 ms
+* Error GPU reduction: 0.388939 ms
+* Error device to host: 0.018896 ms
+* Error MPI reduction: 0.037226 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Total time: 0.417324s
+Initialization time: 0.107688s
+Finalization time: 0.0432725s
+Total program time: 0.568285s
+STAGES TIMES:
+* Component preparation and upload: 0.11959 ms
+* Component precompute: 0.092057 ms
+* Components host to device: 0.019078 ms
+* Initial layer computation: 1.87361 ms
+* Interior computation: 204.503 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01685 ms
+* Error computation: 209.14 ms
+* Error reduction: 0.450471 ms
+* Error GPU reduction: 0.393533 ms
+* Error device to host: 0.01943 ms
+* Error MPI reduction: 0.036928 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Total time: 0.417258s
+Initialization time: 0.107417s
+Finalization time: 0.043865s
+Total program time: 0.56854s
+STAGES TIMES:
+* Component preparation and upload: 0.121959 ms
+* Component precompute: 0.093557 ms
+* Components host to device: 0.019633 ms
+* Initial layer computation: 1.87098 ms
+* Interior computation: 204.493 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 1.01531 ms
+* Error computation: 209.088 ms
+* Error reduction: 0.451416 ms
+* Error GPU reduction: 0.394184 ms
+* Error device to host: 0.019314 ms
+* Error MPI reduction: 0.03735 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.105755s
+Initialization time: 0.250205s
+Finalization time: 0.134436s
+Total program time: 0.490395s
+STAGES TIMES:
+* Component preparation and upload: 0.134124 ms
+* Component precompute: 0.091209 ms
+* Components host to device: 0.032371 ms
+* Initial layer computation: 0.964695 ms
+* Interior computation: 102.857 ms
+* Boundary exchange (rank average): 15.1017 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.55112 ms
+* Boundary MPI exchange (rank average): 7.82734 ms
+* Boundary MPI wait (rank average): 7.71042 ms
+* Boundary host to device (rank average): 3.4087 ms
+* Boundary computation: 1.14929 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.10575s
+Initialization time: 0.250327s
+Finalization time: 0.141895s
+Total program time: 0.497972s
+STAGES TIMES:
+* Component preparation and upload: 0.130477 ms
+* Component precompute: 0.08835 ms
+* Components host to device: 0.031863 ms
+* Initial layer computation: 0.960906 ms
+* Interior computation: 102.871 ms
+* Boundary exchange (rank average): 14.2171 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.64358 ms
+* Boundary MPI exchange (rank average): 6.85811 ms
+* Boundary MPI wait (rank average): 6.75075 ms
+* Boundary host to device (rank average): 3.39734 ms
+* Boundary computation: 1.16436 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.105728s
+Initialization time: 0.252096s
+Finalization time: 0.202764s
+Total program time: 0.560588s
+STAGES TIMES:
+* Component preparation and upload: 0.134137 ms
+* Component precompute: 0.090092 ms
+* Components host to device: 0.033013 ms
+* Initial layer computation: 0.95614 ms
+* Interior computation: 102.862 ms
+* Boundary exchange (rank average): 14.6043 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.59307 ms
+* Boundary MPI exchange (rank average): 7.30956 ms
+* Boundary MPI wait (rank average): 7.19758 ms
+* Boundary host to device (rank average): 3.37707 ms
+* Boundary computation: 1.18057 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Total time: 0.210806s
+Initialization time: 0.248521s
+Finalization time: 0.134941s
+Total program time: 0.594269s
+STAGES TIMES:
+* Component preparation and upload: 0.125111 ms
+* Component precompute: 0.086902 ms
+* Components host to device: 0.027465 ms
+* Initial layer computation: 0.953374 ms
+* Interior computation: 102.835 ms
+* Boundary exchange (rank average): 14.4739 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.6299 ms
+* Boundary MPI exchange (rank average): 7.17861 ms
+* Boundary MPI wait (rank average): 7.06839 ms
+* Boundary host to device (rank average): 3.35197 ms
+* Boundary computation: 1.15841 ms
+* Error computation: 104.837 ms
+* Error reduction: 0.974722 ms
+* Error GPU reduction: 0.211588 ms
+* Error device to host: 0.01772 ms
+* Error MPI reduction: 0.744845 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Total time: 0.211618s
+Initialization time: 0.245187s
+Finalization time: 0.136626s
+Total program time: 0.592608s
+STAGES TIMES:
+* Component preparation and upload: 0.121971 ms
+* Component precompute: 0.085969 ms
+* Components host to device: 0.025828 ms
+* Initial layer computation: 0.951133 ms
+* Interior computation: 102.857 ms
+* Boundary exchange (rank average): 21.9794 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.41147 ms
+* Boundary MPI exchange (rank average): 14.8581 ms
+* Boundary MPI wait (rank average): 14.7491 ms
+* Boundary host to device (rank average): 3.38346 ms
+* Boundary computation: 1.16793 ms
+* Error computation: 104.802 ms
+* Error reduction: 1.79445 ms
+* Error GPU reduction: 0.21133 ms
+* Error device to host: 0.018184 ms
+* Error MPI reduction: 1.56439 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 512
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 1.748971e-08
+Total time: 0.210769s
+Initialization time: 0.249219s
+Finalization time: 0.135688s
+Total program time: 0.595676s
+STAGES TIMES:
+* Component preparation and upload: 0.122652 ms
+* Component precompute: 0.085213 ms
+* Components host to device: 0.026856 ms
+* Initial layer computation: 0.956051 ms
+* Interior computation: 102.819 ms
+* Boundary exchange (rank average): 14.0967 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 3.62502 ms
+* Boundary MPI exchange (rank average): 6.83718 ms
+* Boundary MPI wait (rank average): 6.72534 ms
+* Boundary host to device (rank average): 3.3301 ms
+* Boundary computation: 1.12932 ms
+* Error computation: 104.817 ms
+* Error reduction: 0.911587 ms
+* Error GPU reduction: 0.21089 ms
+* Error device to host: 0.016838 ms
+* Error MPI reduction: 0.683299 ms
+DONE main-cuda N=512 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=768 L=1 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.700489s
+Initialization time: 0.112985s
+Finalization time: 0.0530755s
+Total program time: 0.86655s
+STAGES TIMES:
+* Component preparation and upload: 0.161396 ms
+* Component precompute: 0.126861 ms
+* Components host to device: 0.025709 ms
+* Initial layer computation: 6.24855 ms
+* Interior computation: 691.834 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.03168 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=1 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=768 L=1 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.700584s
+Initialization time: 0.12306s
+Finalization time: 0.0464314s
+Total program time: 0.870076s
+STAGES TIMES:
+* Component preparation and upload: 0.157936 ms
+* Component precompute: 0.123604 ms
+* Components host to device: 0.02605 ms
+* Initial layer computation: 6.24274 ms
+* Interior computation: 691.94 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.02437 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=1 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=768 L=1 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.700437s
+Initialization time: 0.12259s
+Finalization time: 0.0487102s
+Total program time: 0.871736s
+STAGES TIMES:
+* Component preparation and upload: 0.160842 ms
+* Component precompute: 0.126843 ms
+* Components host to device: 0.02518 ms
+* Initial layer computation: 6.24704 ms
+* Interior computation: 691.769 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.0346 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=1 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=768 L=1 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.42125s
+Initialization time: 0.122141s
+Finalization time: 0.0451872s
+Total program time: 1.58858s
+STAGES TIMES:
+* Component preparation and upload: 0.152127 ms
+* Component precompute: 0.121996 ms
+* Components host to device: 0.021313 ms
+* Initial layer computation: 6.232 ms
+* Interior computation: 691.604 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.02832 ms
+* Error computation: 719.652 ms
+* Error reduction: 1.33878 ms
+* Error GPU reduction: 1.26834 ms
+* Error device to host: 0.025873 ms
+* Error MPI reduction: 0.043971 ms
+DONE main-cuda N=768 L=1 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=768 L=1 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.42127s
+Initialization time: 0.12298s
+Finalization time: 0.0448889s
+Total program time: 1.58914s
+STAGES TIMES:
+* Component preparation and upload: 0.152851 ms
+* Component precompute: 0.124074 ms
+* Components host to device: 0.019726 ms
+* Initial layer computation: 6.23325 ms
+* Interior computation: 691.6 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.03168 ms
+* Error computation: 719.672 ms
+* Error reduction: 1.33858 ms
+* Error GPU reduction: 1.26767 ms
+* Error device to host: 0.028236 ms
+* Error MPI reduction: 0.042082 ms
+DONE main-cuda N=768 L=1 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=768 L=1 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 1.42128s
+Initialization time: 0.123501s
+Finalization time: 0.0458584s
+Total program time: 1.59064s
+STAGES TIMES:
+* Component preparation and upload: 0.156102 ms
+* Component precompute: 0.126347 ms
+* Components host to device: 0.02108 ms
+* Initial layer computation: 6.23547 ms
+* Interior computation: 691.824 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.03123 ms
+* Error computation: 719.447 ms
+* Error reduction: 1.33846 ms
+* Error GPU reduction: 1.26511 ms
+* Error device to host: 0.029594 ms
+* Error MPI reduction: 0.043188 ms
+DONE main-cuda N=768 L=1 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=768 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.351988s
+Initialization time: 0.266926s
+Finalization time: 0.14583s
+Total program time: 0.764744s
+STAGES TIMES:
+* Component preparation and upload: 0.162586 ms
+* Component precompute: 0.11538 ms
+* Components host to device: 0.035659 ms
+* Initial layer computation: 3.16438 ms
+* Interior computation: 345.865 ms
+* Boundary exchange (rank average): 34.9326 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.78578 ms
+* Boundary MPI exchange (rank average): 19.8264 ms
+* Boundary MPI wait (rank average): 19.6987 ms
+* Boundary host to device (rank average): 6.9279 ms
+* Boundary computation: 2.20913 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=768 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.351992s
+Initialization time: 0.260341s
+Finalization time: 0.144701s
+Total program time: 0.757034s
+STAGES TIMES:
+* Component preparation and upload: 0.161986 ms
+* Component precompute: 0.117714 ms
+* Components host to device: 0.032971 ms
+* Initial layer computation: 3.13793 ms
+* Interior computation: 345.876 ms
+* Boundary exchange (rank average): 47.681 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.42213 ms
+* Boundary MPI exchange (rank average): 32.9655 ms
+* Boundary MPI wait (rank average): 32.8418 ms
+* Boundary host to device (rank average): 6.92496 ms
+* Boundary computation: 2.21737 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=768 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.352026s
+Initialization time: 0.257741s
+Finalization time: 0.149251s
+Total program time: 0.759018s
+STAGES TIMES:
+* Component preparation and upload: 0.162256 ms
+* Component precompute: 0.115754 ms
+* Components host to device: 0.036059 ms
+* Initial layer computation: 3.14129 ms
+* Interior computation: 345.872 ms
+* Boundary exchange (rank average): 34.8707 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.76798 ms
+* Boundary MPI exchange (rank average): 19.7744 ms
+* Boundary MPI wait (rank average): 19.6481 ms
+* Boundary host to device (rank average): 6.9325 ms
+* Boundary computation: 2.21103 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=768 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.714259s
+Initialization time: 0.254779s
+Finalization time: 0.144834s
+Total program time: 1.11387s
+STAGES TIMES:
+* Component preparation and upload: 0.152416 ms
+* Component precompute: 0.110983 ms
+* Components host to device: 0.030279 ms
+* Initial layer computation: 3.14359 ms
+* Interior computation: 345.859 ms
+* Boundary exchange (rank average): 40.8074 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.68094 ms
+* Boundary MPI exchange (rank average): 25.8037 ms
+* Boundary MPI wait (rank average): 25.6749 ms
+* Boundary host to device (rank average): 6.92688 ms
+* Boundary computation: 2.2414 ms
+* Error computation: 361.552 ms
+* Error reduction: 3.58256 ms
+* Error GPU reduction: 0.662888 ms
+* Error device to host: 0.020693 ms
+* Error MPI reduction: 2.8984 ms
+DONE main-cuda N=768 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=768 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.715942s
+Initialization time: 0.259606s
+Finalization time: 0.150218s
+Total program time: 1.12402s
+STAGES TIMES:
+* Component preparation and upload: 0.151938 ms
+* Component precompute: 0.115692 ms
+* Components host to device: 0.025611 ms
+* Initial layer computation: 3.13925 ms
+* Interior computation: 345.854 ms
+* Boundary exchange (rank average): 58.5674 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.45397 ms
+* Boundary MPI exchange (rank average): 43.7734 ms
+* Boundary MPI wait (rank average): 43.6474 ms
+* Boundary host to device (rank average): 6.95749 ms
+* Boundary computation: 2.21092 ms
+* Error computation: 361.52 ms
+* Error reduction: 5.47717 ms
+* Error GPU reduction: 0.660277 ms
+* Error device to host: 0.018232 ms
+* Error MPI reduction: 4.79812 ms
+DONE main-cuda N=768 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=768 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 768
+L: 1
+Check error: True
+Precision: Double
+Max error: 4.850040e-08
+Total time: 0.715899s
+Initialization time: 0.259018s
+Finalization time: 0.144204s
+Total program time: 1.11737s
+STAGES TIMES:
+* Component preparation and upload: 0.15291 ms
+* Component precompute: 0.114818 ms
+* Components host to device: 0.026942 ms
+* Initial layer computation: 3.13881 ms
+* Interior computation: 345.81 ms
+* Boundary exchange (rank average): 57.7622 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.44162 ms
+* Boundary MPI exchange (rank average): 42.9987 ms
+* Boundary MPI wait (rank average): 42.8754 ms
+* Boundary host to device (rank average): 6.93437 ms
+* Boundary computation: 2.214 ms
+* Error computation: 361.524 ms
+* Error reduction: 5.38337 ms
+* Error GPU reduction: 0.660866 ms
+* Error device to host: 0.018773 ms
+* Error MPI reduction: 4.70318 ms
+DONE main-cuda N=768 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=768 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+MPI processes: 1
+Nitems: 768
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.700063s
+Initialization time: 0.136244s
+Finalization time: 0.0483095s
+Total program time: 0.884617s
+STAGES TIMES:
+* Component preparation and upload: 0.214914 ms
+* Component precompute: 0.170674 ms
+* Components host to device: 0.033389 ms
+* Initial layer computation: 6.26356 ms
+* Interior computation: 691.274 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.05943 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=1 check_error=0 repeat=1
+
+START main-cuda N=768 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+MPI processes: 1
+Nitems: 768
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.699959s
+Initialization time: 0.122325s
+Finalization time: 0.0471377s
+Total program time: 0.869422s
+STAGES TIMES:
+* Component preparation and upload: 0.156095 ms
+* Component precompute: 0.122738 ms
+* Components host to device: 0.024092 ms
+* Initial layer computation: 6.24785 ms
+* Interior computation: 691.304 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.03627 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=1 check_error=0 repeat=2
+
+START main-cuda N=768 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+MPI processes: 1
+Nitems: 768
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.699933s
+Initialization time: 0.123114s
+Finalization time: 0.0479624s
+Total program time: 0.87101s
+STAGES TIMES:
+* Component preparation and upload: 0.155674 ms
+* Component precompute: 0.122773 ms
+* Components host to device: 0.024629 ms
+* Initial layer computation: 6.24946 ms
+* Interior computation: 691.283 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.03021 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=1 check_error=0 repeat=3
+
+START main-cuda N=768 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+MPI processes: 1
+Nitems: 768
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.595805e-09
+Total time: 1.4219s
+Initialization time: 0.126472s
+Finalization time: 0.0513017s
+Total program time: 1.59967s
+STAGES TIMES:
+* Component preparation and upload: 0.155352 ms
+* Component precompute: 0.126339 ms
+* Components host to device: 0.020559 ms
+* Initial layer computation: 6.24103 ms
+* Interior computation: 691.275 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.03688 ms
+* Error computation: 720.592 ms
+* Error reduction: 1.34587 ms
+* Error GPU reduction: 1.26809 ms
+* Error device to host: 0.032342 ms
+* Error MPI reduction: 0.044858 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=1 check_error=1 repeat=1
+
+START main-cuda N=768 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+MPI processes: 1
+Nitems: 768
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.595805e-09
+Total time: 1.42197s
+Initialization time: 0.124009s
+Finalization time: 0.0443432s
+Total program time: 1.59032s
+STAGES TIMES:
+* Component preparation and upload: 0.157449 ms
+* Component precompute: 0.126905 ms
+* Components host to device: 0.021259 ms
+* Initial layer computation: 6.24306 ms
+* Interior computation: 691.329 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.0276 ms
+* Error computation: 720.634 ms
+* Error reduction: 1.34137 ms
+* Error GPU reduction: 1.26954 ms
+* Error device to host: 0.027617 ms
+* Error MPI reduction: 0.043656 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=1 check_error=1 repeat=2
+
+START main-cuda N=768 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+MPI processes: 1
+Nitems: 768
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.595805e-09
+Total time: 1.42201s
+Initialization time: 0.124383s
+Finalization time: 0.0449982s
+Total program time: 1.59139s
+STAGES TIMES:
+* Component preparation and upload: 0.15633 ms
+* Component precompute: 0.126047 ms
+* Components host to device: 0.021269 ms
+* Initial layer computation: 6.24214 ms
+* Interior computation: 691.345 ms
+* Boundary exchange (rank average): 0 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 0 ms
+* Boundary MPI exchange (rank average): 0 ms
+* Boundary MPI wait (rank average): 0 ms
+* Boundary host to device (rank average): 0 ms
+* Boundary computation: 2.02473 ms
+* Error computation: 720.654 ms
+* Error reduction: 1.34177 ms
+* Error GPU reduction: 1.26924 ms
+* Error device to host: 0.028412 ms
+* Error MPI reduction: 0.04355 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=1 check_error=1 repeat=3
+
+START main-cuda N=768 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 768
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.351944s
+Initialization time: 0.26793s
+Finalization time: 0.149527s
+Total program time: 0.769401s
+STAGES TIMES:
+* Component preparation and upload: 0.166736 ms
+* Component precompute: 0.118537 ms
+* Components host to device: 0.036698 ms
+* Initial layer computation: 3.16987 ms
+* Interior computation: 345.832 ms
+* Boundary exchange (rank average): 34.2742 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.79642 ms
+* Boundary MPI exchange (rank average): 19.1904 ms
+* Boundary MPI wait (rank average): 19.0656 ms
+* Boundary host to device (rank average): 6.90938 ms
+* Boundary computation: 2.21712 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=768 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 768
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.352037s
+Initialization time: 0.26358s
+Finalization time: 0.209645s
+Total program time: 0.825263s
+STAGES TIMES:
+* Component preparation and upload: 0.168783 ms
+* Component precompute: 0.118797 ms
+* Components host to device: 0.038541 ms
+* Initial layer computation: 3.14096 ms
+* Interior computation: 345.818 ms
+* Boundary exchange (rank average): 34.6882 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.80693 ms
+* Boundary MPI exchange (rank average): 19.4984 ms
+* Boundary MPI wait (rank average): 19.3618 ms
+* Boundary host to device (rank average): 6.97496 ms
+* Boundary computation: 2.25491 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=768 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 768
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.351988s
+Initialization time: 0.260513s
+Finalization time: 0.143668s
+Total program time: 0.756169s
+STAGES TIMES:
+* Component preparation and upload: 0.16121 ms
+* Component precompute: 0.116922 ms
+* Components host to device: 0.03265 ms
+* Initial layer computation: 3.14057 ms
+* Interior computation: 345.861 ms
+* Boundary exchange (rank average): 48.02 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.43848 ms
+* Boundary MPI exchange (rank average): 33.2469 ms
+* Boundary MPI wait (rank average): 33.1197 ms
+* Boundary host to device (rank average): 6.95981 ms
+* Boundary computation: 2.20415 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=768 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 768
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.595805e-09
+Total time: 0.714252s
+Initialization time: 0.254069s
+Finalization time: 0.2095s
+Total program time: 1.17782s
+STAGES TIMES:
+* Component preparation and upload: 0.154998 ms
+* Component precompute: 0.11332 ms
+* Components host to device: 0.02965 ms
+* Initial layer computation: 3.14249 ms
+* Interior computation: 345.847 ms
+* Boundary exchange (rank average): 40.9998 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.66166 ms
+* Boundary MPI exchange (rank average): 26.0098 ms
+* Boundary MPI wait (rank average): 25.8857 ms
+* Boundary host to device (rank average): 6.934 ms
+* Boundary computation: 2.22395 ms
+* Error computation: 361.567 ms
+* Error reduction: 3.6311 ms
+* Error GPU reduction: 0.661318 ms
+* Error device to host: 0.018494 ms
+* Error MPI reduction: 2.95073 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=768 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 768
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.595805e-09
+Total time: 0.715881s
+Initialization time: 0.257827s
+Finalization time: 0.151833s
+Total program time: 1.1238s
+STAGES TIMES:
+* Component preparation and upload: 0.153783 ms
+* Component precompute: 0.116043 ms
+* Components host to device: 0.027104 ms
+* Initial layer computation: 3.1398 ms
+* Interior computation: 345.809 ms
+* Boundary exchange (rank average): 57.1462 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.42086 ms
+* Boundary MPI exchange (rank average): 42.4051 ms
+* Boundary MPI wait (rank average): 42.2811 ms
+* Boundary host to device (rank average): 6.93888 ms
+* Boundary computation: 2.21665 ms
+* Error computation: 361.512 ms
+* Error reduction: 5.33934 ms
+* Error GPU reduction: 0.658459 ms
+* Error device to host: 0.019182 ms
+* Error MPI reduction: 4.66113 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=768 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 768
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 7.595805e-09
+Total time: 0.714282s
+Initialization time: 0.25307s
+Finalization time: 0.151248s
+Total program time: 1.1185s
+STAGES TIMES:
+* Component preparation and upload: 0.158008 ms
+* Component precompute: 0.117025 ms
+* Components host to device: 0.029899 ms
+* Initial layer computation: 3.13945 ms
+* Interior computation: 345.82 ms
+* Boundary exchange (rank average): 42.2164 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 7.59114 ms
+* Boundary MPI exchange (rank average): 27.2995 ms
+* Boundary MPI wait (rank average): 27.1706 ms
+* Boundary host to device (rank average): 6.93568 ms
+* Boundary computation: 2.22867 ms
+* Error computation: 361.535 ms
+* Error reduction: 3.80796 ms
+* Error GPU reduction: 0.660655 ms
+* Error device to host: 0.018218 ms
+* Error MPI reduction: 3.12851 ms
+DONE main-cuda N=768 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=1024 L=1 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.841384s
+Initialization time: 0.286637s
+Finalization time: 0.282039s
+Total program time: 1.40908s
+STAGES TIMES:
+* Component preparation and upload: 0.228906 ms
+* Component precompute: 0.17742 ms
+* Components host to device: 0.039637 ms
+* Initial layer computation: 7.39618 ms
+* Interior computation: 829.402 ms
+* Boundary exchange (rank average): 309.425 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 13.069 ms
+* Boundary MPI exchange (rank average): 284.252 ms
+* Boundary MPI wait (rank average): 284.11 ms
+* Boundary host to device (rank average): 11.6823 ms
+* Boundary computation: 3.74361 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=1024 L=1 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=1024 L=1 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.841381s
+Initialization time: 0.270191s
+Finalization time: 0.159765s
+Total program time: 1.2699s
+STAGES TIMES:
+* Component preparation and upload: 0.192479 ms
+* Component precompute: 0.141783 ms
+* Components host to device: 0.039146 ms
+* Initial layer computation: 7.39768 ms
+* Interior computation: 829.467 ms
+* Boundary exchange (rank average): 57.6857 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 14.4997 ms
+* Boundary MPI exchange (rank average): 31.082 ms
+* Boundary MPI wait (rank average): 30.9557 ms
+* Boundary host to device (rank average): 11.7142 ms
+* Boundary computation: 3.66856 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=1024 L=1 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=1024 L=1 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.841241s
+Initialization time: 0.29155s
+Finalization time: 0.158979s
+Total program time: 1.29055s
+STAGES TIMES:
+* Component preparation and upload: 0.182882 ms
+* Component precompute: 0.135621 ms
+* Components host to device: 0.035797 ms
+* Initial layer computation: 7.37963 ms
+* Interior computation: 829.412 ms
+* Boundary exchange (rank average): 59.5815 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 14.1166 ms
+* Boundary MPI exchange (rank average): 33.3184 ms
+* Boundary MPI wait (rank average): 33.1903 ms
+* Boundary host to device (rank average): 11.7306 ms
+* Boundary computation: 3.68649 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=1024 L=1 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=1024 L=1 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 1.69171s
+Initialization time: 0.284453s
+Finalization time: 0.163472s
+Total program time: 2.13963s
+STAGES TIMES:
+* Component preparation and upload: 0.179082 ms
+* Component precompute: 0.137228 ms
+* Components host to device: 0.03099 ms
+* Initial layer computation: 7.38687 ms
+* Interior computation: 829.327 ms
+* Boundary exchange (rank average): 54.4512 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 15.7755 ms
+* Boundary MPI exchange (rank average): 26.5841 ms
+* Boundary MPI wait (rank average): 26.4336 ms
+* Boundary host to device (rank average): 11.6712 ms
+* Boundary computation: 3.68596 ms
+* Error computation: 850.025 ms
+* Error reduction: 1.81 ms
+* Error GPU reduction: 1.50229 ms
+* Error device to host: 0.024881 ms
+* Error MPI reduction: 0.331945 ms
+DONE main-cuda N=1024 L=1 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=1024 L=1 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 1.69166s
+Initialization time: 0.287041s
+Finalization time: 0.164418s
+Total program time: 2.14294s
+STAGES TIMES:
+* Component preparation and upload: 0.183021 ms
+* Component precompute: 0.140763 ms
+* Components host to device: 0.031807 ms
+* Initial layer computation: 7.39763 ms
+* Interior computation: 829.317 ms
+* Boundary exchange (rank average): 54.8466 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 15.5158 ms
+* Boundary MPI exchange (rank average): 27.1729 ms
+* Boundary MPI wait (rank average): 27.0411 ms
+* Boundary host to device (rank average): 11.7302 ms
+* Boundary computation: 3.68384 ms
+* Error computation: 849.855 ms
+* Error reduction: 1.76168 ms
+* Error GPU reduction: 1.50469 ms
+* Error device to host: 0.024695 ms
+* Error MPI reduction: 0.290322 ms
+DONE main-cuda N=1024 L=1 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=1024 L=1 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 1024
+L: 1
+Check error: True
+Precision: Double
+Max error: 1.445949e-08
+Total time: 1.69173s
+Initialization time: 0.291839s
+Finalization time: 0.163684s
+Total program time: 2.14725s
+STAGES TIMES:
+* Component preparation and upload: 0.176826 ms
+* Component precompute: 0.136974 ms
+* Components host to device: 0.032111 ms
+* Initial layer computation: 7.39092 ms
+* Interior computation: 829.425 ms
+* Boundary exchange (rank average): 54.6302 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 15.4809 ms
+* Boundary MPI exchange (rank average): 27.0516 ms
+* Boundary MPI wait (rank average): 26.9089 ms
+* Boundary host to device (rank average): 11.6836 ms
+* Boundary computation: 3.6877 ms
+* Error computation: 849.937 ms
+* Error reduction: 1.85431 ms
+* Error GPU reduction: 1.50323 ms
+* Error device to host: 0.019961 ms
+* Error MPI reduction: 0.389389 ms
+DONE main-cuda N=1024 L=1 ranks=2 check_error=1 repeat=3
+
+START main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+MPI processes: 2
+Nitems: 1024
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.841382s
+Initialization time: 0.290482s
+Finalization time: 0.225736s
+Total program time: 1.35607s
+STAGES TIMES:
+* Component preparation and upload: 0.192218 ms
+* Component precompute: 0.14349 ms
+* Components host to device: 0.037873 ms
+* Initial layer computation: 7.40113 ms
+* Interior computation: 829.463 ms
+* Boundary exchange (rank average): 58.3927 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 14.282 ms
+* Boundary MPI exchange (rank average): 31.9816 ms
+* Boundary MPI wait (rank average): 31.8488 ms
+* Boundary host to device (rank average): 11.7086 ms
+* Boundary computation: 3.67004 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=0 repeat=1
+
+START main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+MPI processes: 2
+Nitems: 1024
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.841458s
+Initialization time: 0.28605s
+Finalization time: 0.161487s
+Total program time: 1.28739s
+STAGES TIMES:
+* Component preparation and upload: 0.190488 ms
+* Component precompute: 0.141891 ms
+* Components host to device: 0.037463 ms
+* Initial layer computation: 7.37623 ms
+* Interior computation: 829.581 ms
+* Boundary exchange (rank average): 58.6477 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 14.2838 ms
+* Boundary MPI exchange (rank average): 32.2602 ms
+* Boundary MPI wait (rank average): 32.1303 ms
+* Boundary host to device (rank average): 11.7008 ms
+* Boundary computation: 3.68236 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=0 repeat=2
+
+START main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+MPI processes: 2
+Nitems: 1024
+L: 3.14159
+Check error: False
+Precision: Double
+Max error: 0.000000e+00
+Total time: 0.841517s
+Initialization time: 0.291116s
+Finalization time: 0.164037s
+Total program time: 1.29506s
+STAGES TIMES:
+* Component preparation and upload: 0.189588 ms
+* Component precompute: 0.141906 ms
+* Components host to device: 0.037374 ms
+* Initial layer computation: 7.40153 ms
+* Interior computation: 829.59 ms
+* Boundary exchange (rank average): 58.4433 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 14.2882 ms
+* Boundary MPI exchange (rank average): 32.0207 ms
+* Boundary MPI wait (rank average): 31.8867 ms
+* Boundary host to device (rank average): 11.7358 ms
+* Boundary computation: 3.67124 ms
+* Error computation: 0 ms
+* Error reduction: 0 ms
+* Error GPU reduction: 0 ms
+* Error device to host: 0 ms
+* Error MPI reduction: 0 ms
+DONE main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=0 repeat=3
+
+START main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+MPI processes: 2
+Nitems: 1024
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 4.138060e-09
+Total time: 1.69164s
+Initialization time: 0.287172s
+Finalization time: 0.165988s
+Total program time: 2.14462s
+STAGES TIMES:
+* Component preparation and upload: 0.18226 ms
+* Component precompute: 0.141894 ms
+* Components host to device: 0.02893 ms
+* Initial layer computation: 7.38681 ms
+* Interior computation: 829.337 ms
+* Boundary exchange (rank average): 54.4815 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 15.7635 ms
+* Boundary MPI exchange (rank average): 26.5662 ms
+* Boundary MPI wait (rank average): 26.4328 ms
+* Boundary host to device (rank average): 11.7118 ms
+* Boundary computation: 3.66488 ms
+* Error computation: 849.916 ms
+* Error reduction: 1.63601 ms
+* Error GPU reduction: 1.50384 ms
+* Error device to host: 0.020666 ms
+* Error MPI reduction: 0.164941 ms
+DONE main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=1 repeat=1
+
+START main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+MPI processes: 2
+Nitems: 1024
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 4.138060e-09
+Total time: 1.6916s
+Initialization time: 0.294069s
+Finalization time: 0.15904s
+Total program time: 2.14453s
+STAGES TIMES:
+* Component preparation and upload: 0.183963 ms
+* Component precompute: 0.141455 ms
+* Components host to device: 0.030403 ms
+* Initial layer computation: 7.39411 ms
+* Interior computation: 829.329 ms
+* Boundary exchange (rank average): 53.7914 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 15.6068 ms
+* Boundary MPI exchange (rank average): 26.0941 ms
+* Boundary MPI wait (rank average): 25.9504 ms
+* Boundary host to device (rank average): 11.6814 ms
+* Boundary computation: 3.66908 ms
+* Error computation: 849.868 ms
+* Error reduction: 1.70349 ms
+* Error GPU reduction: 1.50826 ms
+* Error device to host: 0.023388 ms
+* Error MPI reduction: 0.238816 ms
+DONE main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=1 repeat=2
+
+START main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=1 repeat=3
+MPI processes: 2
+Nitems: 1024
+L: 3.14159
+Check error: True
+Precision: Double
+Max error: 4.138060e-09
+Total time: 1.69152s
+Initialization time: 0.287274s
+Finalization time: 0.157531s
+Total program time: 2.13615s
+STAGES TIMES:
+* Component preparation and upload: 0.187898 ms
+* Component precompute: 0.14567 ms
+* Components host to device: 0.031369 ms
+* Initial layer computation: 7.39079 ms
+* Interior computation: 829.357 ms
+* Boundary exchange (rank average): 54.3549 ms
+* Boundary exchange stall (rank average): 0 ms
+* Boundary device to host (rank average): 15.7419 ms
+* Boundary MPI exchange (rank average): 26.1407 ms
+* Boundary MPI wait (rank average): 25.9982 ms
+* Boundary host to device (rank average): 11.7338 ms
+* Boundary computation: 3.65605 ms
+* Error computation: 849.903 ms
+* Error reduction: 1.6354 ms
+* Error GPU reduction: 1.50784 ms
+* Error device to host: 0.021 ms
+* Error MPI reduction: 0.167313 ms
+DONE main-cuda N=1024 L=3.141592653589793 ranks=2 check_error=1 repeat=3

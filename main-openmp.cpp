@@ -7,6 +7,9 @@
 
 #include "common.h"
 
+using Clock = std::chrono::steady_clock;
+using Seconds = std::chrono::duration<double>;
+
 int NItems = 256;
 double* layers[3] = {nullptr, nullptr, nullptr};
 double L = 1.0;
@@ -81,11 +84,26 @@ void precompute_u_components(int iter, int threads_count) {
   }
 }
 
-double compute_iter(int iter, int threads_count, bool compute_error) {
+enum Phase {
+  ComponentPrecompute,
+  InitialLayerComputation,
+  LayerComputation,
+  PhaseCount
+};
+
+const char* const phase_names[PhaseCount] = {"Component precompute",
+                                           "Initial layer computation",
+                                           "Layer computation"};
+
+double compute_iter(int iter, int threads_count, bool compute_error,
+                    double (&times)[PhaseCount]) {
   if (compute_error || iter <= 1) {
+    const auto start = Clock::now();
     precompute_u_components(iter, threads_count);
+    times[ComponentPrecompute] += Seconds(Clock::now() - start).count();
   }
 
+  const auto layer_start = Clock::now();
   double maxError = 0.0;
 #ifdef USE_OPENMP
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
@@ -105,10 +123,13 @@ double compute_iter(int iter, int threads_count, bool compute_error) {
     }
   }
 
+  const Phase phase = iter == 0 ? InitialLayerComputation : LayerComputation;
+  times[phase] += Seconds(Clock::now() - layer_start).count();
   return maxError;
 }
 
 int main(int argc, char *argv[]) {
+  const auto program_start = Clock::now();
   if (argc != 5) {
     std::cerr << "Usage: " << argv[0]
               << " <N> <L> <compute_error> <threads>" << std::endl;
@@ -139,29 +160,39 @@ int main(int argc, char *argv[]) {
 
   h = L / (NItems - 1);
 
-  size_t bufSz = static_cast<size_t>(NItems) * (NItems - 1) * (NItems - 1);
-  std::vector<double> layer0(bufSz);
-  std::vector<double> layer1(bufSz);
-  std::vector<double> layer2(bufSz);
-  u_x_comp.resize(NItems);
-  u_y_comp.resize(NItems - 1);
-  u_z_comp.resize(NItems - 1);
-  layers[0] = layer0.data();
-  layers[1] = layer1.data();
-  layers[2] = layer2.data();
-
   double maxError = 0.0;
-  auto start = std::chrono::high_resolution_clock::now();
-  for (int iter = 0; iter <= K; ++iter) {
-    maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error));
+  double times[PhaseCount] = {};
+  Clock::time_point compute_start, compute_end;
+  {
+    const size_t buffer_size = static_cast<size_t>(NItems) * (NItems - 1) * (NItems - 1);
+    std::vector<double> buffers[3];
+    for (int layer = 0; layer < 3; ++layer) {
+      buffers[layer].resize(buffer_size);
+      layers[layer] = buffers[layer].data();
+    }
+    u_x_comp.resize(NItems);
+    u_y_comp.resize(NItems - 1);
+    u_z_comp.resize(NItems - 1);
 
-    double* recycled = layers[2];
-    layers[2] = layers[1];
-    layers[1] = layers[0];
-    layers[0] = recycled;
+    compute_start = Clock::now();
+    for (int iter = 0; iter <= K; ++iter) {
+      maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error, times));
+
+      double* recycled = layers[2];
+      layers[2] = layers[1];
+      layers[1] = layers[0];
+      layers[0] = recycled;
+    }
+    compute_end = Clock::now();
   }
-  auto end = std::chrono::high_resolution_clock::now();
-  double duration = std::chrono::duration<double>(end - start).count();
+  u_x_comp.clear();
+  u_x_comp.shrink_to_fit();
+  u_y_comp.clear();
+  u_y_comp.shrink_to_fit();
+  u_z_comp.clear();
+  u_z_comp.shrink_to_fit();
+  const auto program_end = Clock::now();
+
   std::cout << "Nitems: " << NItems << std::endl;
   std::cout << "L: " << L << std::endl;
   std::cout << "Check error: " << (compute_error ? "True" : "False")
@@ -171,5 +202,12 @@ int main(int argc, char *argv[]) {
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
-  std::cout << "Total time: " << duration << "s" << std::endl;
+  std::cout << "Total time: " << Seconds(compute_end - compute_start).count() << "s\n"
+            << "Initialization time: " << Seconds(compute_start - program_start).count() << "s\n"
+            << "Finalization time: " << Seconds(program_end - compute_end).count() << "s\n"
+            << "Total program time: " << Seconds(program_end - program_start).count() << "s\n"
+            << "CPU STAGES TIMES:\n";
+  for (int phase = 0; phase < PhaseCount; ++phase) {
+    std::cout << "* " << phase_names[phase] << ": " << times[phase] * 1000.0 << " ms\n";
+  }
 }

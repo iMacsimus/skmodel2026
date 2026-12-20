@@ -10,6 +10,9 @@
 
 #include "common.h"
 
+using Clock = std::chrono::steady_clock;
+using Seconds = std::chrono::duration<double>;
+
 int NItems = 256;
 double* layers[3] = {nullptr, nullptr, nullptr};
 double L = 1.0;
@@ -61,6 +64,7 @@ void setup_processes_grid() {
     sizes[axis] = base + (coords[axis] < remainder);
   }
 
+#ifdef DEBUG_INFO
   if (rank == 0) {
     std::cout << "Process grid: " << dims[0] << 'x' << dims[1] << 'x'
               << dims[2] << std::endl;
@@ -73,6 +77,7 @@ void setup_processes_grid() {
              << offsets[1] + sizes[1] - 1 << "]x[" << offsets[2] << ", "
              << offsets[2] + sizes[2] - 1 << "]\n";
   std::cout << block_info.str() << std::flush;
+#endif
 }
 
 int map_idx(int k, int j, int i) {
@@ -213,64 +218,86 @@ double compute_face(int face, int iter, int threads_count, bool compute_error,
   return compute_box(begin, end, iter, threads_count, compute_error, time_component);
 }
 
+enum Phase {
+  TotalComputation,
+  ComponentPrecompute,
+  InitialLayerComputation,
+  InteriorComputation,
+  BoundaryComputation,
+  BoundaryExchange,
+  BoundaryExchangePosting,
+  BoundaryExchangeWait,
+  FinalMpiReduction,
+  PhaseCount
+};
+
+const char* const phase_names[PhaseCount] = {"Total time",
+                                           "Component precompute",
+                                           "Initial layer computation",
+                                           "Interior computation",
+                                           "Boundary computation",
+                                           "Boundary exchange",
+                                           "Boundary exchange posting",
+                                           "Boundary exchange wait",
+                                           "Final MPI reduction"};
+
 double compute_iter(int iter, int threads_count, bool compute_error,
-                    const Face (&faces)[6]) {
+                    const Face (&faces)[6], double (&times)[PhaseCount]) {
   const double time_component = u_analytical_t_comp(iter * tau);
   MPI_Request requests[12];
+  const auto exchange_start = Clock::now();
   if (iter > 0) {
     exhange_data_async(faces, requests);
   }
 
+  const auto interior_start = Clock::now();
   double max_error = compute_internal(iter, threads_count, compute_error, time_component);
+  const auto interior_end = Clock::now();
   if (iter > 0) {
     MPI_Waitall(12, requests, MPI_STATUSES_IGNORE);
   }
+
+  const auto boundary_start = Clock::now();
   for (int face = 0; face < 6; ++face) {
     max_error = std::max(max_error, compute_face(face, iter, threads_count,
                                                 compute_error, time_component));
   }
+  const double boundary_time = Seconds(Clock::now() - boundary_start).count();
+  const double interior_time = Seconds(interior_end - interior_start).count();
+  if (iter == 0) {
+    times[InitialLayerComputation] += interior_time + boundary_time;
+  } else {
+    times[InteriorComputation] += interior_time;
+    times[BoundaryComputation] += boundary_time;
+    times[BoundaryExchange] += Seconds(boundary_start - exchange_start).count();
+    times[BoundaryExchangePosting] += Seconds(interior_start - exchange_start).count();
+    times[BoundaryExchangeWait] += Seconds(boundary_start - interior_end).count();
+  }
   return max_error;
 }
 
-void solve(int threads_count, bool compute_error, const Face (&faces)[6]) {
-  const size_t buffer_size = (sizes[0] + 2) *
-                             (sizes[1] + 2) * (sizes[2] + 2);
-  std::vector<double> buffers[3];
-  for (int layer = 0; layer < 3; ++layer) {
-    buffers[layer].resize(buffer_size);
-    layers[layer] = buffers[layer].data();
-  }
-  MPI_Barrier(cart);
-  const auto start = std::chrono::steady_clock::now();
+double solve(int threads_count, bool compute_error, const Face (&faces)[6],
+             double (&times)[PhaseCount]) {
+  const auto precompute_start = Clock::now();
   precompute_u_components();
+  times[ComponentPrecompute] = Seconds(Clock::now() - precompute_start).count();
   double local_error = 0.0;
   for (int iter = 0; iter <= K; ++iter) {
-    local_error = std::max(local_error, compute_iter(iter, threads_count, compute_error, faces));
+    local_error = std::max(local_error, compute_iter(iter, threads_count, compute_error, faces, times));
     double* recycled = layers[2];
     layers[2] = layers[1];
     layers[1] = layers[0];
     layers[0] = recycled;
   }
   double max_error = 0.0;
+  const auto reduction_start = Clock::now();
   MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
-
-  const double local_time =
-      std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-  double duration = 0;
-  MPI_Reduce(&local_time, &duration, 1, MPI_DOUBLE, MPI_MAX, 0, cart);
-  if (rank == 0) {
-    std::cout << "MPI processes: " << size << '\n'
-              << "Nitems: " << NItems << '\n'
-              << "L: " << L << '\n'
-              << "Check error: " << (compute_error ? "True" : "False") << '\n'
-              << "Threads: " << threads_count << '\n'
-              << "Precision: Double" << '\n'
-              << "Max error: " << std::scientific << max_error << '\n'
-              << "Total time: " << std::defaultfloat << duration << "s\n";
-  }
+  times[FinalMpiReduction] = Seconds(Clock::now() - reduction_start).count();
+  return max_error;
 }
 
 int main(int argc, char* argv[]) {
+  const auto program_start = Clock::now();
 #ifdef MPI_USE_OPENMP
   int provided = MPI_THREAD_SINGLE;
   MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
@@ -300,10 +327,54 @@ int main(int argc, char* argv[]) {
   setup_processes_grid();
   Face faces[6];
   setup_faces(faces);
-  solve(threads_count, compute_error, faces);
 
+  double max_error = 0.0;
+  double max_times[PhaseCount] = {};
+  Clock::time_point compute_start, compute_end;
+  {
+    const size_t buffer_size = static_cast<size_t>(sizes[0] + 2) *
+                               (sizes[1] + 2) * (sizes[2] + 2);
+    std::vector<double> buffers[3];
+    for (int layer = 0; layer < 3; ++layer) {
+      buffers[layer].resize(buffer_size);
+      layers[layer] = buffers[layer].data();
+    }
+    MPI_Barrier(cart);
+    double times[PhaseCount] = {};
+    compute_start = Clock::now();
+    max_error = solve(threads_count, compute_error, faces, times);
+    compute_end = Clock::now();
+    times[TotalComputation] = Seconds(compute_end - compute_start).count();
+    MPI_Reduce(times, max_times, PhaseCount, MPI_DOUBLE, MPI_MAX, 0, cart);
+  }
+  u_x_comp.clear();
+  u_x_comp.shrink_to_fit();
+  u_y_comp.clear();
+  u_y_comp.shrink_to_fit();
+  u_z_comp.clear();
+  u_z_comp.shrink_to_fit();
   free_faces(faces);
   MPI_Comm_free(&cart);
   MPI_Finalize();
+  const auto program_end = Clock::now();
+
+  if (rank == 0) {
+    std::cout << "MPI processes: " << size << '\n'
+              << "Nitems: " << NItems << '\n'
+              << "L: " << L << '\n'
+              << "Check error: " << (compute_error ? "True" : "False") << '\n'
+              << "Threads: " << threads_count << '\n'
+              << "Precision: Double" << '\n'
+              << "Max error: " << std::scientific << max_error << '\n'
+              << phase_names[TotalComputation] << ": " << std::defaultfloat
+              << max_times[TotalComputation] << "s\n"
+              << "Initialization time: " << Seconds(compute_start - program_start).count() << "s\n"
+              << "Finalization time: " << Seconds(program_end - compute_end).count() << "s\n"
+              << "Total program time: " << Seconds(program_end - program_start).count() << "s\n"
+              << "CPU STAGES TIMES (rank max):\n";
+    for (int phase = ComponentPrecompute; phase < PhaseCount; ++phase) {
+      std::cout << "* " << phase_names[phase] << ": " << max_times[phase] * 1000.0 << " ms\n";
+    }
+  }
   return 0;
 }

@@ -13,7 +13,7 @@ set -euo pipefail
 
 physical_cores=48
 logical_cpus=96
-grids=(128 256 512)
+grids=(128 256 512 768 1024)
 lengths=(1 3.141592653589793)
 error_modes=(0 1)
 omp_threads=(2 4 8 16 32 48 64 96)
@@ -83,6 +83,10 @@ sweep_cases() {
   for grid in "${grids[@]}"; do
     for length in "${lengths[@]}"; do
       for check_error in "${error_modes[@]}"; do
+        if (( grid == 768 || grid == 1024 )); then
+          estimate_case mpi 48 1
+          continue
+        fi
         estimate_case seq 1 1
         for threads in "${omp_threads[@]}"; do
           estimate_case openmp 1 "$threads"

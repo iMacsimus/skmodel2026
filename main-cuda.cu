@@ -51,12 +51,14 @@ struct DeviceData {
   cudaEvent_t internal_start, internal_end;
   cudaEvent_t iteration_start;
   cudaEvent_t exchange_begin, received_faces_ready;
+  cudaEvent_t boundary_download_start, boundary_download_end, boundary_upload_start;
 };
 
 using Clock = std::chrono::steady_clock;
+using Seconds = std::chrono::duration<double>;
 
 double elapsed(Clock::time_point start) {
-  return std::chrono::duration<double>(Clock::now() - start).count();
+  return Seconds(Clock::now() - start).count();
 }
 
 size_t div_ceil(size_t count, size_t width) {
@@ -90,22 +92,42 @@ void select_device() {
 }
 
 enum Phase {
-  Initialization,
+  ComponentPreparation,
+  ComponentPrecompute,
+  ComponentUpload,
+  InitialLayerComputation,
   InteriorComputation,
   BoundaryExchange,
   BoundaryExchangeStall,
+  BoundaryDownload,
+  BoundaryMpiExchange,
+  BoundaryMpiWait,
+  BoundaryUpload,
   BoundaryComputation,
   ErrorComputation,
   ErrorReduction,
+  ErrorGpuReduction,
+  ErrorDownload,
+  ErrorMpiReduction,
   PhaseCount
 };
-const char *PhaseStr[] = {"Initialization",
-                          "Interior computation",
-                          "Boundary exchange (rank average)",
-                          "Boundary exchange stall (rank average)",
-                          "Boundary computation",
-                          "Error computation",
-                          "Error reduction"};
+const char *PhaseStr[PhaseCount] = {"Component preparation and upload",
+                                   "Component precompute",
+                                   "Components host to device",
+                                   "Initial layer computation",
+                                   "Interior computation",
+                                   "Boundary exchange (rank average)",
+                                   "Boundary exchange stall (rank average)",
+                                   "Boundary device to host (rank average)",
+                                   "Boundary MPI exchange (rank average)",
+                                   "Boundary MPI wait (rank average)",
+                                   "Boundary host to device (rank average)",
+                                   "Boundary computation",
+                                   "Error computation",
+                                   "Error reduction",
+                                   "Error GPU reduction",
+                                   "Error device to host",
+                                   "Error MPI reduction"};
 
 void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
   const size_t layer_size = (size_t)grid.plane_size * (grid.sizes[2] + 2);
@@ -128,7 +150,9 @@ void allocate_data(const Grid& grid, bool compute_error, DeviceData& data) {
   }
 }
 
-void upload_components(const Grid& grid, const DeviceData& data, cudaStream_t stream) {
+void upload_components(const Grid& grid, const DeviceData& data, cudaStream_t stream,
+                       double (&times)[PhaseCount]) {
+  const auto precompute_start = Clock::now();
   std::vector<double> components(grid.sizes[0] + grid.sizes[1] + grid.sizes[2]);
   double* x = components.data();
   double* y = x + grid.sizes[0];
@@ -142,9 +166,12 @@ void upload_components(const Grid& grid, const DeviceData& data, cudaStream_t st
   for (int k = 0; k < grid.sizes[2]; ++k) {
     z[k] = u_analytical_z_comp((grid.offsets[2] + k) * grid.h);
   }
+  const auto copy_start = Clock::now();
+  times[ComponentPrecompute] = Seconds(copy_start - precompute_start).count();
   CUDA_CALL(cudaMemcpyAsync(data.x_comp, components.data(), components.size() * sizeof(double),
                             cudaMemcpyHostToDevice, stream));
   CUDA_CALL(cudaStreamSynchronize(stream));
+  times[ComponentUpload] = elapsed(copy_start);
 }
 
 void compute_planes(const Grid& grid, const DeviceData& data, int iter, int first,
@@ -186,16 +213,29 @@ void compute_iter(const Grid& grid, DeviceData& data, int iter,
     double* const send_low = recv_high + plane;
     double* const send_high = send_low + plane;
     MPI_Request requests[4];
+    const auto recv_start = Clock::now();
     MPI_Irecv(recv_low, grid.plane_size, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[0]);
     MPI_Irecv(recv_high, grid.plane_size, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[1]);
+    times[BoundaryMpiExchange] += elapsed(recv_start);
+
+    CUDA_CALL(cudaEventRecord(data.boundary_download_start, data.transfer_stream));
     CUDA_CALL(cudaMemcpyAsync(send_low, current + plane, bytes,
                               cudaMemcpyDeviceToHost, data.transfer_stream));
     CUDA_CALL(cudaMemcpyAsync(send_high, current + grid.sizes[2] * plane, bytes,
                               cudaMemcpyDeviceToHost, data.transfer_stream));
+    CUDA_CALL(cudaEventRecord(data.boundary_download_end, data.transfer_stream));
     CUDA_CALL(cudaStreamSynchronize(data.transfer_stream));
+
+    const auto send_start = Clock::now();
     MPI_Isend(send_low, grid.plane_size, MPI_DOUBLE, peer, 0, MPI_COMM_WORLD, &requests[2]);
     MPI_Isend(send_high, grid.plane_size, MPI_DOUBLE, peer, 1, MPI_COMM_WORLD, &requests[3]);
+    const auto wait_start = Clock::now();
     MPI_Waitall(4, requests, MPI_STATUSES_IGNORE);
+    const auto mpi_end = Clock::now();
+    times[BoundaryMpiExchange] += Seconds(mpi_end - send_start).count();
+    times[BoundaryMpiWait] += Seconds(mpi_end - wait_start).count();
+
+    CUDA_CALL(cudaEventRecord(data.boundary_upload_start, data.transfer_stream));
     CUDA_CALL(cudaMemcpyAsync(current, recv_low, bytes,
                               cudaMemcpyHostToDevice, data.transfer_stream));
     CUDA_CALL(cudaMemcpyAsync(current + (grid.sizes[2] + 1) * plane, recv_high, bytes,
@@ -217,6 +257,8 @@ void compute_iter(const Grid& grid, DeviceData& data, int iter,
     const double transfer_end = event_seconds(data.iteration_start, data.received_faces_ready);
     times[BoundaryExchange] += exchange_time;
     times[BoundaryExchangeStall] += std::min(exchange_time, std::max(0.0, transfer_end - compute_end));
+    times[BoundaryDownload] += event_seconds(data.boundary_download_start, data.boundary_download_end);
+    times[BoundaryUpload] += event_seconds(data.boundary_upload_start, data.received_faces_ready);
   }
 }
 
@@ -235,8 +277,10 @@ void solve(const Grid& grid, DeviceData& data, bool compute_error,
   for (int iter = 0; iter <= K; ++iter) {
     const double time_comp = (iter == 0 || compute_error) ? u_analytical_t_comp(iter * tau) : 0.0;
     if (iter == 0) {
+      const auto phase = Clock::now();
       compute_planes(grid, data, iter, 1, grid.sizes[2], 1, stream, time_comp);
       CUDA_CALL(cudaStreamSynchronize(stream));
+      times[InitialLayerComputation] = elapsed(phase);
     } else {
       compute_iter(grid, data, iter, stream, times);
     }
@@ -271,16 +315,22 @@ double collect_error(const Grid& grid, const DeviceData& data, cudaStream_t stre
   }
   CUDA_CALL(cudaStreamSynchronize(stream));
 
+  const auto copy_start = Clock::now();
+  times[ErrorGpuReduction] = Seconds(copy_start - start).count();
   CUDA_CALL(cudaMemcpy(&local_error, input, sizeof(local_error), cudaMemcpyDeviceToHost));
+  times[ErrorDownload] = elapsed(copy_start);
 
   double max_error = 0.0;
+  const auto mpi_start = Clock::now();
   MPI_Reduce(&local_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
+  times[ErrorMpiReduction] = elapsed(mpi_start);
   times[ErrorReduction] += elapsed(start);
   return max_error;
 }
 
 void print_results(const Grid& grid, bool compute_error, double max_error,
-                   const double (&times)[PhaseCount], double compute_time) {
+                   const double (&times)[PhaseCount], double compute_time,
+                   double initialization_time, double finalization_time, double program_time) {
   std::cout << "MPI processes: " << size << '\n'
             << "Nitems: " << grid.sizes[0] << '\n'
             << "L: " << L << '\n'
@@ -289,6 +339,9 @@ void print_results(const Grid& grid, bool compute_error, double max_error,
             << "Max error: " << std::scientific << max_error << '\n';
   std::cout.unsetf(std::ios_base::floatfield);
   std::cout << "Total time: " << compute_time << "s\n"
+            << "Initialization time: " << initialization_time << "s\n"
+            << "Finalization time: " << finalization_time << "s\n"
+            << "Total program time: " << program_time << "s\n"
             << "STAGES TIMES:\n";
   for (int phase = 0; phase < PhaseCount; ++phase) {
     std::cout << "* " << PhaseStr[phase] << ": " << times[phase] * 1000.0 << " ms\n";
@@ -296,6 +349,7 @@ void print_results(const Grid& grid, bool compute_error, double max_error,
 }
 
 int main(int argc, char* argv[]) {
+  const auto program_start = Clock::now();
   MPI_Init(&argc, &argv);
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &size);
@@ -322,21 +376,28 @@ int main(int argc, char* argv[]) {
     CUDA_CALL(cudaEventCreate(&data.exchange_begin));
     CUDA_CALL(cudaEventCreate(&data.received_faces_ready));
     CUDA_CALL(cudaEventCreate(&data.iteration_start));
+    CUDA_CALL(cudaEventCreate(&data.boundary_download_start));
+    CUDA_CALL(cudaEventCreate(&data.boundary_download_end));
+    CUDA_CALL(cudaEventCreate(&data.boundary_upload_start));
   }
   CUDA_CALL(cudaEventCreate(&data.internal_start));
   CUDA_CALL(cudaEventCreate(&data.internal_end));
   double times[PhaseCount] = {};
 
   const auto compute_start = Clock::now();
-  upload_components(grid, data, stream);
-  times[Initialization] = elapsed(compute_start);
+  upload_components(grid, data, stream, times);
+  times[ComponentPreparation] = elapsed(compute_start);
   solve(grid, data, compute_error, stream, times);
   const double max_error = compute_error ? collect_error(grid, data, stream, times) : 0.0;
-  const double local_compute_time = elapsed(compute_start);
+  const auto compute_end = Clock::now();
+  const double local_compute_time = Seconds(compute_end - compute_start).count();
 
   CUDA_CALL(cudaEventDestroy(data.internal_end));
   CUDA_CALL(cudaEventDestroy(data.internal_start));
   if (size == 2) {
+    CUDA_CALL(cudaEventDestroy(data.boundary_upload_start));
+    CUDA_CALL(cudaEventDestroy(data.boundary_download_end));
+    CUDA_CALL(cudaEventDestroy(data.boundary_download_start));
     CUDA_CALL(cudaEventDestroy(data.iteration_start));
     CUDA_CALL(cudaEventDestroy(data.received_faces_ready));
     CUDA_CALL(cudaEventDestroy(data.exchange_begin));
@@ -350,17 +411,24 @@ int main(int argc, char* argv[]) {
   MPI_Reduce(times, max_times, PhaseCount, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
   MPI_Reduce(&local_compute_time, &compute_time, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
   if (size == 2) {
-    double exchange_sums[2] = {};
-    MPI_Reduce(times + BoundaryExchange, exchange_sums, 2, MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
+    constexpr int boundary_phase_count = BoundaryUpload - BoundaryExchange + 1;
+    double exchange_sums[boundary_phase_count] = {};
+    MPI_Reduce(times + BoundaryExchange, exchange_sums, boundary_phase_count,
+               MPI_DOUBLE, MPI_SUM, 0, MPI_COMM_WORLD);
     if (rank == 0) {
-      max_times[BoundaryExchange] = exchange_sums[0] / size;
-      max_times[BoundaryExchangeStall] = exchange_sums[1] / size;
+      for (int phase = 0; phase < boundary_phase_count; ++phase) {
+        max_times[BoundaryExchange + phase] = exchange_sums[phase] / size;
+      }
     }
   }
 
   MPI_Finalize();
+  const auto program_end = Clock::now();
   if (rank == 0) {
-    print_results(grid, compute_error, max_error, max_times, compute_time);
+    print_results(grid, compute_error, max_error, max_times, compute_time,
+                  Seconds(compute_start - program_start).count(),
+                  Seconds(program_end - compute_end).count(),
+                  Seconds(program_end - program_start).count());
   }
   return EXIT_SUCCESS;
 }
