@@ -1,16 +1,17 @@
-# Starling. Исходная серия CPU, собранная из версии d548f2e.
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/lib/a3net/mpich/bin/mpicxx
+# Распакуйте файлы архива в рабочий каталог.
+# Из папки проекта запустите команды для нужного кластера.
+
+# Starling. Сборка версий CPU и запуск серии измерений.
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=/usr/lib/a3net/mpich/bin/mpicxx
 cmake --build build --parallel 4
 sbatch scripts/starling_run.sh
 
-# Starling. Последовательная программа и OpenMP с однократным предподсчётом.
-# В build-omp/source была копия исходников проекта, а цели MPI использовались из build.
-# Этой командой получены новые замеры при L=pi и замеры OpenMP на больших сетках.
-cmake -S build-omp/source -B build-omp -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/lib/a3net/mpich/bin/mpicxx
-cmake --build build-omp --target main-seq main-openmp --parallel 2
-STARLING_BUILD_DIR="$PWD/build-omp" sbatch scripts/starling_run.sh
+# Если задача остановится по лимиту времени, повторите команду запуска
+# из того же каталога. Скрипт пропустит запуски с отметкой .done
+# в каталоге starling-results и выполнит оставшиеся.
 
-# Polus. Скрипт CUDA при измерениях назывался polus_cuda_run.sh.
+# Polus. Сборка MPI + CUDA для Tesla P100 и запуск серии измерений.
 module load OpenMPI/4.0.0
 make ARCH=sm_60 HOST_COMP=mpicxx main-cuda
-bsub < scripts/lsf_polus_cuda_run.sh
+bsub < scripts/polus_cuda_run.lsf
