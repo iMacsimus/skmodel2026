@@ -20,6 +20,13 @@ omp_threads=(2 4 8 16 32 48 64 96)
 mpi_ranks=(2 4 8 16 32 48 64 96)
 hybrid_four_thread_ranks=(1 2 4 8 16 24)
 repetitions=8
+omp_only=false
+if [[ ${1:-} == --omp-pi ]]; then
+  omp_only=true
+  grids=(128 256 512)
+  lengths=(3.141592653589793)
+  shift
+fi
 
 run_case() {
   local grid=$1 length=$2 check_error=$3 mode=$4 ranks=$5 threads=$6
@@ -56,7 +63,7 @@ run_case() {
         echo "FAILED $run. See $results/$run.err. Resubmit to retry." >&2
         exit 1
       }
-    if ! grep -q '^Total time: ' "$output.partial"; then
+    if ! grep -Eq '^(Compute time|Total program time): ' "$output.partial"; then
       echo "Incomplete output: $run" >&2
       exit 1
     fi
@@ -85,12 +92,16 @@ sweep_cases() {
       for check_error in "${error_modes[@]}"; do
         if (( grid == 768 || grid == 1024 )); then
           estimate_case mpi 48 1
+          estimate_case openmp 1 32
           continue
         fi
         estimate_case seq 1 1
         for threads in "${omp_threads[@]}"; do
           estimate_case openmp 1 "$threads"
         done
+        if "$omp_only"; then
+          continue
+        fi
         for ranks in "${mpi_ranks[@]}"; do
           estimate_case mpi "$ranks" 1
         done
@@ -120,7 +131,10 @@ plan_only=false
 : "${SLURM_JOB_ID:?Submit this script with sbatch on Starling}"
 cd "${SLURM_SUBMIT_DIR:?}"
 build_dir=${STARLING_BUILD_DIR:-"$PWD/build"}
-binaries=("$build_dir"/main-{seq,openmp,mpi,mpi-openmp})
+binaries=("$build_dir"/main-{seq,openmp})
+if ! "$omp_only"; then
+  binaries+=("$build_dir"/main-{mpi,mpi-openmp})
+fi
 for binary in "${binaries[@]}"; do
   if [[ ! -x "$binary" ]]; then
     echo "Missing executable: $binary" >&2
@@ -133,10 +147,9 @@ export LD_LIBRARY_PATH="/usr/lib/a3net/mpich/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_
 export MPIR_CVAR_NEMESIS_NETMOD=tcp
 export OMP_PLACES=threads OMP_PROC_BIND=spread OMP_DYNAMIC=false
 
-binary_hash=$(sha256sum "${binaries[@]}" | cut -d ' ' -f 1 | sha256sum | cut -d ' ' -f 1)
-results="$PWD/starling-results/$binary_hash"
+results="$PWD/starling-results"
 mkdir -p "$results"
 exec 9>"$results/sweep.lock"
-flock -n 9 || { echo 'Another sweep is running for these binaries' >&2; exit 1; }
+flock -n 9 || { echo 'Another sweep is using this results directory' >&2; exit 1; }
 
 run_sweep
