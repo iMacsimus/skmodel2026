@@ -231,7 +231,7 @@ enum Phase {
   PhaseCount
 };
 
-const char* const phase_names[PhaseCount] = {"Total time",
+const char* const phase_names[PhaseCount] = {"Compute time",
                                            "Component precompute",
                                            "Initial layer computation",
                                            "Interior computation",
@@ -370,7 +370,7 @@ int main(int argc, char* argv[]) {
               << max_times[TotalComputation] << "s\n"
               << "Initialization time: " << Seconds(compute_start - program_start).count() << "s\n"
               << "Finalization time: " << Seconds(program_end - compute_end).count() << "s\n"
-              << "Total program time: " << Seconds(program_end - program_start).count() << "s\n"
+              << "Total time: " << Seconds(program_end - program_start).count() << "s\n"
               << "CPU STAGES TIMES (rank max):\n";
     for (int phase = ComponentPrecompute; phase < PhaseCount; ++phase) {
       std::cout << "* " << phase_names[phase] << ": " << max_times[phase] * 1000.0 << " ms\n";

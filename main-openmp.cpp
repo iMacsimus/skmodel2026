@@ -16,7 +16,6 @@ double L = 1.0;
 double h = 0.0;
 
 std::vector<double> u_x_comp, u_y_comp, u_z_comp;
-double u_comp_t;
 
 size_t map_idx(int k, int j, int i) {
   return (static_cast<size_t>(k) * (NItems - 1) + j) * NItems + i;
@@ -70,8 +69,7 @@ void compute_element(int j, int k, int i, int iter, double yzt_coeff) {
   }
 }
 
-void precompute_u_components(int iter, int threads_count) {
-  u_comp_t = u_analytical_t_comp(iter * tau);
+void precompute_u_components(int threads_count) {
 #ifdef USE_OPENMP
 #pragma omp parallel for schedule(static) num_threads(threads_count)
 #endif
@@ -97,13 +95,9 @@ const char* const phase_names[PhaseCount] = {"Component precompute",
 
 double compute_iter(int iter, int threads_count, bool compute_error,
                     double (&times)[PhaseCount]) {
-  if (compute_error || iter <= 1) {
-    const auto start = Clock::now();
-    precompute_u_components(iter, threads_count);
-    times[ComponentPrecompute] += Seconds(Clock::now() - start).count();
-  }
-
   const auto layer_start = Clock::now();
+  const double time_component = (iter == 0 || compute_error)
+      ? u_analytical_t_comp(iter * tau) : 0.0;
   double maxError = 0.0;
 #ifdef USE_OPENMP
 #pragma omp parallel for schedule(static) reduction(max : maxError) num_threads(threads_count)
@@ -112,7 +106,7 @@ double compute_iter(int iter, int threads_count, bool compute_error,
     double uz = u_z_comp[k];
     for (int j = 0; j < NItems - 1; ++j) {
       double uy = u_y_comp[j];
-      double yzt_coeff = uz * uy * u_comp_t;
+      double yzt_coeff = uz * uy * time_component;
       for (int i = 0; i < NItems; ++i) {
         compute_element(j, k, i, iter, yzt_coeff);
         if (compute_error) {
@@ -175,6 +169,8 @@ int main(int argc, char *argv[]) {
     u_z_comp.resize(NItems - 1);
 
     compute_start = Clock::now();
+    precompute_u_components(threads_count);
+    times[ComponentPrecompute] = Seconds(Clock::now() - compute_start).count();
     for (int iter = 0; iter <= K; ++iter) {
       maxError = std::max(maxError, compute_iter(iter, threads_count, compute_error, times));
 
@@ -202,10 +198,10 @@ int main(int argc, char *argv[]) {
   std::cout << "Max error: "
             << std::scientific << maxError << "\n";
   std::cout.unsetf(std::ios_base::floatfield);
-  std::cout << "Total time: " << Seconds(compute_end - compute_start).count() << "s\n"
+  std::cout << "Compute time: " << Seconds(compute_end - compute_start).count() << "s\n"
             << "Initialization time: " << Seconds(compute_start - program_start).count() << "s\n"
             << "Finalization time: " << Seconds(program_end - compute_end).count() << "s\n"
-            << "Total program time: " << Seconds(program_end - program_start).count() << "s\n"
+            << "Total time: " << Seconds(program_end - program_start).count() << "s\n"
             << "CPU STAGES TIMES:\n";
   for (int phase = 0; phase < PhaseCount; ++phase) {
     std::cout << "* " << phase_names[phase] << ": " << times[phase] * 1000.0 << " ms\n";

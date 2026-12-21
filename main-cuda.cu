@@ -338,10 +338,10 @@ void print_results(const Grid& grid, bool compute_error, double max_error,
             << "Precision: Double\n"
             << "Max error: " << std::scientific << max_error << '\n';
   std::cout.unsetf(std::ios_base::floatfield);
-  std::cout << "Total time: " << compute_time << "s\n"
+  std::cout << "Compute time: " << compute_time << "s\n"
             << "Initialization time: " << initialization_time << "s\n"
             << "Finalization time: " << finalization_time << "s\n"
-            << "Total program time: " << program_time << "s\n"
+            << "Total time: " << program_time << "s\n"
             << "STAGES TIMES:\n";
   for (int phase = 0; phase < PhaseCount; ++phase) {
     std::cout << "* " << PhaseStr[phase] << ": " << times[phase] * 1000.0 << " ms\n";
