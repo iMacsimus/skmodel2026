@@ -1,0 +1,16 @@
+# Starling. Исходная серия CPU, собранная из версии d548f2e.
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/lib/a3net/mpich/bin/mpicxx
+cmake --build build --parallel 4
+sbatch scripts/starling_run.sh
+
+# Starling. Последовательная программа и OpenMP с однократным предподсчётом.
+# В build-omp/source была копия исходников проекта, а цели MPI использовались из build.
+# Этой командой получены новые замеры при L=pi и замеры OpenMP на больших сетках.
+cmake -S build-omp/source -B build-omp -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/lib/a3net/mpich/bin/mpicxx
+cmake --build build-omp --target main-seq main-openmp --parallel 2
+STARLING_BUILD_DIR="$PWD/build-omp" sbatch scripts/starling_run.sh
+
+# Polus. Скрипт CUDA при измерениях назывался polus_cuda_run.sh.
+module load OpenMPI/4.0.0
+make ARCH=sm_60 HOST_COMP=mpicxx main-cuda
+bsub < scripts/lsf_polus_cuda_run.sh

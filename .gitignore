@@ -2,3 +2,27 @@ build
 build_release
 build_debug
 .vscode
+
+# Generated report files and data exports
+/report/*.pdf
+/report/figures/*.pdf
+/report/*-table.tex
+/report/*-phases.tex
+/report/*-exchange.tex
+/report/*-errors.tex
+/report/stage-*-cpu-comparison.tex
+/report/data/runs.csv
+/report/*.aux
+/report/*.toc
+/report/*.log
+/report/*.xdv
+/report/*.fls
+/report/*.fdb_latexmk
+/report/*.synctex.gz
+/report/__pycache__/
+/current_results/cpu_starling_results.csv
+/current_results/cuda_polus_results.csv
+
+# Local submission archives
+/report-*.zip
+/skmodel2026-submission.zip
